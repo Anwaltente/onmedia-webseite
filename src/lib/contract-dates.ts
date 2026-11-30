@@ -31,8 +31,11 @@ export const periodStart = (start: string, d = today()) => addMonths(start, peri
 export const nextPeriodStart = (start: string, d = today()) => addMonths(start, periodIndex(start, d) + 1);
 
 /** Der Tag vor einem Datum (letzter Tag einer Periode). */
-export function dayBefore(date: string): string {
+export const dayBefore = (date: string): string => addDays(date, -1);
+
+/** Datum plus (oder minus) Tage. */
+export function addDays(date: string, n: number): string {
   const t = new Date(`${date}T12:00:00Z`);
-  t.setUTCDate(t.getUTCDate() - 1);
+  t.setUTCDate(t.getUTCDate() + n);
   return t.toISOString().slice(0, 10);
 }

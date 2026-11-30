@@ -45,6 +45,8 @@ export default function CustomersAdmin({ cfg }: { cfg: Config }) {
   const [today, setToday] = useState("");
   const [msg, setMsg] = useState<{ text: string; err?: boolean } | null>(null);
   const [creating, setCreating] = useState(false);
+  const [docs, setDocs] = useState<{ id: string; title: string }[]>([]);
+  useEffect(() => { fetch("/api/admin/documents").then((r) => r.json()).then((d) => setDocs(d.docs ?? [])).catch(() => undefined); }, []);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   const load = useCallback(async (query: string) => {
@@ -68,7 +70,7 @@ export default function CustomersAdmin({ cfg }: { cfg: Config }) {
       {creating && <CreateForm cfg={cfg} pub={pub} onDone={(c) => { setCreating(false); say(`Zugang für ${c.company || c.name} angelegt.`); load(q); }} onError={(t) => say(t, true)} />}
       {list === null && <p>Lädt …</p>}
       {list?.length === 0 && <p className="callout">{q ? "Kein Kunde gefunden." : "Noch kein Kunde angelegt."}</p>}
-      {list?.map((c) => <CustomerCard key={c.id} c={c} today={today} pub={pub} onChange={replace} onGone={() => { setList((l) => (l ?? []).filter((x) => x.id !== c.id)); say("Kunde gelöscht."); }} say={say} />)}
+      {list?.map((c) => <CustomerCard key={c.id} c={c} today={today} pub={pub} docs={docs} onChange={replace} onGone={() => { setList((l) => (l ?? []).filter((x) => x.id !== c.id)); say("Kunde gelöscht."); }} say={say} />)}
     </div>
   );
 }
@@ -97,11 +99,17 @@ function CreateForm({ cfg, pub, onDone, onError }: { cfg: Config; pub: ReturnTyp
   );
 }
 
-function CustomerCard({ c, today, pub, onChange, onGone, say }: { c: AdminCustomer; today: string; pub: ReturnType<typeof publicConfig>; onChange: (c: AdminCustomer) => void; onGone: () => void; say: (t: string, err?: boolean) => void }) {
+function CustomerCard({ c, today, pub, docs, onChange, onGone, say }: { c: AdminCustomer; today: string; docs: { id: string; title: string }[]; pub: ReturnType<typeof publicConfig>; onChange: (c: AdminCustomer) => void; onGone: () => void; say: (t: string, err?: boolean) => void }) {
   const [form, setForm] = useState<Form>({ name: c.name, company: c.company, email: c.email, phone: c.phone, startDate: c.startDate, minTermMonths: c.minTermMonths, notes: c.notes });
   const [sel, setSel] = useState<Selection>(c.selection);
   const [pw, setPw] = useState("");
   const [shown, setShown] = useState<string | null>(null);
+  const [opts, setOpts] = useState({ submission: c.submission, queueLimit: c.queueLimit, allowExpress: c.allowExpress, emailOnDone: c.emailOnDone, autoApplyChanges: c.autoApplyChanges, tiles: { ...c.tiles }, docsGrant: { ...c.docsGrant } });
+  const [invite, setInvite] = useState<string | null>(null);
+  const makeInvite = async (mail: boolean) => {
+    const r = await call<{ link?: string; mailed?: boolean; error?: string }>(`/api/admin/customers/${c.id}/invite`, "POST", { mail });
+    if (r.ok && r.data.link) { setInvite(`${window.location.origin}${r.data.link}`); say(r.data.mailed ? "Link per Mail gesendet." : "Link erzeugt."); } else say(r.data.error ?? "Hat nicht geklappt.", true);
+  };
   const periodKey = today ? periodStart(c.startDate, today) : c.startDate;
   const cur = c.produced[periodKey] ?? c.produced[periodKey.slice(0, 7)] ?? { short: 0, long: 0 };
   const bookedS = c.selection.kinds.short ? c.selection.qtyShort : 0;
@@ -114,7 +122,9 @@ function CustomerCard({ c, today, pub, onChange, onGone, say }: { c: AdminCustom
     return false;
   };
   const bump = async (kind: "short" | "long", delta: 1 | -1) => {
-    const r = await call<{ customer?: AdminCustomer; error?: string }>(`/api/admin/customers/${c.id}/produced`, "POST", { kind, delta });
+    let reason: string | null = "";
+    if (delta === -1) { reason = prompt("Grund für die Korrektur? (kommt ins Protokoll)"); if (!reason?.trim()) return; }
+    const r = await call<{ customer?: AdminCustomer; error?: string }>(`/api/admin/customers/${c.id}/produced`, "POST", { kind, delta, reason });
     if (r.ok && r.data.customer) onChange(r.data.customer); else say(r.data.error ?? "Hat nicht geklappt.", true);
   };
   const setPassword = async () => {
@@ -167,6 +177,41 @@ function CustomerCard({ c, today, pub, onChange, onGone, say }: { c: AdminCustom
           </span>
         </Field>
         {shown && <p className="callout">Neues Passwort für den Kunden: <code>{shown}</code> (wird nur jetzt angezeigt)</p>}
+
+        <div className="row" style={{ gap: 10, flexWrap: "wrap" }}>
+          <button type="button" className="btn ghost small" onClick={() => makeInvite(false)}>Einladungs- oder Zurücksetzen-Link erzeugen</button>
+          <button type="button" className="btn ghost small" onClick={() => makeInvite(true)}>Link per Mail senden</button>
+        </div>
+        {invite && <p className="callout">Einmal-Link (72 Stunden): <code style={{ overflowWrap: "anywhere" }}>{invite}</code></p>}
+        <p className="fine">Letzter Login: {c.lastLoginAt ? new Date(c.lastLoginAt).toLocaleString("de-DE") : "noch nie"}</p>
+
+        <h3>Portal-Einstellungen</h3>
+        <div className="cust-opts">
+          <label className="check"><input type="checkbox" checked={opts.submission} onChange={(e) => setOpts({ ...opts, submission: e.target.checked })} /><span>Integrierte Einreichung nutzen</span></label>
+          <label className="check"><input type="checkbox" checked={opts.allowExpress} onChange={(e) => setOpts({ ...opts, allowExpress: e.target.checked })} /><span>Express erlaubt</span></label>
+          <label className="check"><input type="checkbox" checked={opts.emailOnDone} onChange={(e) => setOpts({ ...opts, emailOnDone: e.target.checked })} /><span>E-Mail an den Kunden, wenn ein Video fertig ist</span></label>
+          <label className="check"><input type="checkbox" checked={opts.autoApplyChanges} onChange={(e) => setOpts({ ...opts, autoApplyChanges: e.target.checked })} /><span>Änderungswünsche automatisch übernehmen (aus: erst nach deiner Freigabe)</span></label>
+          <Field label="Gleichzeitig offene Videos (Warteschlange plus In Bearbeitung)"><input type="number" min={1} max={50} value={opts.queueLimit} onChange={(e) => setOpts({ ...opts, queueLimit: Number(e.target.value) })} /></Field>
+          <fieldset className="cust-tiles"><legend>Sichtbare Bereiche im Portal</legend>
+            {([["overview", "Übersicht"], ["board", "Videos und Board"], ["documents", "Dokumente"], ["config", "Paket und Vertrag"]] as const).map(([k, name]) => (
+              <label key={k} className="check"><input type="checkbox" checked={opts.tiles[k]} onChange={(e) => setOpts({ ...opts, tiles: { ...opts.tiles, [k]: e.target.checked } })} /><span>{name}</span></label>
+            ))}
+          </fieldset>
+          {docs.length > 0 && (
+            <fieldset className="cust-tiles"><legend>Dokumente für diesen Kunden</legend>
+              {docs.map((d) => (
+                <label key={d.id} className="f"><span>{d.title}</span>
+                  <select value={opts.docsGrant[d.id] === undefined ? "auto" : opts.docsGrant[d.id] ? "yes" : "no"} onChange={(e) => { const g = { ...opts.docsGrant }; if (e.target.value === "auto") delete g[d.id]; else g[d.id] = e.target.value === "yes"; setOpts({ ...opts, docsGrant: g }); }}>
+                    <option value="auto">Automatisch (nach Freigabe des Dokuments)</option><option value="yes">Freigeben</option><option value="no">Sperren</option>
+                  </select></label>
+              ))}
+            </fieldset>
+          )}
+        </div>
+        <div className="row" style={{ gap: 10, flexWrap: "wrap", marginTop: 10 }}>
+          <button className="btn" onClick={() => patch({ ...opts }, "Einstellungen gespeichert.")}>Einstellungen speichern</button>
+          <a className="btn ghost small" href={`/api/admin/customers/${c.id}/export`}>Alle Daten dieses Kunden exportieren</a>
+        </div>
 
         <h3>Gebuchtes Paket</h3>
         <div className="pt-editor"><SelectionForm cfg={pub} sel={sel} setSel={setSel} /></div>

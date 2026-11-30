@@ -2,7 +2,7 @@
 import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import type { Config, InternalQuote, Level, Option, Selection } from "@/lib/types";
 import { LABEL_DEFS, type InstaChannel } from "@/lib/site";
-import CustomersAdmin from "@/components/portal/CustomersAdmin";
+import PortalAdmin from "@/components/portal/PortalAdmin";
 
 /*
  * Admin-Panel. Wichtig: Diese Datei importiert bewusst keine Seed-Werte und keine Preislogik.
@@ -142,7 +142,7 @@ function Panel({ onLogout }: { onLogout: () => void }) {
       {tab === "config" && <ConfigEditor cfg={cfg} set={set} replace={(c) => { setCfg(c); setDirty(true); }} />}
       {tab === "sim" && defSel && <Simulator cfg={cfg} defSel={defSel} dirty={dirty} />}
       {tab === "requests" && <Requests />}
-      {tab === "customers" && <CustomersAdmin cfg={cfg} />}
+      {tab === "customers" && <PortalAdmin cfg={cfg} L={cfg.site.labels} />}
       {tab === "versions" && <Versions onRestored={() => { say("Version zurückgesetzt und veröffentlicht."); load(); }} />}
     </main>
   );

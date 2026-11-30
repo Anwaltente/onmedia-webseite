@@ -91,3 +91,18 @@ src/app/api/             quote, request, custom, admin/*
 * Impressum und Datenschutz stammen aus den Angaben der alten Seite, angepasst an die neue Technik (Admin, Reiter Rechtstexte). Nicht rechtlich geprüft: bitte prüfen lassen.
 * Die AGB der alten Seite sind nicht übernommen.
 * Hook für die spätere KI Antwort: `src/lib/hooks.ts`, aktuell leer.
+
+## Kundenportal, Einreichung und Cutter
+
+Unter `/kunde` loggen Kunden sich ein, unter `/cutter` die Cutter, verwaltet wird alles im Admin unter **Kunden**.
+
+- **Rollen:** Admin (alles), Kunde (nur eigene Daten), Cutter (nur Status, Link zum fertigen Video, Hinweis, Rückfrage und Zähler plus eins, nur für Kunden in seinem Bereich). Die Rechte prüft der Server in `src/lib/videos.ts`, `src/lib/cutters.ts` und den Routen unter `src/app/api`. Tests: `src/lib/portal.test.ts`.
+- **Einreichung:** pro Kunde im Admin ein Schalter. Der Kunde reicht Titel, Link zum Rohmaterial (nur https, nur freigegebene Anbieter), Briefing und weitere Angaben ein. Es werden nur Links gespeichert, keine Videodateien.
+- **Board:** Warteschlange, In Bearbeitung, Fertig. Kunden lesen, Cutter und Admin ziehen Karten. Fertig braucht den Link zum fertigen Video und das Format, zählt genau einmal im Zähler.
+- **Vertragsperioden:** Sie beginnen am Abschlusstag (Beginn 30.11. heißt Perioden ab 30.11., 30.12. und so weiter). Zähler und Änderungswünsche folgen dieser Periode. Ein Monatswechsel-Job ist deshalb nicht nötig, vorgemerkte Änderungen werden beim nächsten Aufruf aktiv.
+- **Dokumente:** PDFs bis 3 MB liegen in der Datenbank, Kunden laden über Links, die 5 Minuten gelten. Das Signieren nutzt `PORTAL_SECRET` (sonst ersatzweise `ADMIN_PASSWORD_HASH`). Setze `PORTAL_SECRET` in Vercel auf einen langen Zufallswert.
+- **Passwörter:** Der Admin vergibt das Startpasswort oder erzeugt einen Einmal-Link (72 Stunden). Der Kunde ändert das Startpasswort einmal selbst, danach nur der Admin.
+- **Mails:** Resend wie bisher (`RESEND_API_KEY`, `MAIL_FROM`, `MAIL_TO`). Ohne Schlüssel passiert nichts, die Aktion ist trotzdem gespeichert.
+- **Beispieldaten lokal:** `npm run seed-demo` (läuft nur ohne `DATABASE_URL`).
+
+Noch nicht gebaut: Zwei-Faktor-Anmeldung, automatische Erinnerungs-Mails, Aufbewahrungsfristen als automatischer Job (im Admin gibt es dafür "Alte Einreichungen jetzt löschen").

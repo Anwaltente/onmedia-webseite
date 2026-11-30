@@ -2,7 +2,7 @@ import crypto from "node:crypto";
 import { kv } from "./store";
 import { hashPassword, verifyPassword } from "./auth-hash";
 import type { Selection } from "./types";
-import { addMonths, dayBefore, nextPeriodStart, periodStart, today } from "./contract-dates";
+import { addDays, addMonths, dayBefore, nextPeriodStart, periodStart, today } from "./contract-dates";
 
 /**
  * Kunden mit Zugang zum Kundenbereich. Alle Daten legt der Admin an.
@@ -36,7 +36,37 @@ export type Customer = {
   /** Nur für dich, der Kunde sieht sie nie. */
   notes: string;
   createdAt: string;
+
+  // Einstellungen je Kunde (Admin)
+  /** Integrierte Einreichung nutzen. Aus: der Kunde arbeitet wie bisher per Mail oder Chat. */
+  submission: boolean;
+  /** Wie viele Videos gleichzeitig offen sein dürfen (Warteschlange plus In Bearbeitung). */
+  queueLimit: number;
+  allowExpress: boolean;
+  /** Welche Bereiche der Kunde im Portal sieht. */
+  tiles: { overview: boolean; board: boolean; documents: boolean; config: boolean };
+  /** E-Mail an den Kunden, wenn ein Video fertig ist (Admin-Schalter). */
+  emailOnDone: boolean;
+  /** Änderungswünsche gelten automatisch, sonst erst nach deiner Freigabe. */
+  autoApplyChanges: boolean;
+  /** Dokumente von Hand freigeben (true) oder sperren (false), überschreibt die Automatik. */
+  docsGrant: Record<string, boolean>;
+  // Vom Kunden selbst
+  /** Benachrichtigungen an diese Adresse. */
+  notifyEmail: boolean;
+  lastLoginAt: string | null;
+  /** Letzter Änderungswunsch für den nächsten Vertragsmonat. */
+  changeRequest: ChangeRequest | null;
 };
+
+export type ChangeRequest = { selection: Selection; validFrom: string; status: "pending" | "approved" | "rejected"; createdAt: string; decidedAt?: string; note?: string };
+
+export const DEFAULTS = {
+  submission: false, queueLimit: 5, allowExpress: false, tiles: { overview: true, board: true, documents: true, config: true },
+  emailOnDone: true, autoApplyChanges: true, docsGrant: {} as Record<string, boolean>, notifyEmail: true, lastLoginAt: null as string | null, changeRequest: null as ChangeRequest | null,
+};
+/** Ältere gespeicherte Kunden bekommen die neuen Felder mit Startwerten. */
+const withDefaults = (c: Customer): Customer => ({ ...clone(DEFAULTS), ...c, tiles: { ...DEFAULTS.tiles, ...(c.tiles ?? {}) } });
 
 /** Das darf der Kunde sehen: ohne Hash und ohne interne Notizen. */
 export type CustomerView = Omit<Customer, "passwordHash" | "notes">;
@@ -45,7 +75,7 @@ const P = "customer:";
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-export { addMonths, today, periodStart, nextPeriodStart, dayBefore };
+export { addMonths, today, periodStart, nextPeriodStart, dayBefore, addDays };
 
 export const earliestCancel = (c: Pick<Customer, "startDate" | "minTermMonths">) => addMonths(c.startDate, c.minTermMonths);
 export const canCancel = (c: Pick<Customer, "startDate" | "minTermMonths" | "cancelRequestedOn">, d = today()) => !c.cancelRequestedOn && d >= earliestCancel(c);
@@ -63,6 +93,7 @@ function rollover(c: Customer, d = today()): boolean {
     c.selection = c.nextSelection;
     c.nextSelection = null;
     c.nextFrom = null;
+    if (c.changeRequest && c.changeRequest.status !== "pending") c.changeRequest = null;
     return true;
   }
   return false;
@@ -70,8 +101,9 @@ function rollover(c: Customer, d = today()): boolean {
 
 async function load(id: string): Promise<Customer | null> {
   if (!/^[a-f0-9]{12}$/.test(id)) return null;
-  const c = await kv().get<Customer>(P + id);
-  if (!c) return null;
+  const raw = await kv().get<Customer>(P + id);
+  if (!raw) return null;
+  const c = withDefaults(raw);
   if (rollover(c)) await kv().set(P + id, c);
   return c;
 }
@@ -80,7 +112,7 @@ const save = (c: Customer) => kv().set(P + c.id, c);
 export const getCustomer = load;
 
 export async function listCustomers(q = ""): Promise<Customer[]> {
-  const all = (await kv().list<Customer>(P)).map((x) => x.value);
+  const all = (await kv().list<Customer>(P)).map((x) => withDefaults(x.value));
   for (const c of all) if (rollover(c)) await save(c);
   const needle = q.trim().toLowerCase();
   const hit = needle ? all.filter((c) => [c.name, c.company, c.email, c.phone, c.notes].some((f) => f.toLowerCase().includes(needle))) : all;
@@ -93,7 +125,7 @@ export async function findByEmail(email: string): Promise<Customer | null> {
   return all.find((c) => c.email.toLowerCase() === e) ?? null;
 }
 
-export type CustomerInput = Partial<Pick<Customer, "name" | "company" | "email" | "phone" | "startDate" | "minTermMonths" | "notes" | "selection" | "cancelRequestedOn">>;
+export type CustomerInput = Partial<Pick<Customer, "name" | "company" | "email" | "phone" | "startDate" | "minTermMonths" | "notes" | "selection" | "cancelRequestedOn" | "submission" | "queueLimit" | "allowExpress" | "tiles" | "emailOnDone" | "autoApplyChanges" | "docsGrant">>;
 
 function check(input: CustomerInput): string | null {
   if (input.name !== undefined && !input.name.trim()) return "Bitte einen Namen angeben.";
@@ -127,6 +159,7 @@ export async function createCustomer(input: CustomerInput & { password: string; 
     produced: {},
     notes: (input.notes ?? "").trim(),
     createdAt: new Date().toISOString(),
+    ...clone(DEFAULTS),
   };
   await save(c);
   return { ok: true, customer: c };
@@ -150,14 +183,33 @@ export async function updateCustomer(id: string, input: CustomerInput): Promise<
   if (input.notes !== undefined) c.notes = input.notes.trim();
   if (input.selection !== undefined) c.selection = input.selection;
   if (input.cancelRequestedOn !== undefined) c.cancelRequestedOn = input.cancelRequestedOn || null;
+  if (typeof input.submission === "boolean") c.submission = input.submission;
+  if (typeof input.queueLimit === "number" && Number.isInteger(input.queueLimit) && input.queueLimit >= 1 && input.queueLimit <= 50) c.queueLimit = input.queueLimit;
+  if (typeof input.allowExpress === "boolean") c.allowExpress = input.allowExpress;
+  if (typeof input.emailOnDone === "boolean") c.emailOnDone = input.emailOnDone;
+  if (typeof input.autoApplyChanges === "boolean") c.autoApplyChanges = input.autoApplyChanges;
+  if (input.tiles) for (const k of Object.keys(c.tiles) as (keyof Customer["tiles"])[]) if (typeof input.tiles[k] === "boolean") c.tiles[k] = input.tiles[k];
+  if (input.docsGrant) c.docsGrant = Object.fromEntries(Object.entries(input.docsGrant).filter(([, v]) => typeof v === "boolean"));
   await save(c);
   return { ok: true, customer: c };
 }
 
+/** Löscht den Kunden mit allen Einreichungen und Vorlagen. Das Protokoll bleibt, es enthält keine Inhalte der Einreichungen. */
 export async function deleteCustomer(id: string): Promise<boolean> {
   if (!(await load(id))) return false;
+  for (const { key, value } of await kv().list<{ customerId: string }>("video:")) if (value.customerId === id) await kv().del(key);
+  for (const { key } of await kv().list(`template:${id}:`)) await kv().del(key);
   await kv().del(P + id);
   return true;
+}
+
+/** Alle gespeicherten Daten eines Kunden für den Export (Auskunft). Ohne Passwort-Hash. */
+export async function exportCustomer(id: string) {
+  const c = await load(id);
+  if (!c) return null;
+  const videos = (await kv().list<{ customerId: string }>("video:")).map((x) => x.value).filter((v) => v.customerId === id);
+  const templates = (await kv().list(`template:${id}:`)).map((x) => x.value);
+  return { exportedAt: new Date().toISOString(), customer: adminView(c), videos, templates };
 }
 
 /** +1 oder -1 für fertig bearbeitete Videos in der laufenden Vertragsperiode (oder der angegebenen). Nie unter 0. */
@@ -202,16 +254,79 @@ const DUMMY = hashPassword("kein-kunde");
 export async function verifyLogin(email: string, password: string): Promise<Customer | null> {
   const c = await findByEmail(email);
   const ok = verifyPassword(password, c?.passwordHash ?? DUMMY);
-  return c && ok ? c : null;
-}
-
-export async function setNextSelection(id: string, sel: Selection | null): Promise<Customer | null> {
-  const c = await load(id);
-  if (!c) return null;
-  c.nextSelection = sel ? clone(sel) : null;
-  c.nextFrom = sel ? nextPeriodStart(c.startDate) : null;
+  if (!c || !ok) return null;
+  c.lastLoginAt = new Date().toISOString();
   await save(c);
   return c;
+}
+
+/** Beginn der Periode nach der nächsten: dorthin rutscht ein Wunsch, der nach dem Stichtag kommt. */
+export const periodAfterNext = (start: string) => nextPeriodStart(start, nextPeriodStart(start));
+
+/**
+ * Änderungswunsch für den nächsten Vertragsmonat. Bis zum Stichtag (deadlineDays vor dessen Beginn) gilt er ab dem nächsten,
+ * danach ab dem übernächsten Vertragsmonat. Bei automatischer Übernahme wird er sofort vorgemerkt, sonst wartet er auf deine Freigabe.
+ */
+export async function submitChange(id: string, sel: Selection, deadlineDays: number): Promise<{ ok: true; customer: Customer; late: boolean } | { ok: false; error: string }> {
+  const c = await load(id);
+  if (!c) return { ok: false, error: "Kunde unbekannt." };
+  if (!c.tiles.config) return { ok: false, error: "Die Anpassung ist für dich nicht freigeschaltet." };
+  const next = nextPeriodStart(c.startDate);
+  const late = today() > addDays(next, -deadlineDays);
+  const validFrom = late ? periodAfterNext(c.startDate) : next;
+  c.changeRequest = { selection: clone(sel), validFrom, status: c.autoApplyChanges ? "approved" : "pending", createdAt: new Date().toISOString(), ...(c.autoApplyChanges ? { decidedAt: new Date().toISOString() } : {}) };
+  if (c.autoApplyChanges) { c.nextSelection = clone(sel); c.nextFrom = validFrom; }
+  await save(c);
+  return { ok: true, customer: c, late };
+}
+
+/** Admin: Wunsch annehmen (optional mit angepasstem Paket) oder ablehnen. */
+export async function decideChange(id: string, decision: "approve" | "reject", opts: { selection?: Selection; note?: string } = {}): Promise<Customer | null> {
+  const c = await load(id);
+  if (!c?.changeRequest) return null;
+  const cr = c.changeRequest;
+  cr.status = decision === "approve" ? "approved" : "rejected";
+  cr.decidedAt = new Date().toISOString();
+  if (opts.note !== undefined) cr.note = opts.note.slice(0, 300);
+  if (decision === "approve") {
+    if (opts.selection) cr.selection = clone(opts.selection);
+    c.nextSelection = clone(cr.selection);
+    c.nextFrom = cr.validFrom;
+  }
+  await save(c);
+  return load(id);
+}
+
+/** Kunde nimmt seinen Wunsch zurück. Ein schon bestätigter Wunsch wird ebenfalls verworfen, solange er noch nicht gilt. */
+export async function withdrawChange(id: string): Promise<Customer | null> {
+  const c = await load(id);
+  if (!c) return null;
+  c.changeRequest = null;
+  c.nextSelection = null;
+  c.nextFrom = null;
+  await save(c);
+  return c;
+}
+
+/** Kunde ändert seine eigenen Kontoangaben: Firmenname und Benachrichtigungen. */
+export async function updateAccount(id: string, p: { company?: string; notifyEmail?: boolean }): Promise<Customer | null> {
+  const c = await load(id);
+  if (!c) return null;
+  if (typeof p.company === "string") c.company = p.company.trim().slice(0, 120);
+  if (typeof p.notifyEmail === "boolean") c.notifyEmail = p.notifyEmail;
+  await save(c);
+  return c;
+}
+
+/** Setzt das Passwort über den Einmal-Link (Einladung oder Zurücksetzen durch den Admin). */
+export async function customerSetPasswordByLink(id: string, password: string): Promise<{ ok: boolean; error?: string }> {
+  if (password.length < 10) return { ok: false, error: "Bitte mindestens 10 Zeichen wählen." };
+  const c = await load(id);
+  if (!c) return { ok: false, error: "Zugang unbekannt." };
+  c.passwordHash = hashPassword(password);
+  c.mustChange = false;
+  await save(c);
+  return { ok: true };
 }
 
 export async function requestCancel(id: string): Promise<{ ok: boolean; error?: string; customer?: Customer }> {

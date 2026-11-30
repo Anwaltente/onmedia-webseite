@@ -1,5 +1,6 @@
 import { SitePage } from "@/components/site/SiteChrome";
 import { PortalDashboard, PortalLogin, PortalPassword } from "@/components/portal/Portal";
+import { getSettings } from "@/lib/portal-settings";
 import { getPublished } from "@/lib/config-store";
 import { publicSite } from "@/lib/site";
 import { publicConfig } from "@/lib/sanitize";
@@ -23,12 +24,15 @@ export default async function Kundenbereich() {
 
   const quoteOf = (s: Selection) => { const sel = normalizeSelection(cfg, s); return { sel, quote: toPublicQuote(cfg, computeQuote(cfg, sel)) }; };
   const now = quoteOf(c.selection);
-  const nx = c.nextSelection && c.nextFrom ? { ...quoteOf(c.nextSelection), from: c.nextFrom } : null;
+  const cr = c.changeRequest;
+  const change = cr ? { status: cr.status, validFrom: cr.validFrom, note: cr.note, ...(({ sel, quote }) => ({ sel, quote }))(quoteOf(cr.selection)) } : null;
+  const st = await getSettings();
   return (
     <SitePage site={site} wide>
       <PortalDashboard
         L={L} cfg={publicConfig(cfg)} customer={view(c)} period={{ key: periodStart(c.startDate), start: periodStart(c.startDate), end: dayBefore(nextPeriodStart(c.startDate)), next: nextPeriodStart(c.startDate) }} earliest={earliestCancel(c)} mayCancel={canCancel(c)}
-        plan={now.quote} planSel={now.sel} next={nx}
+        plan={now.quote} planSel={now.sel} change={change}
+        settings={{ providers: st.providers, required: st.required }} terms={site.terms}
       />
     </SitePage>
   );

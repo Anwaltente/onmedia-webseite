@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 process.env.VERCEL = "1";
 delete process.env.DATABASE_URL;
 
-import { addMonths, addProduced, adminSetPassword, canCancel, createCustomer, customerChangePassword, deleteCustomer, earliestCancel, getCustomer, nextPeriodStart, periodStart, listCustomers, requestCancel, setNextSelection, updateCustomer, verifyLogin, view } from "./customers";
+import { addMonths, addProduced, adminSetPassword, canCancel, createCustomer, customerChangePassword, deleteCustomer, earliestCancel, getCustomer, nextPeriodStart, periodStart, listCustomers, requestCancel, submitChange, withdrawChange, updateCustomer, verifyLogin, view } from "./customers";
 import { defaultSelection, seedConfig } from "./seed";
 
 const sel = defaultSelection(seedConfig);
@@ -98,10 +98,11 @@ test("Änderungswunsch für den Folgemonat wird erst dann zum Paket", async () =
   const c = (await make()) as any;
   const id = c.customer.id;
   const next = { ...sel, qtyShort: 40 };
-  const set = await setNextSelection(id, next);
-  assert.equal(set!.selection.qtyShort, sel.qtyShort, "laufender Monat bleibt");
-  assert.equal(set!.nextFrom, nextPeriodStart(c.customer.startDate), "gilt ab dem nächsten Periodenbeginn, nicht ab dem Monatsersten");
-  assert.equal((await setNextSelection(id, null))!.nextSelection, null);
+  const set = await submitChange(id, next, 0);
+  assert.ok(set.ok);
+  assert.equal((set as any).customer.selection.qtyShort, sel.qtyShort, "laufender Monat bleibt");
+  assert.equal((set as any).customer.nextFrom, nextPeriodStart(c.customer.startDate), "gilt ab dem nächsten Periodenbeginn, nicht ab dem Monatsersten");
+  assert.equal((await withdrawChange(id))!.nextSelection, null);
 });
 
 test("Kündigung: zu früh abgelehnt, danach einmal möglich, Admin kann zurücknehmen", async () => {

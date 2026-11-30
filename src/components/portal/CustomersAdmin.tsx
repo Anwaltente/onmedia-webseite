@@ -5,6 +5,7 @@ import type { Customer } from "@/lib/customers";
 import { publicConfig } from "@/lib/sanitize";
 import { defaultSelection } from "@/lib/seed";
 import SelectionForm from "./SelectionForm";
+import { addMonths, dayBefore, nextPeriodStart, periodStart } from "@/lib/contract-dates";
 
 /** Kunden im Admin: suchen, anlegen, +1 Video, Passwort setzen, Paket und Vertrag bearbeiten. */
 
@@ -54,7 +55,6 @@ export default function CustomersAdmin({ cfg }: { cfg: Config }) {
 
   const replace = (c: AdminCustomer) => setList((l) => (l ?? []).map((x) => (x.id === c.id ? c : x)));
   const say = (text: string, err = false) => setMsg({ text, err });
-  const month = today.slice(0, 7);
 
   return (
     <div className="panel">
@@ -68,7 +68,7 @@ export default function CustomersAdmin({ cfg }: { cfg: Config }) {
       {creating && <CreateForm cfg={cfg} pub={pub} onDone={(c) => { setCreating(false); say(`Zugang für ${c.company || c.name} angelegt.`); load(q); }} onError={(t) => say(t, true)} />}
       {list === null && <p>Lädt …</p>}
       {list?.length === 0 && <p className="callout">{q ? "Kein Kunde gefunden." : "Noch kein Kunde angelegt."}</p>}
-      {list?.map((c) => <CustomerCard key={c.id} c={c} month={month} today={today} pub={pub} onChange={replace} onGone={() => { setList((l) => (l ?? []).filter((x) => x.id !== c.id)); say("Kunde gelöscht."); }} say={say} />)}
+      {list?.map((c) => <CustomerCard key={c.id} c={c} today={today} pub={pub} onChange={replace} onGone={() => { setList((l) => (l ?? []).filter((x) => x.id !== c.id)); say("Kunde gelöscht."); }} say={say} />)}
     </div>
   );
 }
@@ -97,12 +97,13 @@ function CreateForm({ cfg, pub, onDone, onError }: { cfg: Config; pub: ReturnTyp
   );
 }
 
-function CustomerCard({ c, month, today, pub, onChange, onGone, say }: { c: AdminCustomer; month: string; today: string; pub: ReturnType<typeof publicConfig>; onChange: (c: AdminCustomer) => void; onGone: () => void; say: (t: string, err?: boolean) => void }) {
+function CustomerCard({ c, today, pub, onChange, onGone, say }: { c: AdminCustomer; today: string; pub: ReturnType<typeof publicConfig>; onChange: (c: AdminCustomer) => void; onGone: () => void; say: (t: string, err?: boolean) => void }) {
   const [form, setForm] = useState<Form>({ name: c.name, company: c.company, email: c.email, phone: c.phone, startDate: c.startDate, minTermMonths: c.minTermMonths, notes: c.notes });
   const [sel, setSel] = useState<Selection>(c.selection);
   const [pw, setPw] = useState("");
   const [shown, setShown] = useState<string | null>(null);
-  const cur = c.produced[month] ?? { short: 0, long: 0 };
+  const periodKey = today ? periodStart(c.startDate, today) : c.startDate;
+  const cur = c.produced[periodKey] ?? c.produced[periodKey.slice(0, 7)] ?? { short: 0, long: 0 };
   const bookedS = c.selection.kinds.short ? c.selection.qtyShort : 0;
   const bookedL = c.selection.kinds.long ? c.selection.qtyLong : 0;
 
@@ -154,7 +155,7 @@ function CustomerCard({ c, month, today, pub, onChange, onGone, say }: { c: Admi
           <button className="btn" onClick={() => patch({ ...form }, "Gespeichert.")}>Speichern</button>
           {c.cancelRequestedOn && <button className="btn ghost" onClick={() => patch({ cancelRequestedOn: null }, "Kündigung zurückgenommen.")}>Kündigung vom {dateDe(c.cancelRequestedOn)} zurücknehmen</button>}
         </div>
-        <p className="fine">Kündigung durch den Kunden möglich ab {dateDe(addMonthsClient(c.startDate, c.minTermMonths))}. Heute ist der {today ? dateDe(today) : ""}.</p>
+        <p className="fine">Laufende Vertragsperiode: {today ? `${dateDe(periodKey)} bis ${dateDe(dayBefore(nextPeriodStart(c.startDate, today)))}` : ""}. Änderungswünsche des Kunden gelten ab dem {today ? dateDe(nextPeriodStart(c.startDate, today)) : "nächsten Periodenbeginn"}. Kündigung durch den Kunden möglich ab {dateDe(addMonths(c.startDate, c.minTermMonths))}. Heute ist der {today ? dateDe(today) : ""}.</p>
 
         <h3>Passwort</h3>
         <p className="fine">{c.mustChange ? "Der Kunde hat das Startpasswort noch nicht geändert und kann es einmal selbst ändern." : "Der Kunde hat sein eigenes Passwort gesetzt. Nur du kannst es hier neu vergeben."}</p>
@@ -172,11 +173,11 @@ function CustomerCard({ c, month, today, pub, onChange, onGone, say }: { c: Admi
         <div className="row" style={{ gap: 10, flexWrap: "wrap", marginTop: 10 }}>
           <button className="btn" onClick={() => patch({ selection: sel }, "Paket gespeichert.")}>Paket speichern</button>
         </div>
-        {c.nextSelection && <p className="fine">Der Kunde hat ein anderes Paket ab {c.nextFrom ? dateDe(c.nextFrom) : "dem Folgemonat"} vorgemerkt. Es wird dann automatisch zum gebuchten Paket.</p>}
+        {c.nextSelection && <p className="fine">Der Kunde hat ein anderes Paket ab {c.nextFrom ? dateDe(c.nextFrom) : "der nächsten Vertragsperiode"} vorgemerkt. Es wird dann automatisch zum gebuchten Paket.</p>}
 
-        <h3>Produzierte Videos</h3>
+        <h3>Produzierte Videos je Vertragsperiode</h3>
         <ul className="pt-history-list">
-          {Object.entries(c.produced).sort((a, b) => b[0].localeCompare(a[0])).slice(0, 12).map(([m, v]) => <li key={m}><span>{m}</span><b>{v.short + v.long}</b><small>{v.short} Kurz, {v.long} Lang</small></li>)}
+          {Object.entries(c.produced).sort((a, b) => b[0].localeCompare(a[0])).slice(0, 12).map(([m, v]) => <li key={m}><span>{m.length === 7 ? m : `${dateDe(m)} bis ${dateDe(dayBefore(nextPeriodStart(c.startDate, m)))}`}</span><b>{v.short + v.long}</b><small>{v.short} Kurz, {v.long} Lang</small></li>)}
           {Object.keys(c.produced).length === 0 && <li>Noch keine.</li>}
         </ul>
 
@@ -184,14 +185,4 @@ function CustomerCard({ c, month, today, pub, onChange, onGone, say }: { c: Admi
       </div>
     </details>
   );
-}
-
-/** Gleiche Rechnung wie addMonths auf dem Server, nur für die Anzeige im Admin. */
-function addMonthsClient(date: string, n: number): string {
-  const [y, m, d] = date.split("-").map(Number);
-  const t = m - 1 + n;
-  const yy = y + Math.floor(t / 12);
-  const mm = ((t % 12) + 12) % 12;
-  const last = new Date(Date.UTC(yy, mm + 1, 0)).getUTCDate();
-  return `${yy}-${String(mm + 1).padStart(2, "0")}-${String(Math.min(d, last)).padStart(2, "0")}`;
 }

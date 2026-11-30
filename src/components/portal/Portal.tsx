@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import type { PublicConfig } from "@/lib/sanitize";
 import type { PublicQuote, Selection } from "@/lib/types";
 import type { CustomerView } from "@/lib/customers";
+import { dayBefore, nextPeriodStart } from "@/lib/contract-dates";
 import SelectionForm from "./SelectionForm";
 import { fmt } from "@/components/ui";
 
@@ -11,6 +12,8 @@ type L = Record<string, string>;
 const f = (text: string, vars: Record<string, string | number>) => text.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m));
 const date = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "UTC" });
 const monthName = (m: string) => new Date(`${m}-01T12:00:00Z`).toLocaleDateString("de-DE", { month: "long", year: "numeric", timeZone: "UTC" });
+/** Beschriftung einer Periode: neue Einträge heißen nach dem Beginn ("2026-11-30"), ältere nach dem Monat ("2026-11"). */
+const periodLabel = (key: string, startDate: string) => (key.length === 7 ? monthName(key) : `${date(key)} bis ${date(dayBefore(nextPeriodStart(startDate, key)))}`);
 
 async function post(url: string, body?: unknown): Promise<{ ok: boolean; data: any }> {
   const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body ?? {}) });
@@ -83,7 +86,7 @@ export function PortalPassword({ L }: { L: L }) {
 
 type Next = { quote: PublicQuote; sel: Selection; from: string } | null;
 type Props = {
-  L: L; cfg: PublicConfig; customer: CustomerView; month: string; earliest: string; mayCancel: boolean;
+  L: L; cfg: PublicConfig; customer: CustomerView; period: { key: string; start: string; end: string; next: string }; earliest: string; mayCancel: boolean;
   plan: PublicQuote; planSel: Selection; next: Next;
 };
 
@@ -144,13 +147,13 @@ function Bar({ label, done, booked, L }: { label: string; done: number; booked: 
   );
 }
 
-export function PortalDashboard({ L, cfg, customer: c, month, earliest, mayCancel, plan, planSel, next }: Props) {
+export function PortalDashboard({ L, cfg, customer: c, period, earliest, mayCancel, plan, planSel, next }: Props) {
   const router = useRouter();
   const [edit, setEdit] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
-  const cur = c.produced[month] ?? { short: 0, long: 0 };
-  const past = Object.entries(c.produced).filter(([m]) => m < month).sort((x, y) => y[0].localeCompare(x[0])).slice(0, 6);
+  const cur = c.produced[period.key] ?? c.produced[period.key.slice(0, 7)] ?? { short: 0, long: 0 };
+  const past = Object.entries(c.produced).filter(([m]) => m < period.key && m !== period.key.slice(0, 7)).sort((x, y) => y[0].localeCompare(x[0])).slice(0, 6);
   const act = async (url: string, body?: unknown) => {
     setBusy(true); setErr(null);
     const r = await post(url, body);
@@ -175,14 +178,14 @@ export function PortalDashboard({ L, cfg, customer: c, month, earliest, mayCance
 
       <div className="pt-grid">
         <section className="nle-panel pt-card">
-          <Title>{L.pMonthTitle} · {monthName(month)}</Title>
+          <Title>{L.pMonthTitle} · {date(period.start)} bis {date(period.end)}</Title>
           <div className="pt-body">
             {planSel.kinds.short || cur.short > 0 ? <Bar label={L.pShort} done={cur.short} booked={planSel.kinds.short ? planSel.qtyShort : 0} L={L} /> : null}
             {planSel.kinds.long || cur.long > 0 ? <Bar label={L.pLong} done={cur.long} booked={planSel.kinds.long ? planSel.qtyLong : 0} L={L} /> : null}
             {past.length > 0 && (
               <div className="pt-history">
                 <h3>{L.pHistory}</h3>
-                <ul>{past.map(([m, v]) => <li key={m}><span>{monthName(m)}</span><b>{v.short + v.long}</b><small>{[v.short ? `${v.short} ${L.pShort}` : "", v.long ? `${v.long} ${L.pLong}` : ""].filter(Boolean).join(", ")}</small></li>)}</ul>
+                <ul>{past.map(([m, v]) => <li key={m}><span>{periodLabel(m, c.startDate)}</span><b>{v.short + v.long}</b><small>{[v.short ? `${v.short} ${L.pShort}` : "", v.long ? `${v.long} ${L.pLong}` : ""].filter(Boolean).join(", ")}</small></li>)}</ul>
               </div>
             )}
           </div>
@@ -201,12 +204,13 @@ export function PortalDashboard({ L, cfg, customer: c, month, earliest, mayCance
           <div className="pt-body">
             {!edit && (
               <>
+                {!next && <p>{f(L.pNextText, { date: date(period.next) })}</p>}
                 {next ? (
                   <>
                     <p><b>{f(L.pNextActive, { date: date(next.from) })}</b></p>
                     <Lines q={next.quote} L={L} />
                   </>
-                ) : <p>{L.pNextText}</p>}
+                ) : null}
                 {err && <p className="error" role="alert">{err}</p>}
                 <div className="cta-row">
                   <button className="btn" onClick={() => setEdit(true)}>{L.pNextEdit}</button>

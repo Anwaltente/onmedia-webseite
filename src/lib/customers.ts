@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import { kv } from "./store";
 import { hashPassword, verifyPassword } from "./auth-hash";
 import type { Selection } from "./types";
+import { addMonths, dayBefore, nextPeriodStart, periodStart, today } from "./contract-dates";
 
 /**
  * Kunden mit Zugang zum Kundenbereich. Alle Daten legt der Admin an.
@@ -30,7 +31,7 @@ export type Customer = {
   nextFrom: string | null;
   /** Kündigung des Kunden eingegangen am (JJJJ-MM-TT). */
   cancelRequestedOn: string | null;
-  /** Produzierte Videos je Monat ("2026-11"). */
+  /** Produzierte Videos je Vertragsperiode, Schlüssel ist der Periodenbeginn ("2026-11-30"). Ältere Einträge heißen "2026-11". */
   produced: Record<string, Produced>;
   /** Nur für dich, der Kunde sieht sie nie. */
   notes: string;
@@ -44,20 +45,8 @@ const P = "customer:";
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-/** Heutiges Datum in Deutschland, JJJJ-MM-TT. */
-export const today = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Berlin" });
-export const monthOf = (d = today()) => d.slice(0, 7);
+export { addMonths, today, periodStart, nextPeriodStart, dayBefore };
 
-/** Addiert Monate zu einem Datum und begrenzt den Tag auf das Monatsende (31. Januar + 1 Monat = 28. Februar). */
-export function addMonths(date: string, n: number): string {
-  const [y, m, d] = date.split("-").map(Number);
-  const t = m - 1 + n;
-  const yy = y + Math.floor(t / 12);
-  const mm = ((t % 12) + 12) % 12;
-  const last = new Date(Date.UTC(yy, mm + 1, 0)).getUTCDate();
-  return `${yy}-${String(mm + 1).padStart(2, "0")}-${String(Math.min(d, last)).padStart(2, "0")}`;
-}
-export const firstOfNextMonth = (d = today()) => addMonths(`${d.slice(0, 8)}01`, 1);
 export const earliestCancel = (c: Pick<Customer, "startDate" | "minTermMonths">) => addMonths(c.startDate, c.minTermMonths);
 export const canCancel = (c: Pick<Customer, "startDate" | "minTermMonths" | "cancelRequestedOn">, d = today()) => !c.cancelRequestedOn && d >= earliestCancel(c);
 
@@ -68,7 +57,7 @@ export const view = ({ passwordHash: _h, notes: _n, ...rest }: Customer): Custom
 const clone = <T,>(x: T): T => JSON.parse(JSON.stringify(x));
 const rid = () => crypto.randomBytes(6).toString("hex");
 
-/** Ein Änderungswunsch gilt ab dem Folgemonat. Ist dieser Tag erreicht, wird er zum gebuchten Paket. */
+/** Ein Änderungswunsch gilt ab der nächsten Vertragsperiode. Ist dieser Tag erreicht, wird er zum gebuchten Paket. */
 function rollover(c: Customer, d = today()): boolean {
   if (c.nextSelection && c.nextFrom && d >= c.nextFrom) {
     c.selection = c.nextSelection;
@@ -171,10 +160,12 @@ export async function deleteCustomer(id: string): Promise<boolean> {
   return true;
 }
 
-/** +1 oder -1 für fertig bearbeitete Videos im Monat. Nie unter 0. */
-export async function addProduced(id: string, kind: "short" | "long", delta: 1 | -1, month = monthOf()): Promise<Customer | null> {
+/** +1 oder -1 für fertig bearbeitete Videos in der laufenden Vertragsperiode (oder der angegebenen). Nie unter 0. */
+export async function addProduced(id: string, kind: "short" | "long", delta: 1 | -1, month?: string): Promise<Customer | null> {
   const c = await load(id);
-  if (!c || !/^\d{4}-\d{2}$/.test(month)) return null;
+  if (!c) return null;
+  month ??= periodStart(c.startDate);
+  if (!/^\d{4}-\d{2}(-\d{2})?$/.test(month)) return null;
   const cur = c.produced[month] ?? { short: 0, long: 0 };
   c.produced[month] = { ...cur, [kind]: Math.max(0, cur[kind] + delta) };
   await save(c);
@@ -218,7 +209,7 @@ export async function setNextSelection(id: string, sel: Selection | null): Promi
   const c = await load(id);
   if (!c) return null;
   c.nextSelection = sel ? clone(sel) : null;
-  c.nextFrom = sel ? firstOfNextMonth() : null;
+  c.nextFrom = sel ? nextPeriodStart(c.startDate) : null;
   await save(c);
   return c;
 }

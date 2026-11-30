@@ -4,7 +4,8 @@ import { getPublished } from "@/lib/config-store";
 import { publicSite } from "@/lib/site";
 import { publicConfig } from "@/lib/sanitize";
 import { computeQuote, normalizeSelection, toPublicQuote } from "@/lib/pricing";
-import { earliestCancel, canCancel, monthOf, view } from "@/lib/customers";
+import { earliestCancel, canCancel, view } from "@/lib/customers";
+import { dayBefore, nextPeriodStart, periodStart } from "@/lib/contract-dates";
 import { currentCustomer } from "@/lib/portal-auth";
 import type { Selection } from "@/lib/types";
 
@@ -26,7 +27,7 @@ export default async function Kundenbereich() {
   return (
     <SitePage site={site} wide>
       <PortalDashboard
-        L={L} cfg={publicConfig(cfg)} customer={view(c)} month={monthOf()} earliest={earliestCancel(c)} mayCancel={canCancel(c)}
+        L={L} cfg={publicConfig(cfg)} customer={view(c)} period={{ key: periodStart(c.startDate), start: periodStart(c.startDate), end: dayBefore(nextPeriodStart(c.startDate)), next: nextPeriodStart(c.startDate) }} earliest={earliestCancel(c)} mayCancel={canCancel(c)}
         plan={now.quote} planSel={now.sel} next={nx}
       />
     </SitePage>

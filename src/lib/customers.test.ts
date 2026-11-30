@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 process.env.VERCEL = "1";
 delete process.env.DATABASE_URL;
 
-import { addMonths, addProduced, adminSetPassword, canCancel, createCustomer, customerChangePassword, deleteCustomer, earliestCancel, firstOfNextMonth, getCustomer, listCustomers, requestCancel, setNextSelection, updateCustomer, verifyLogin, view } from "./customers";
+import { addMonths, addProduced, adminSetPassword, canCancel, createCustomer, customerChangePassword, deleteCustomer, earliestCancel, getCustomer, nextPeriodStart, periodStart, listCustomers, requestCancel, setNextSelection, updateCustomer, verifyLogin, view } from "./customers";
 import { defaultSelection, seedConfig } from "./seed";
 
 const sel = defaultSelection(seedConfig);
@@ -16,7 +16,22 @@ test("Monate addieren und am Monatsende begrenzen", () => {
   assert.equal(addMonths("2026-11-30", 3), "2027-02-28");
   assert.equal(addMonths("2026-01-15", 3), "2026-04-15");
   assert.equal(addMonths("2026-12-10", 1), "2027-01-10");
-  assert.equal(firstOfNextMonth("2026-11-30"), "2026-12-01");
+});
+
+test("Vertragsperioden beginnen am Abschlusstag: Beginn 30.11. heißt Änderungen ab 30.12.", () => {
+  assert.equal(periodStart("2026-11-30", "2026-11-30"), "2026-11-30");
+  assert.equal(nextPeriodStart("2026-11-30", "2026-11-30"), "2026-12-30");
+  assert.equal(nextPeriodStart("2026-11-30", "2026-12-15"), "2026-12-30");
+  assert.equal(periodStart("2026-11-30", "2026-12-29"), "2026-11-30");
+  assert.equal(periodStart("2026-11-30", "2026-12-30"), "2026-12-30");
+  assert.equal(nextPeriodStart("2026-11-30", "2026-12-30"), "2027-01-30");
+  // Monatsende: der Tag driftet nicht ab (31. bleibt 31., wo es ihn gibt)
+  assert.equal(periodStart("2026-01-31", "2026-02-28"), "2026-02-28");
+  assert.equal(nextPeriodStart("2026-01-31", "2026-02-28"), "2026-03-31");
+  assert.equal(nextPeriodStart("2026-01-31", "2026-03-31"), "2026-04-30");
+  // Vertrag hat noch nicht begonnen: die erste Periode zählt, die nächste beginnt einen Monat nach Start
+  assert.equal(periodStart("2027-03-10", "2026-11-30"), "2027-03-10");
+  assert.equal(nextPeriodStart("2027-03-10", "2026-11-30"), "2027-04-10");
 });
 
 test("Kündigung erst nach der Mindestlaufzeit möglich", () => {
@@ -57,6 +72,9 @@ test("Pflichtangaben und doppelte E-Mail-Adressen werden abgelehnt", async () =>
 test("Produzierte Videos: +1 und -1, nie unter 0, je Monat getrennt", async () => {
   const c = (await make()) as any;
   const id = c.customer.id;
+  const cur = await addProduced(id, "short", 1);
+  assert.equal(cur!.produced[periodStart(c.customer.startDate)].short, 1, "ohne Angabe zählt es in der laufenden Vertragsperiode");
+  await addProduced(id, "short", -1);
   await addProduced(id, "short", 1, "2026-11");
   await addProduced(id, "short", 1, "2026-11");
   await addProduced(id, "long", 1, "2026-11");
@@ -82,7 +100,7 @@ test("Änderungswunsch für den Folgemonat wird erst dann zum Paket", async () =
   const next = { ...sel, qtyShort: 40 };
   const set = await setNextSelection(id, next);
   assert.equal(set!.selection.qtyShort, sel.qtyShort, "laufender Monat bleibt");
-  assert.equal(set!.nextFrom, firstOfNextMonth());
+  assert.equal(set!.nextFrom, nextPeriodStart(c.customer.startDate), "gilt ab dem nächsten Periodenbeginn, nicht ab dem Monatsersten");
   assert.equal((await setNextSelection(id, null))!.nextSelection, null);
 });
 

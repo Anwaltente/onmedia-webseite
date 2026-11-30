@@ -5,7 +5,7 @@ import type { StoredRequest } from "./requests";
  * Jetzt ist das nur eine leere Schnittstelle. Es wird nichts gesendet und nichts berechnet.
  *
  * Später: Funktion füllen, zum Beispiel mit einem Aufruf an ein Sprachmodell. Das Ergebnis kann
- * als Entwurf im Admin Panel gespeichert werden (zum Beispiel unter dem Schlüssel "draft:<id>").
+ * als Entwurf im Admin-Panel gespeichert werden (zum Beispiel unter dem Schlüssel "draft:<id>").
  */
 export type ReplyDraft = { subject: string; body: string };
 

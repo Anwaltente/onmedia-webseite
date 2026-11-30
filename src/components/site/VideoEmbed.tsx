@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 
-/** Zwei Klick Lösung: Erst nach Klick verbindet sich der Browser mit YouTube oder Vimeo. */
+/** Zwei-Klick-Lösung: Erst nach Klick verbindet sich der Browser mit YouTube oder Vimeo. */
 export function embedUrl(url: string): string | null {
   const y = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|shorts\/|embed\/))([\w-]{6,})/);
   if (y) return `https://www.youtube-nocookie.com/embed/${y[1]}?autoplay=1&rel=0`;

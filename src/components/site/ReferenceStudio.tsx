@@ -18,7 +18,7 @@ function Poster({ r, i }: { r: Reference; i: number }) {
 
 type Item = { kind: "ba" | "video" | "img"; url: string; after?: string };
 
-/** Alle Medien einer Referenz: Vorher/Nachher, YouTube oder Vimeo Links, Bilder. */
+/** Alle Medien einer Referenz: Vorher/Nachher, YouTube oder Vimeo-Links, Bilder. */
 function items(r: Reference): Item[] {
   const out: Item[] = [];
   if (r.beforeUrl && r.afterUrl) out.push({ kind: "ba", url: r.beforeUrl, after: r.afterUrl });
@@ -48,7 +48,7 @@ export default function ReferenceStudio({ refs, L }: { refs: Reference[]; L: Rec
           {list.length > 1 && (
             <div className="rs-media" role="tablist" aria-label={L.refMore}>
               {list.map((it, x) => (
-                <button key={x} role="tab" aria-selected={x === m} onClick={() => setM(x)} aria-label={`${it.kind === "video" ? "Video" : it.kind === "ba" ? "Vorher Nachher" : "Bild"} ${x + 1}`}>
+                <button key={x} role="tab" aria-selected={x === m} onClick={() => setM(x)} aria-label={`${it.kind === "video" ? "Video" : it.kind === "ba" ? "Vorher-Nachher" : "Bild"} ${x + 1}`}>
                   <svg className="ic-svg" viewBox="0 0 24 24" aria-hidden="true">{it.kind === "video" ? <path d="M7 5l12 7-12 7z" /> : it.kind === "ba" ? <><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M12 4v16" /></> : <><rect x="3" y="4" width="18" height="16" rx="2" /><circle cx="9" cy="10" r="2" /><path d="M21 16l-5-5-8 9" /></>}</svg> {x + 1}
                 </button>
               ))}

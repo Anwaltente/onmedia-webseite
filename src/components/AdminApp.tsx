@@ -4,8 +4,8 @@ import type { Config, InternalQuote, Level, Option, Selection } from "@/lib/type
 import { LABEL_DEFS } from "@/lib/site";
 
 /*
- * Admin Panel. Wichtig: Diese Datei importiert bewusst keine Seed Werte und keine Preislogik.
- * Alles, was Einkauf und Marge betrifft, kommt nur über die geschützten Admin Schnittstellen.
+ * Admin-Panel. Wichtig: Diese Datei importiert bewusst keine Seed-Werte und keine Preislogik.
+ * Alles, was Einkauf und Marge betrifft, kommt nur über die geschützten Admin-Schnittstellen.
  */
 
 type Path = (string | number)[];
@@ -124,8 +124,8 @@ function Panel({ onLogout }: { onLogout: () => void }) {
           <small>Version live: {version || "Seed (noch nichts veröffentlicht)"}{differs ? ", Entwurf weicht ab" : ""}</small>
         </div>
         <div className="row">
-          <a className="btn ghost" href="/?preview=1" target="_blank" rel="noopener noreferrer">Vorschau Webseite</a>
-          <a className="btn ghost" href="/konfigurator?preview=1" target="_blank" rel="noopener noreferrer">Vorschau Konfigurator</a>
+          <a className="btn ghost" href="/?preview=1" target="_blank" rel="noopener noreferrer">Vorschau-Webseite</a>
+          <a className="btn ghost" href="/konfigurator?preview=1" target="_blank" rel="noopener noreferrer">Vorschau-Konfigurator</a>
           <button className="btn ghost" onClick={save}>Entwurf speichern</button>
           <button className="btn" onClick={doPublish}>Veröffentlichen</button>
           <button className="btn ghost" onClick={logout}>Abmelden</button>
@@ -133,7 +133,7 @@ function Panel({ onLogout }: { onLogout: () => void }) {
       </div>
       {msg && <p className={`msg ${msg.bad ? "error" : "ok"}`} role="status">{msg.text}</p>}
       <div className="tabs" role="tablist">
-        {([["site", "Webseite"], ["config", "Konfigurator"], ["sim", "Preis Simulator"], ["requests", "Anfragen"], ["versions", "Versionen"]] as [Tab, string][]).map(([id, label]) => (
+        {([["site", "Webseite"], ["config", "Konfigurator"], ["sim", "Preis-Simulator"], ["requests", "Anfragen"], ["versions", "Versionen"]] as [Tab, string][]).map(([id, label]) => (
           <button key={id} role="tab" className="tab" aria-selected={tab === id} onClick={() => setTab(id)}>{label}</button>
         ))}
       </div>
@@ -261,19 +261,19 @@ const SECTIONS = [
 
 /** Alle weiteren Beschriftungen der Oberfläche: Schlüssel, Gruppe, Beschreibung. Platzhalter wie {amount} bleiben stehen. */
 const UI_FIELDS: [string, string, string][] = [
-  ["navNext", "Knöpfe", "Weiter Knopf"],
-  ["navBack", "Knöpfe", "Zurück Knopf"],
+  ["navNext", "Knöpfe", "Weiter-Knopf"],
+  ["navBack", "Knöpfe", "Zurück-Knopf"],
   ["navToRequest", "Knöpfe", "Knopf auf dem Handy in der Zusammenfassung"],
-  ["formSubmit", "Knöpfe", "Absenden Knopf"],
-  ["formSending", "Knöpfe", "Absenden Knopf während des Sendens"],
-  ["formPreview", "Knöpfe", "Absenden Knopf im Vorschau Modus"],
+  ["formSubmit", "Knöpfe", "Absenden-Knopf"],
+  ["formSending", "Knöpfe", "Absenden-Knopf während des Sendens"],
+  ["formPreview", "Knöpfe", "Absenden-Knopf im Vorschau-Modus"],
   ["summaryAdjust", "Knöpfe", "Knopf, wenn noch kein Preis angezeigt wird"],
   ["priceFrom", "Preisanzeige", "Wort vor dem Preis"],
   ["priceUnit", "Preisanzeige", "Einheit hinter dem Preis"],
   ["pricePerVideo", "Preisanzeige", "Preis pro Video. {amount} = Betrag"],
-  ["priceFirstMonth", "Preisanzeige", "Startrabatt Hinweis. {amount} = Betrag"],
+  ["priceFirstMonth", "Preisanzeige", "Startrabatt-Hinweis. {amount} = Betrag"],
   ["priceLoading", "Preisanzeige", "Text beim Rechnen"],
-  ["previewBanner", "Preisanzeige", "Hinweis oben im Vorschau Modus"],
+  ["previewBanner", "Preisanzeige", "Hinweis oben im Vorschau-Modus"],
   ["typesTitle", "Schritt Auswahl", "Überschrift Videoarten"],
   ["typesInfo", "Schritt Auswahl", "Erklärung Videoarten"],
   ["qtyShortLabel", "Schritt Menge", "Regler Kurzvideos"],
@@ -287,7 +287,7 @@ const UI_FIELDS: [string, string, string][] = [
   ["platformsInfo", "Weitere Schritte", "Erklärung Kanäle"],
   ["consultingOnce", "Weitere Schritte", "Zusatz bei einmaliger Beratung"],
   ["consultingMonthly", "Weitere Schritte", "Zusatz bei monatlicher Beratung"],
-  ["alwaysIncluded", "Weitere Schritte", "Zusatz beim Standard Onboarding"],
+  ["alwaysIncluded", "Weitere Schritte", "Zusatz beim Standard-Onboarding"],
   ["summaryPerMonth", "Zusammenfassung", "pro Monat"],
   ["summaryPerVideo", "Zusammenfassung", "Preis pro Video. {amount} = Betrag"],
   ["summaryDiscount", "Zusammenfassung", "Startrabatt. {first}, {regular}, {saving}"],
@@ -297,8 +297,8 @@ const UI_FIELDS: [string, string, string][] = [
   ["summaryCall", "Zusammenfassung", "Hinweis zum Terminlink"],
   ["summaryCallLink", "Zusammenfassung", "Text des Terminlinks"],
   ["customLinkText", "Zusammenfassung", "Link zur individuellen Anfrage"],
-  ["lineEditShort", "Posten in der Zusammenfassung", "Schnitt Kurzvideos"],
-  ["lineEditLong", "Posten in der Zusammenfassung", "Schnitt Langvideos"],
+  ["lineEditShort", "Posten in der Zusammenfassung", "Kurzvideo-Schnitt"],
+  ["lineEditLong", "Posten in der Zusammenfassung", "Langvideo-Schnitt"],
   ["lineEditShortDetail", "Posten in der Zusammenfassung", "Detail Kurzvideos. {count}, {level}"],
   ["lineEditLongDetail", "Posten in der Zusammenfassung", "Detail Langvideos. {count}, {minutes}, {level}"],
   ["lineThumbsDetail", "Posten in der Zusammenfassung", "Detail Vorschaubilder. {count}"],
@@ -319,7 +319,7 @@ const UI_FIELDS: [string, string, string][] = [
   ["formError", "Formular", "Allgemeine Fehlermeldung"],
   ["customMessageLabel", "Individuelle Anfrage", "Feld Was brauchst du"],
   ["useConfiguratorInstead", "Individuelle Anfrage", "Link zurück zum Konfigurator"],
-  ["backToConfigurator", "Danke Seite", "Link zurück zum Konfigurator"],
+  ["backToConfigurator", "Danke-Seite", "Link zurück zum Konfigurator"],
   ["legendEffort", "Skizze", "Aufwand"],
   ["legendShort", "Skizze", "Kurz"],
   ["legendLong", "Skizze", "Lang"],
@@ -464,7 +464,7 @@ function ConfigEditor({ cfg, set, replace }: { cfg: Config; set: SetFn; replace:
           <div className="panel">
             <h2>Onboarding</h2>
             <div className="grid">
-              <Txt {...P} path={["onboarding", "standardLabel"]} label="Standard Name" /><Txt {...P} path={["onboarding", "standardInfo"]} label="Standard Erklärung" area />
+              <Txt {...P} path={["onboarding", "standardLabel"]} label="Standard-Name" /><Txt {...P} path={["onboarding", "standardInfo"]} label="Standard-Erklärung" area />
               <Num {...P} path={["onboarding", "setupFee"]} label="Einrichtungspauschale (Verkauf, einmalig)" hint="Startwert 150, üblich 100 bis 200" />
             </div>
             <h3>Erweitertes Onboarding</h3>
@@ -476,7 +476,7 @@ function ConfigEditor({ cfg, set, replace }: { cfg: Config; set: SetFn; replace:
           </div>
           <div className="panel">
             <h2>Lieferzeit</h2>
-            <div className="grid"><Txt {...P} path={["delivery", "standardLabel"]} label="Standard Name" /><Txt {...P} path={["delivery", "standardInfo"]} label="Standard Erklärung" area /></div>
+            <div className="grid"><Txt {...P} path={["delivery", "standardLabel"]} label="Standard-Name" /><Txt {...P} path={["delivery", "standardInfo"]} label="Standard-Erklärung" area /></div>
             <h3>Express</h3>
             <Chk {...P} path={["delivery", "express", "enabled"]} label="Sichtbar" />
             <div className="grid">
@@ -564,8 +564,8 @@ function ConfigEditor({ cfg, set, replace }: { cfg: Config; set: SetFn; replace:
             <Txt {...P} path={["texts", "nothingSelected"]} label="Hinweis ohne Auswahl" area />
             <Txt {...P} path={["texts", "summaryIntro"]} label="Einleitung Zusammenfassung" area />
             <Txt {...P} path={["texts", "consent"]} label="Einwilligungshinweis" area hint='Das Wort "Datenschutzerklärung" wird zum Link' />
-            <Txt {...P} path={["texts", "thanksTitle"]} label="Danke Seite, Titel" />
-            <Txt {...P} path={["texts", "thanksText"]} label="Danke Seite, Text" area />
+            <Txt {...P} path={["texts", "thanksTitle"]} label="Danke-Seite, Titel" />
+            <Txt {...P} path={["texts", "thanksText"]} label="Danke-Seite, Text" area />
             <Txt {...P} path={["texts", "customTitle"]} label="Individuelle Anfrage, Titel" />
             <Txt {...P} path={["texts", "customText"]} label="Individuelle Anfrage, Text" area />
           </div>
@@ -765,7 +765,7 @@ function Versions({ onRestored }: { onRestored: () => void }) {
       <h2>Versionen</h2>
       <p>Jedes Veröffentlichen legt eine Version an. Zurücksetzen veröffentlicht die alte Fassung als neue Version.</p>
       {err && <p className="error">{err}</p>}
-      {list.length === 0 && <p>Noch nichts veröffentlicht. Bis dahin gelten die Startwerte aus der Seed Datei.</p>}
+      {list.length === 0 && <p>Noch nichts veröffentlicht. Bis dahin gelten die Startwerte aus der Seed-Datei.</p>}
       <table><tbody>
         {list.map((v, i) => (
           <tr key={v.version}><td>Version {v.version}{i === 0 ? " (live)" : ""}</td><td>{new Date(v.savedAt).toLocaleString("de-DE")}</td>
@@ -893,14 +893,14 @@ function SiteEditor({ cfg, set }: { cfg: Config; set: SetFn }) {
           <div className="panel"><h2>Hero</h2><div className="grid">
             {T(["hero", "title"], "Überschrift (Kernbotschaft)", true)}{T(["hero", "sub"], "Unterzeile", true)}
             {T(["hero", "primary"], "Hauptbutton")}{T(["hero", "custom"], "Nebenbutton (ohne Probevideo)")}{T(["hero", "trialCta"], "Nebenbutton (mit Probevideo)")}
-            {T(["hero", "miniLabel"], "Mini Regler: Frage")}{T(["hero", "miniNote"], "Mini Regler: Hinweis")}{T(["hero", "miniButton"], "Mini Regler: Button")}
+            {T(["hero", "miniLabel"], "Mini-Regler: Frage")}{T(["hero", "miniNote"], "Mini-Regler: Hinweis")}{T(["hero", "miniButton"], "Mini-Regler: Button")}
           </div></div>
           <div className="panel"><h2>Abschluss</h2><div className="grid">{T(["cta", "title"], "Titel")}{T(["cta", "text"], "Text", true)}{T(["cta", "primary"], "Hauptbutton")}{T(["cta", "secondary"], "Nebenbutton")}</div></div>
         </>
       )}
 
       {sec === "audience" && (
-        <div className="panel"><h2>Zielgruppen Einstiege</h2>{T(["audience", "title"], "Abschnittstitel")}
+        <div className="panel"><h2>Zielgruppen-Einstiege</h2>{T(["audience", "title"], "Abschnittstitel")}
           {s.audience.items.map((a, i) => (
             <div key={a.id} className="item">
               <div className="grid">{T(["audience", "items", i, "tab"], "Reiter")}{T(["audience", "items", i, "headline"], "Kernbotschaft")}{T(["audience", "items", i, "button"], "Button")}</div>
@@ -927,19 +927,19 @@ function SiteEditor({ cfg, set }: { cfg: Config; set: SetFn }) {
       {sec === "refs" && (
         <>
           <div className="panel"><div className="grid">{T(["proof", "title"], "Abschnittstitel")}{T(["proof", "intro"], "Einleitung", true)}</div></div>
-          <ListShell {...P} path={["site", "references"]} title="Referenzen" hint="Nur Einträge mit gesetztem Haken sind öffentlich. Du kannst YouTube Links (auch Shorts), Vimeo oder mp4 Dateien und mehrere Bilder eintragen. Videos laden erst nach Klick des Besuchers. Mit Vorher und Nachher Bild erscheint der Regler."
+          <ListShell {...P} path={["site", "references"]} title="Referenzen" hint="Nur Einträge mit gesetztem Haken sind öffentlich. Du kannst YouTube-Links (auch Shorts), Vimeo oder mp4 Dateien und mehrere Bilder eintragen. Videos laden erst nach Klick des Besuchers. Mit Vorher und Nachher-Bild erscheint der Regler."
             add={() => ({ id: rid(), title: "Neue Referenz", client: "", anonymous: false, industry: "", videoUrl: "", thumb: "", beforeUrl: "", afterUrl: "", videos: [], images: [], task: "", result: "", tags: [], since: "", link: "", published: false })}
             render={(r, i) => (
               <>
                 <div className="row"><Chk {...P} path={["site", "references", i, "published"]} label="Veröffentlicht" /><Chk {...P} path={["site", "references", i, "anonymous"]} label="Kunde anonymisieren" /></div>
                 <div className="grid">
                   {T(["references", i, "title"], "Titel")}{T(["references", i, "client"], "Kunde")}{T(["references", i, "industry"], "Branche")}{T(["references", i, "since"], "Seit (Jahr)")}
-                  {T(["references", i, "videoUrl"], "Hauptvideo (YouTube Link)")}{T(["references", i, "link"], "Link zum Kunden (Kanal oder Seite)")}
-                  <Img {...P} path={["site", "references", i, "thumb"]} label="Vorschaubild" /><Img {...P} path={["site", "references", i, "beforeUrl"]} label="Vorher Bild" /><Img {...P} path={["site", "references", i, "afterUrl"]} label="Nachher Bild" />
+                  {T(["references", i, "videoUrl"], "Hauptvideo (YouTube-Link)")}{T(["references", i, "link"], "Link zum Kunden (Kanal oder Seite)")}
+                  <Img {...P} path={["site", "references", i, "thumb"]} label="Vorschaubild" /><Img {...P} path={["site", "references", i, "beforeUrl"]} label="Vorher-Bild" /><Img {...P} path={["site", "references", i, "afterUrl"]} label="Nachher-Bild" />
                   <Tags {...P} path={["site", "references", i, "tags"]} label="Tags" />
                 </div>
                 <div className="grid" style={{ marginTop: 10 }}>
-                  <Lines {...P} path={["site", "references", i, "videos"]} label="Weitere Videos (YouTube oder Vimeo Links)" hint="Ein Link pro Zeile." />
+                  <Lines {...P} path={["site", "references", i, "videos"]} label="Weitere Videos (YouTube oder Vimeo-Links)" hint="Ein Link pro Zeile." />
                   <ImgList {...P} path={["site", "references", i, "images"]} label="Weitere Bilder (Galerie)" />
                 </div>
                 <div className="grid" style={{ marginTop: 10 }}>{T(["references", i, "task"], "Aufgabe", true)}{T(["references", i, "result"], "Ergebnis", true)}</div>
@@ -962,7 +962,7 @@ function SiteEditor({ cfg, set }: { cfg: Config; set: SetFn }) {
       )}
 
       {sec === "stats" && (
-        <ListShell {...P} path={["site", "stats"]} title="Kennzahlen" hint="Nur echte Werte, von dir gepflegt, mit Stand Datum. Zum Beispiel: gelieferte Videos, pünktliche Lieferungen in Prozent. Nichts wird automatisch berechnet."
+        <ListShell {...P} path={["site", "stats"]} title="Kennzahlen" hint="Nur echte Werte, von dir gepflegt, mit Stand-Datum. Zum Beispiel: gelieferte Videos, pünktliche Lieferungen in Prozent. Nichts wird automatisch berechnet."
           add={() => ({ id: rid(), label: "", value: "", asOf: today(), enabled: false })}
           render={(x, i) => (
             <>
@@ -973,7 +973,7 @@ function SiteEditor({ cfg, set }: { cfg: Config; set: SetFn }) {
       )}
 
       {sec === "rel" && (
-        <div className="panel"><h2>Zuverlässigkeit</h2><div className="grid">{T(["reliability", "title"], "Titel")}{T(["reliability", "promise"], "Versprechen", true)}{T(["reliability", "extraTitle"], "Titel Extra")}{T(["reliability", "note"], "Hinweis unten", true)}</div>
+        <div className="panel"><h2>Zuverlässigkeit</h2><div className="grid">{T(["reliability", "title"], "Titel")}{T(["reliability", "promise"], "Versprechen", true)}{T(["reliability", "extraTitle"], "Extra-Titel")}{T(["reliability", "note"], "Hinweis unten", true)}</div>
           <Lines {...P} path={["site", "reliability", "extra"]} label="Was extra kostet (Liste)" />
         </div>
       )}
@@ -1002,7 +1002,7 @@ function SiteEditor({ cfg, set }: { cfg: Config; set: SetFn }) {
 
       {sec === "promo" && (
         <>
-          <div className="panel"><h2>Banner Hinweis</h2><Chk {...P} path={["site", "promos", "banner", "enabled"]} label="Banner einschalten" />
+          <div className="panel"><h2>Banner-Hinweis</h2><Chk {...P} path={["site", "promos", "banner", "enabled"]} label="Banner einschalten" />
             <div className="grid">{T(["promos", "banner", "text"], "Text")}{T(["promos", "banner", "linkLabel"], "Linktext")}{T(["promos", "banner", "linkUrl"], "Link")}{T(["promos", "banner", "start"], "Start (JJJJ-MM-TT)")}{T(["promos", "banner", "end"], "Ende (JJJJ-MM-TT)")}</div></div>
           <div className="panel"><h2>Probevideo</h2><Chk {...P} path={["site", "promos", "trial", "enabled"]} label="Probevideo anbieten" />
             <div className="grid">{T(["promos", "trial", "label"], "Titel")}{T(["promos", "trial", "text"], "Text", true)}{T(["promos", "trial", "terms"], "Bedingung", true)}</div></div>
@@ -1011,8 +1011,8 @@ function SiteEditor({ cfg, set }: { cfg: Config; set: SetFn }) {
       )}
 
       {sec === "contact" && (
-        <div className="panel"><h2>Kontakt</h2><div className="grid">{T(["contact", "email"], "E-Mail")}{T(["contact", "phone"], "Telefon")}{T(["contact", "whatsapp"], "WhatsApp Link")}{T(["contact", "bookingUrl"], "Buchungslink (cal.com)")}</div>
-          <h3>Social Links</h3>
+        <div className="panel"><h2>Kontakt</h2><div className="grid">{T(["contact", "email"], "E-Mail")}{T(["contact", "phone"], "Telefon")}{T(["contact", "whatsapp"], "WhatsApp-Link")}{T(["contact", "bookingUrl"], "Buchungslink (cal.com)")}</div>
+          <h3>Social-Links</h3>
           {s.contact.social.map((x, i) => (
             <div key={i} className="row"><div className="grid" style={{ flex: 1 }}>{T(["contact", "social", i, "label"], "Name")}{T(["contact", "social", i, "url"], "Link")}</div><button className="mini" onClick={() => set(["site", "contact", "social"], s.contact.social.filter((_, k) => k !== i))}>✕</button></div>
           ))}
@@ -1034,7 +1034,7 @@ function SiteEditor({ cfg, set }: { cfg: Config; set: SetFn }) {
             <div key={k} className="panel"><h2>SEO: {k === "home" ? "Startseite" : k === "konfigurator" ? "Konfigurator" : "Individuelle Anfrage"}</h2><div className="grid">{T(["seo", k, "title"], "Titel")}{T(["seo", k, "description"], "Beschreibung", true)}<Img {...P} path={["site", "seo", k, "image"]} label="Vorschaubild" /></div></div>
           ))}
           <div className="panel"><h2>Design</h2>
-            <label className="f"><span>Standard Ansicht</span><select value={s.design.defaultTheme} onChange={(e) => set(["site", "design", "defaultTheme"], e.target.value)}><option value="system">wie das Gerät</option><option value="dark">dunkel</option><option value="light">hell</option></select></label>
+            <label className="f"><span>Standard-Ansicht</span><select value={s.design.defaultTheme} onChange={(e) => set(["site", "design", "defaultTheme"], e.target.value)}><option value="system">wie das Gerät</option><option value="dark">dunkel</option><option value="light">hell</option></select></label>
             <small>Logo und Akzentfarbe: Logo liegt in public/logo.png, Farben stehen oben in globals.css (Variable --accent).</small>
           </div>
         </>
@@ -1052,7 +1052,7 @@ function SiteEditor({ cfg, set }: { cfg: Config; set: SetFn }) {
       )}
 
       {sec === "media" && (
-        <ListShell {...P} path={["site", "media"]} title="Medienbibliothek" hint="Bilder hochladen und Link kopieren, um sie in Referenzen oder SEO einzusetzen. Videos: YouTube oder Vimeo Link bei der Referenz eintragen."
+        <ListShell {...P} path={["site", "media"]} title="Medienbibliothek" hint="Bilder hochladen und Link kopieren, um sie in Referenzen oder SEO einzusetzen. Videos: YouTube oder Vimeo-Link bei der Referenz eintragen."
           add={() => ({ id: rid(), name: "Neues Medium", url: "" })}
           render={(m, i) => <div className="grid">{T(["media", i, "name"], "Name")}<Img {...P} path={["site", "media", i, "url"]} label="Bild" /></div>} />
       )}

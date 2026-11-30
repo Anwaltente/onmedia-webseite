@@ -6,7 +6,7 @@ type Item = { id: string; label: string };
 type Seg = Item & { left: number; width: number };
 
 /**
- * Mini Sequenz am unteren Rand: Jede Sektion ist ein Clip, der Playhead zeigt, wo du auf der Seite bist.
+ * Mini-Sequenz am unteren Rand: Jede Sektion ist ein Clip, der Playhead zeigt, wo du auf der Seite bist.
  * Klick oder Ziehen springt, Play scrollt von allein. Rechts bleibt der Hauptbutton immer erreichbar.
  */
 export default function Dock({ items, cta }: { items: Item[]; cta: string }) {
@@ -62,7 +62,7 @@ export default function Dock({ items, cta }: { items: Item[]; cta: string }) {
   };
 
   return (
-    <div className="dock" role="region" aria-label="Seiten Timeline">
+    <div className="dock" role="region" aria-label="Seiten-Timeline">
       <button className="dock-play" aria-pressed={playing} aria-label={playing ? "Anhalten" : "Seite abspielen"} onClick={() => !reducedMotion() && setPlaying((v) => !v)}>
         {playing ? <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor" /></svg> : <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M7 4l13 8-13 8z" fill="currentColor" /></svg>}
       </button>

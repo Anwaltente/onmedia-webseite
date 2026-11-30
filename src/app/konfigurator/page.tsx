@@ -17,7 +17,7 @@ export default async function Konfigurator({ searchParams }: { searchParams: Pro
   const { preview, n } = await searchParams;
   const { config, isPreview } = await activeConfig(preview === "1");
   const initial = defaultSelection(config);
-  // Menge aus dem Mini Regler der Startseite übernehmen, begrenzt auf den erlaubten Bereich.
+  // Menge aus dem Mini-Regler der Startseite übernehmen, begrenzt auf den erlaubten Bereich.
   const q = config.quantity.short;
   const num = Math.round(Number(n));
   if (Number.isFinite(num) && num > 0) initial.qtyShort = Math.min(Math.max(num, q.min), q.max);

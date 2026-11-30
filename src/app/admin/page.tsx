@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 export const metadata = { title: "Admin, ON-Media Konfigurator", robots: { index: false, follow: false } };
 
 export default async function AdminPage() {
-  // Feature Schalter: ADMIN_ENABLED=false blendet das Panel komplett aus. Der Konfigurator läuft weiter.
+  // Feature-Schalter: ADMIN_ENABLED=false blendet das Panel komplett aus. Der Konfigurator läuft weiter.
   if (!adminEnabled()) notFound();
   return <AdminApp authed={await isAdmin()} configured={passwordConfigured()} />;
 }

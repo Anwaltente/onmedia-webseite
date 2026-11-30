@@ -12,7 +12,7 @@ export async function GET(req: Request) {
   const draft = await getDraft();
   return Response.json({
     draft,
-    // Startauswahl für den Simulator kommt vom Server, damit keine Seed Werte im Browser Code landen.
+    // Startauswahl für den Simulator kommt vom Server, damit keine Seed-Werte im Browser Code landen.
     defaultSelection: defaultSelection(draft),
     published: await getPublished(),
     currentVersion: history[0]?.version ?? 0,

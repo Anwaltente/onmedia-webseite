@@ -170,7 +170,7 @@ test("Rundung wirkt auf Zeilen und die Summe ist die Summe der Zeilen", () => {
   assert.equal(q.monthlySell, q.lines.filter((l) => !l.once).reduce((x, l) => x + l.sell, 0));
 });
 
-test("Videocall Link erscheint erst ab der Preisgrenze", () => {
+test("Videocall-Link erscheint erst ab der Preisgrenze", () => {
   const cfg = clone(seedConfig);
   cfg.settings.videoCall = { enabled: true, thresholdEur: 500, link: "https://example.com/termin" };
   const low = toPublicQuote(cfg, computeQuote(cfg, sel({ qtyShort: 10 })));

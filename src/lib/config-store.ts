@@ -6,7 +6,7 @@ import type { Config } from "./types";
  * Konfiguration laden und speichern.
  * Entwurf (draft) wird im Admin bearbeitet und über die Vorschau getestet.
  * Veröffentlicht (published) sehen die Besucher.
- * Ohne gespeicherte Konfiguration gilt die Seed Datei, auch wenn das Admin Panel abgeschaltet ist.
+ * Ohne gespeicherte Konfiguration gilt die Seed-Datei, auch wenn das Admin-Panel abgeschaltet ist.
  */
 
 export type Version = { version: number; savedAt: string; config: Config };

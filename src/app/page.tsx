@@ -25,7 +25,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function Home({ searchParams }: { searchParams: Promise<{ preview?: string }> }) {
   const { preview } = await searchParams;
-  // Die Vorschau des Entwurfs gibt es nur mit Admin Sitzung. Sonst gilt die veröffentlichte Fassung.
+  // Die Vorschau des Entwurfs gibt es nur mit Admin-Sitzung. Sonst gilt die veröffentlichte Fassung.
   const { config, isPreview } = await activeConfig(preview === "1");
   const site = publicSite(config);
   const pub = publicConfig(config);

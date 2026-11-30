@@ -10,7 +10,7 @@ const MAX = 4 * 1024 * 1024; // Vercel Funktionen erlauben 4,5 MB Body. Größer
 export async function POST(req: Request) {
   const denied = await guardAdmin(req);
   if (denied) return denied;
-  if (!process.env.BLOB_READ_WRITE_TOKEN) return Response.json({ error: "Upload nicht eingerichtet: Im Vercel Marketplace Blob hinzufügen (setzt BLOB_READ_WRITE_TOKEN). Bis dahin: Bild Link eintragen." }, { status: 501 });
+  if (!process.env.BLOB_READ_WRITE_TOKEN) return Response.json({ error: "Upload nicht eingerichtet: Im Vercel Marketplace Blob hinzufügen (setzt BLOB_READ_WRITE_TOKEN). Bis dahin: Bild-Link eintragen." }, { status: 501 });
   const form = await req.formData().catch(() => null);
   const file = form?.get("file");
   if (!(file instanceof File)) return Response.json({ error: "Keine Datei." }, { status: 400 });

@@ -1,5 +1,5 @@
 /**
- * Webseiten Inhalte (alles, was kein Preis ist). Liegt als `site` in der Config, damit Entwurf,
+ * Webseiten-Inhalte (alles, was kein Preis ist). Liegt als `site` in der Config, damit Entwurf,
  * Veröffentlichen, Versionen und Vorschau für Webseite und Konfigurator gemeinsam funktionieren.
  *
  * Platzhalter wie {expressHours} werden beim Ausliefern aus `terms` gefüllt (siehe publicSite).
@@ -19,7 +19,7 @@ export type Faq = { id: string; q: string; a: string; enabled: boolean };
 export type Reference = {
   id: string; title: string; client: string; anonymous: boolean; industry: string;
   videoUrl: string; thumb: string; beforeUrl: string; afterUrl: string;
-  /** Weitere YouTube/Vimeo Links und Bilder, erscheinen als Auswahl unter dem Monitor. */
+  /** Weitere YouTube/Vimeo-Links und Bilder, erscheinen als Auswahl unter dem Monitor. */
   videos: string[]; images: string[];
   task: string; result: string; tags: string[]; since: string; link: string; published: boolean;
 };
@@ -83,30 +83,30 @@ export const LABEL_DEFS: [string, string, string, string][] = [
   ["fxAnim", "Start: Monitor", "Schalter 3", "Animation"], ["fxAnimHint", "Start: Monitor", "Schalter 3, Zeile", "Titel und Grafik"],
   ["fxWl", "Start: Monitor", "Schalter 4", "White Label"], ["fxWlHint", "Start: Monitor", "Schalter 4, Zeile", "Unter deiner Marke"],
   ["monLookRaw", "Start: Monitor", "Marke vorher", "LOOK: ROH (FLACH)"], ["monLookOn", "Start: Monitor", "Marke nachher", "LOOK: ON-MEDIA"],
-  ["monBrand", "Start: Monitor", "Marke oben rechts", "ON-MEDIA"], ["monBrandWl", "Start: Monitor", "Marke White Label", "DEINE MARKE"],
-  ["monLower", "Start: Monitor", "Einblendung Titel", "Dein Titel"], ["monLowerSub", "Start: Monitor", "Einblendung Zeile", "Animation"],
-  ["monWords", "Start: Monitor", "Untertitel Beispiel", "Material schicken. Video bekommen."],
+  ["monBrand", "Start: Monitor", "Marke oben rechts", "ON-MEDIA"], ["monBrandWl", "Start: Monitor", "Marke: White Label", "DEINE MARKE"],
+  ["monLower", "Start: Monitor", "Einblendung: Titel", "Dein Titel"], ["monLowerSub", "Start: Monitor", "Einblendung: Zeile", "Animation"],
+  ["monWords", "Start: Monitor", "Untertitel-Beispiel", "Material schicken. Video bekommen."],
   ["monStatus0", "Start: Monitor", "Status 1", "ROHMATERIAL"], ["monStatus1", "Start: Monitor", "Status 2", "IN BEARBEITUNG"], ["monStatus2", "Start: Monitor", "Status 3", "FERTIG"],
   ["miniTitle", "Start: Richtwert", "Titel", "RICHTWERT · INSPEKTOR"], ["miniPre", "Start: Richtwert", "Vor dem Preis", "ca."], ["miniUnit", "Start: Richtwert", "Nach dem Preis", "Euro pro Monat"],
   ["miniBelow", "Start: Richtwert", "Unter Mindestbetrag", "Ab {minMonthly} Euro im Monat, wähle etwas mehr."],
-  ["flowBarTitle", "Ablauf", "Titel Schnittfenster", "SEQUENZ_02 · DEIN VIDEO"], ["flowRaw", "Ablauf", "Spur Material", "MATERIAL"], ["flowCut", "Ablauf", "Spur Schnitt", "Schnitt"],
-  ["flowTitles", "Ablauf", "Spur Titel", "Titel"], ["flowAudio", "Ablauf", "Spur Ton", "Ton"],
+  ["flowBarTitle", "Ablauf", "Titel: Schnittfenster", "SEQUENZ_02 · DEIN VIDEO"], ["flowRaw", "Ablauf", "Spur: Material", "MATERIAL"], ["flowCut", "Ablauf", "Spur: Schnitt", "Schnitt"],
+  ["flowTitles", "Ablauf", "Spur: Titel", "Titel"], ["flowAudio", "Ablauf", "Spur: Ton", "Ton"],
   ["flowClipTitle", "Ablauf", "Clip 1", "Titel"], ["flowClipSubs", "Ablauf", "Clip 2", "Untertitel"], ["flowClipGfx", "Ablauf", "Clip 3", "Grafik"],
-  ["flowFeedback", "Ablauf", "Feedback Marker", "Feedback"], ["flowOk", "Ablauf", "Marker nach Korrektur", "OK"],
-  ["flowDone", "Ablauf", "Fertig Marke", "FERTIG"], ["flowDoneSub", "Ablauf", "Fertig Zeile", "nach {starterTotalDays} Werktagen"],
-  ["trackTitle", "Leistungen", "Titel Spurenfenster", "SPUREN · WAS WIR FÜR DICH MACHEN"],
-  ["refTitle", "Referenzen", "Titel Fenster", "REFERENZEN"], ["refSince", "Referenzen", "Wort vor Jahr", "seit"], ["refResult", "Referenzen", "Wort vor Ergebnis", "Ergebnis:"],
-  ["refChannel", "Referenzen", "Button Kanal", "Zum Kanal"], ["refMore", "Referenzen", "Wort für weitere Medien", "Weitere"],
-  ["videoConsent", "Referenzen", "Hinweis vor Video", "Zum Abspielen verbindet sich dein Browser mit dem Videoanbieter. Dabei können Daten wie deine IP Adresse übertragen werden."],
-  ["videoLoad", "Referenzen", "Button Video laden", "Video laden"], ["videoPrivacy", "Referenzen", "Link Datenschutz", "Datenschutz"],
-  ["barExpress", "Lieferzeit", "Balken Express", "Express"], ["barDraft", "Lieferzeit", "Balken Entwurf", "Erster Entwurf, Starter"], ["barStandard", "Lieferzeit", "Balken Größeres Paket", "Größeres Paket"],
-  ["barTotal", "Lieferzeit", "Balken Fertig Starter", "Fertig mit Korrektur, Starter"], ["barLong", "Lieferzeit", "Balken Langvideo", "Langvideo je 10 Minuten"],
+  ["flowFeedback", "Ablauf", "Feedback-Marker", "Feedback"], ["flowOk", "Ablauf", "Marker nach Korrektur", "OK"],
+  ["flowDone", "Ablauf", "Fertig-Marke", "FERTIG"], ["flowDoneSub", "Ablauf", "Fertig-Zeile", "nach {starterTotalDays} Werktagen"],
+  ["trackTitle", "Leistungen", "Titel: Spurenfenster", "SPUREN · WAS WIR FÜR DICH MACHEN"],
+  ["refTitle", "Referenzen", "Titel: Fenster", "REFERENZEN"], ["refSince", "Referenzen", "Wort vor Jahr", "seit"], ["refResult", "Referenzen", "Wort vor Ergebnis", "Ergebnis:"],
+  ["refChannel", "Referenzen", "Button: Kanal", "Zum Kanal"], ["refMore", "Referenzen", "Wort für weitere Medien", "Weitere"],
+  ["videoConsent", "Referenzen", "Hinweis vor Video", "Zum Abspielen verbindet sich dein Browser mit dem Videoanbieter. Dabei können Daten wie deine IP-Adresse übertragen werden."],
+  ["videoLoad", "Referenzen", "Button: Video laden", "Video laden"], ["videoPrivacy", "Referenzen", "Link: Datenschutz", "Datenschutz"],
+  ["barExpress", "Lieferzeit", "Balken: Express", "Express"], ["barDraft", "Lieferzeit", "Balken: Entwurf", "Erster Entwurf, Starter"], ["barStandard", "Lieferzeit", "Balken: Größeres Paket", "Größeres Paket"],
+  ["barTotal", "Lieferzeit", "Balken: Fertig Starter", "Fertig mit Korrektur, Starter"], ["barLong", "Lieferzeit", "Balken: Langvideo", "Langvideo je 10 Minuten"],
   ["barDays", "Lieferzeit", "Wort für Werktage", "Werktage"],
-  ["exportWord", "Abschluss", "Titel Fenster", "EXPORT"], ["exportBusy", "Abschluss", "Status läuft", "RENDERT"], ["exportDone", "Abschluss", "Status fertig", "FERTIG"],
-  ["whatsapp", "Abschluss und Fußzeile", "Link WhatsApp", "WhatsApp"], ["booking", "Abschluss und Fußzeile", "Link Termin", "Termin buchen"],
-  ["footTagline", "Fußzeile", "Satz unter dem Logo", "Alles außer dem Dreh."], ["footContact", "Fußzeile", "Spalte Kontakt", "Kontakt"], ["footOffer", "Fußzeile", "Spalte Angebot", "Angebot"],
-  ["footLegal", "Fußzeile", "Spalte Rechtliches", "Rechtliches"], ["footImprint", "Fußzeile", "Link Impressum", "Impressum"], ["footPrivacy", "Fußzeile", "Link Datenschutz", "Datenschutz"],
-  ["footPrice", "Fußzeile", "Link Preis", "Preis berechnen"], ["footCustom", "Fußzeile", "Link Individuelle Anfrage", "Individuelle Anfrage"],
+  ["exportWord", "Abschluss", "Titel: Fenster", "EXPORT"], ["exportBusy", "Abschluss", "Status läuft", "RENDERT"], ["exportDone", "Abschluss", "Status fertig", "FERTIG"],
+  ["whatsapp", "Abschluss und Fußzeile", "Link: WhatsApp", "WhatsApp"], ["booking", "Abschluss und Fußzeile", "Link: Termin", "Termin buchen"],
+  ["footTagline", "Fußzeile", "Satz unter dem Logo", "Alles außer dem Dreh."], ["footContact", "Fußzeile", "Spalte: Kontakt", "Kontakt"], ["footOffer", "Fußzeile", "Spalte: Angebot", "Angebot"],
+  ["footLegal", "Fußzeile", "Spalte: Rechtliches", "Rechtliches"], ["footImprint", "Fußzeile", "Link: Impressum", "Impressum"], ["footPrivacy", "Fußzeile", "Link: Datenschutz", "Datenschutz"],
+  ["footPrice", "Fußzeile", "Link: Preis", "Preis berechnen"], ["footCustom", "Fußzeile", "Link: Individuelle Anfrage", "Individuelle Anfrage"],
 ];
 
 export const seedSite: SiteConfig = {
@@ -217,13 +217,13 @@ export const seedSite: SiteConfig = {
       { id: "f6", enabled: true, q: "Muss ich selbst filmen?", a: "Ja, den Dreh machen wir nicht. Du bekommst eine Anleitung zum Selbstfilmen." },
       { id: "f7", enabled: true, q: "Welche Formate liefert ihr?", a: "Hochkant für Reels, Shorts und TikTok. Querformat für YouTube und Web." },
       { id: "f8", enabled: true, q: "Gibt es ein Probevideo?", a: "Ja, kostenlos. Ohne Zusammenarbeit darfst du es nicht nutzen." },
-      { id: "f9", enabled: true, q: "Was passiert mit meinen Daten?", a: "Nur, was du im Formular angibst. Kein Tracking, keine Werbe Cookies. Mehr in der Datenschutzerklärung." },
+      { id: "f9", enabled: true, q: "Was passiert mit meinen Daten?", a: "Nur, was du im Formular angibst. Kein Tracking, keine Werbe-Cookies. Mehr in der Datenschutzerklärung." },
       { id: "f10", enabled: true, q: "Arbeitet ihr für Agenturen ohne euren Namen?", a: "Ja, als White Label." },
     ],
   },
   cta: { title: "Preis berechnen", text: "Dauert eine Minute.", primary: "Preis berechnen", secondary: "Individuelle Anfrage" },
   references: [
-    ref("driftbrothers", "Red Bull Driftbrothers", "Red Bull Driftbrothers", "Motorsport", "2022", "Schnitt der Videos für YouTube, Instagram und TikTok: Event Vlogs, Auto Reviews, Werkstatt Updates.", "https://www.youtube.com/@redbulldriftbrothers", ["YouTube", "Instagram", "TikTok"]),
+    ref("driftbrothers", "Red Bull Driftbrothers", "Red Bull Driftbrothers", "Motorsport", "2022", "Schnitt der Videos für YouTube, Instagram und TikTok: Event-Vlogs, Auto-Reviews, Werkstatt-Updates.", "https://www.youtube.com/@redbulldriftbrothers", ["YouTube", "Instagram", "TikTok"]),
     ref("maximumshine", "MaximumShine", "MaximumShine", "Fahrzeugaufbereitung", "2024", "Schnitt der YouTube Videos.", "https://www.youtube.com/@maximumshine", ["YouTube"]),
     ref("mrtogi", "MrTogi", "MrTogi", "Camping und Gadgets", "2022", "Postproduktion aller YouTube Videos.", "https://www.youtube.com/@MrTogi", ["YouTube"]),
     ref("carma", "Carma Consulting", "Carma Consulting", "Bewerbercoaching", "2026", "Schnitt für YouTube und Instagram.", "https://carma-consulting.com/", ["YouTube", "Instagram"]),
@@ -250,19 +250,19 @@ export const seedSite: SiteConfig = {
       "## Verantwortlicher",
       "Oliver Naumann, Gödelitzer Weg 1, 04720 Döbeln\nTelefon: +49 (0) 1520 5490550\nE-Mail: info@onmedia-edit.de",
       "## Welche Daten wir verarbeiten",
-      "Wenn du den Konfigurator oder die individuelle Anfrage nutzt, speichern wir deine Auswahl, deinen Namen, deine E-Mail Adresse und freiwillig Firma, Telefon und Nachricht sowie den Zeitpunkt. Wir nutzen sie nur, um dir zu antworten (Art. 6 Abs. 1 lit. b und f DSGVO). Du stimmst im Formular ausdrücklich zu. Wir löschen Anfragen, wenn keine Zusammenarbeit entsteht, spätestens nach Ablauf gesetzlicher Fristen.",
+      "Wenn du den Konfigurator oder die individuelle Anfrage nutzt, speichern wir deine Auswahl, deinen Namen, deine E-Mail-Adresse und freiwillig Firma, Telefon und Nachricht sowie den Zeitpunkt. Wir nutzen sie nur, um dir zu antworten (Art. 6 Abs. 1 lit. b und f DSGVO). Du stimmst im Formular ausdrücklich zu. Wir löschen Anfragen, wenn keine Zusammenarbeit entsteht, spätestens nach Ablauf gesetzlicher Fristen.",
       "## Hosting und Speicherung",
-      "Die Webseite läuft bei Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, USA. Anfragen speichern wir in einer Datenbank von Neon, die über Vercel eingebunden ist. Für Mails an uns nutzen wir Resend. Mit den Anbietern bestehen Auftragsverarbeitungsverträge. Eine Übermittlung in die USA stützt sich auf Standardvertragsklauseln bzw. das EU-US Data Privacy Framework. Beim Aufruf verarbeitet der Hoster technisch notwendige Server Logs (zum Beispiel IP Adresse).",
+      "Die Webseite läuft bei Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, USA. Anfragen speichern wir in einer Datenbank von Neon, die über Vercel eingebunden ist. Für Mails an uns nutzen wir Resend. Mit den Anbietern bestehen Auftragsverarbeitungsverträge. Eine Übermittlung in die USA stützt sich auf Standardvertragsklauseln bzw. das EU-US Data Privacy Framework. Beim Aufruf verarbeitet der Hoster technisch notwendige Server-Logs (zum Beispiel IP-Adresse).",
       "## Schriftarten und Cookies",
-      "Schriftarten laden wir von unserem eigenen Server. Wir setzen keine Tracking und keine Werbe Cookies. Für die helle oder dunkle Ansicht speichert dein Browser eine Einstellung auf deinem Gerät. Für den Admin Bereich gibt es ein technisch notwendiges Sitzungs Cookie.",
+      "Schriftarten laden wir von unserem eigenen Server. Wir setzen keine Tracking- und keine Werbe-Cookies. Für die helle oder dunkle Ansicht speichert dein Browser eine Einstellung auf deinem Gerät. Für den Admin-Bereich gibt es ein technisch notwendiges Sitzungs-Cookie.",
       "## Eingebettete Videos (YouTube)",
-      "Videos von YouTube laden wir erst, nachdem du auf \"Video laden\" geklickt hast (Zwei Klick Lösung). Erst dann verbindet sich dein Browser mit YouTube (Google Ireland Limited, Dublin) im erweiterten Datenschutzmodus. Dabei können Daten wie deine IP Adresse übertragen werden. Rechtsgrundlage ist deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO).",
+      "Videos von YouTube laden wir erst, nachdem du auf \"Video laden\" geklickt hast (Zwei-Klick-Lösung). Erst dann verbindet sich dein Browser mit YouTube (Google Ireland Limited, Dublin) im erweiterten Datenschutzmodus. Dabei können Daten wie deine IP-Adresse übertragen werden. Rechtsgrundlage ist deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO).",
       "## Terminbuchung (Cal.com)",
-      "Wenn du einen Termin bucht, werden Name, E-Mail, Wunschtermin und IP Adresse an Cal.com, Inc., 2261 Market Street #4059, San Francisco, CA 94114, USA übermittelt (Art. 6 Abs. 1 lit. b und f DSGVO). Mehr: https://cal.com/privacy",
+      "Wenn du einen Termin bucht, werden Name, E-Mail, Wunschtermin und IP-Adresse an Cal.com, Inc., 2261 Market Street #4059, San Francisco, CA 94114, USA übermittelt (Art. 6 Abs. 1 lit. b und f DSGVO). Mehr: https://cal.com/privacy",
       "## Deine Rechte",
-      "Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch (Art. 21 DSGVO). Eine Einwilligung kannst du jederzeit mit Wirkung für die Zukunft widerrufen. Du kannst dich bei einer Datenschutz Aufsichtsbehörde beschweren, in Sachsen beim Sächsischen Datenschutzbeauftragten.",
+      "Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch (Art. 21 DSGVO). Eine Einwilligung kannst du jederzeit mit Wirkung für die Zukunft widerrufen. Du kannst dich bei einer Datenschutz-Aufsichtsbehörde beschweren, in Sachsen beim Sächsischen Datenschutzbeauftragten.",
       "## Verschlüsselung",
-      "Die Seite nutzt SSL bzw. TLS Verschlüsselung.",
+      "Die Seite nutzt SSL bzw. TLS-Verschlüsselung.",
     ].join("\n\n"),
   },
   seo: {
@@ -286,7 +286,7 @@ function fillDeep<T>(x: T, vars: Record<string, string | number>): T {
 
 /**
  * Öffentliche Fassung: nur Veröffentlichtes und Freigegebenes, Platzhalter gefüllt.
- * Kundenstimmen erscheinen nur mit Freigabe Vermerk UND Veröffentlichen Schalter.
+ * Kundenstimmen erscheinen nur mit Freigabe-Vermerk UND Veröffentlichen-Schalter.
  * Kennzahlen nur, wenn eingeblendet und mit Wert.
  */
 export function publicSite(c: { site: SiteConfig; settings: { minMonthly: { value: number }; minTerm: { months: number } } }, now = new Date()): SiteConfig {

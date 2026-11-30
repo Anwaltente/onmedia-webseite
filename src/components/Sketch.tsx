@@ -4,7 +4,7 @@ import type { Selection } from "@/lib/types";
 import type { makeT } from "@/lib/text";
 
 /**
- * Live Vorschau: eine bewusst einfache Skizze eines Videos. Kein echtes Video.
+ * Live-Vorschau: eine bewusst einfache Skizze eines Videos. Kein echtes Video.
  *
  * Leitidee: Jede Einstellung hat genau EIN klar erkennbares Zeichen, und darunter steht in Worten,
  * was gerade aktiv ist. Wer etwas ändert, sieht das Zeichen und die passende Zeile aufpoppen.

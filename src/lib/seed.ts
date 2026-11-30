@@ -3,7 +3,7 @@ import { seedSite } from "./site";
 
 /**
  * Seed: alle Startwerte des Konfigurators.
- * Die Zahlen sind Annahmen und im Admin Panel änderbar.
+ * Die Zahlen sind Annahmen und im Admin-Panel änderbar.
  * Platzhalter, die du selbst einträgst, sind mit "PLATZHALTER" markiert.
  */
 export const seedConfig: Config = {
@@ -114,7 +114,7 @@ export const seedConfig: Config = {
     cost: 40,
   },
   onboarding: {
-    standardLabel: "Standard Onboarding",
+    standardLabel: "Standard-Onboarding",
     standardInfo: "Wir klären Stil, Zugänge und Abläufe mit dir. Das ist immer dabei und kostet einmalig eine Pauschale.",
     setupFee: 150,
     extended: {
@@ -162,7 +162,7 @@ export const seedConfig: Config = {
     pricePerVideo: "entspricht etwa {amount} Euro pro Video",
     priceFirstMonth: "Im ersten Monat nur {amount} Euro",
     priceLoading: "Einen Moment, wir rechnen …",
-    previewBanner: "Vorschau Modus: Du siehst den Entwurf, den Besucher noch nicht sehen.",
+    previewBanner: "Vorschau-Modus: Du siehst den Entwurf, den Besucher noch nicht sehen.",
     typesTitle: "Wofür sind die Videos?",
     typesInfo: "Mehrere möglich.",
     qtyShortLabel: "Kurzvideos pro Monat",
@@ -197,7 +197,7 @@ export const seedConfig: Config = {
     fOptional: "(optional)",
     formSubmit: "Anfrage senden",
     formSending: "Wird gesendet …",
-    formPreview: "Im Vorschau Modus nicht möglich",
+    formPreview: "Im Vorschau-Modus nicht möglich",
     formError: "Das hat nicht geklappt. Bitte versuch es noch einmal.",
     customMessageLabel: "Was brauchst du?",
     backToConfigurator: "Zurück zum Konfigurator",
@@ -210,8 +210,8 @@ export const seedConfig: Config = {
     legendUpload: "Upload",
     legendChannel: "Kanal",
     legendChannels: "Kanäle",
-    lineEditShort: "Schnitt Kurzvideos",
-    lineEditLong: "Schnitt Langvideos",
+    lineEditShort: "Kurzvideo-Schnitt",
+    lineEditLong: "Langvideo-Schnitt",
     lineEditShortDetail: "{count} Stück, {level}",
     lineEditLongDetail: "{count} Stück, je {minutes} Minuten, {level}",
     lineThumbsDetail: "{count} pro Video",

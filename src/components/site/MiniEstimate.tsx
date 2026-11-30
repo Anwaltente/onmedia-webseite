@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import type { Selection } from "@/lib/types";
 
-/** Mini Regler im Hero: fragt den Server nach dem Richtwert (Einkauf und Marge bleiben dort) und führt in den Konfigurator. */
+/** Mini-Regler im Hero: fragt den Server nach dem Richtwert (Einkauf und Marge bleiben dort) und führt in den Konfigurator. */
 export default function MiniEstimate({ initial, min, max, label, note, button, minMonthly, L }: {
   initial: Selection; min: number; max: number; label: string; note: string; button: string; minMonthly: number; L: Record<string, string>;
 }) {

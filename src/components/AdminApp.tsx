@@ -2,6 +2,7 @@
 import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import type { Config, InternalQuote, Level, Option, Selection } from "@/lib/types";
 import { LABEL_DEFS, type InstaChannel } from "@/lib/site";
+import CustomersAdmin from "@/components/portal/CustomersAdmin";
 
 /*
  * Admin-Panel. Wichtig: Diese Datei importiert bewusst keine Seed-Werte und keine Preislogik.
@@ -67,7 +68,7 @@ function Login({ configured, onDone }: { configured: boolean; onDone: () => void
   );
 }
 
-type Tab = "site" | "config" | "sim" | "requests" | "versions";
+type Tab = "site" | "config" | "sim" | "requests" | "customers" | "versions";
 
 function Panel({ onLogout }: { onLogout: () => void }) {
   const [tab, setTab] = useState<Tab>("site");
@@ -133,7 +134,7 @@ function Panel({ onLogout }: { onLogout: () => void }) {
       </div>
       {msg && <p className={`msg ${msg.bad ? "error" : "ok"}`} role="status">{msg.text}</p>}
       <div className="tabs" role="tablist">
-        {([["site", "Webseite"], ["config", "Konfigurator"], ["sim", "Preis-Simulator"], ["requests", "Anfragen"], ["versions", "Versionen"]] as [Tab, string][]).map(([id, label]) => (
+        {([["site", "Webseite"], ["config", "Konfigurator"], ["sim", "Preis-Simulator"], ["requests", "Anfragen"], ["customers", "Kunden"], ["versions", "Versionen"]] as [Tab, string][]).map(([id, label]) => (
           <button key={id} role="tab" className="tab" aria-selected={tab === id} onClick={() => setTab(id)}>{label}</button>
         ))}
       </div>
@@ -141,6 +142,7 @@ function Panel({ onLogout }: { onLogout: () => void }) {
       {tab === "config" && <ConfigEditor cfg={cfg} set={set} replace={(c) => { setCfg(c); setDirty(true); }} />}
       {tab === "sim" && defSel && <Simulator cfg={cfg} defSel={defSel} dirty={dirty} />}
       {tab === "requests" && <Requests />}
+      {tab === "customers" && <CustomersAdmin cfg={cfg} />}
       {tab === "versions" && <Versions onRestored={() => { say("Version zurückgesetzt und veröffentlicht."); load(); }} />}
     </main>
   );
@@ -410,13 +412,14 @@ function ConfigEditor({ cfg, set, replace }: { cfg: Config; set: SetFn; replace:
             </div>
           ))}
           <div className="panel">
-            <h2>Vorschaubilder</h2>
+            <h2>Thumbnails und Vorschaubild</h2>
+            <p>Langvideos: bis zu „Höchstens pro Langvideo“ Thumbnails pro Video. Kurzvideos: genau ein Vorschaubild, mit demselben Einkauf pro Stück. Der Name und die Erklärung gelten für Langvideos. Das Wort „Vorschaubild“ für Kurzvideos änderst du unter Beschriftungen.</p>
             <Chk {...P} path={["addons", "thumbnails", "enabled"]} label="Sichtbar" />
             <div className="grid">
               <Txt {...P} path={["addons", "thumbnails", "label"]} label="Name" /><Txt {...P} path={["addons", "thumbnails", "info"]} label="Erklärung" area />
               <Num {...P} path={["addons", "thumbnails", "costPerPiece"]} label="Einkauf pro Stück" />
               <Num {...P} path={["addons", "thumbnails", "marginPct"]} label="Eigene Marge in Prozent" optional />
-              <Num {...P} path={["addons", "thumbnails", "maxPerVideo"]} label="Höchstens pro Video" />
+              <Num {...P} path={["addons", "thumbnails", "maxPerVideo"]} label="Höchstens pro Langvideo" />
             </div>
           </div>
           {(["colorGrading", "soundDesign"] as const).map((k) => (
@@ -471,7 +474,7 @@ function ConfigEditor({ cfg, set, replace }: { cfg: Config; set: SetFn; replace:
             <Chk {...P} path={["onboarding", "extended", "enabled"]} label="Sichtbar" />
             <div className="grid">
               <Txt {...P} path={["onboarding", "extended", "label"]} label="Name" /><Txt {...P} path={["onboarding", "extended", "info"]} label="Erklärung" area />
-              <Num {...P} path={["onboarding", "extended", "cost"]} label="Einkauf (einmalig)" /><Num {...P} path={["onboarding", "extended", "marginPct"]} label="Eigene Marge in Prozent" optional />
+              <Num {...P} path={["onboarding", "extendedFee"]} label="Preis für den Kunden (Verkauf, einmalig)" hint="Fester Preis, Startwert 100" /><Num {...P} path={["onboarding", "extended", "cost"]} label="Dein Einkauf (nur intern, einmalig)" hint="Nur für die Gewinnanzeige im Simulator" />
             </div>
           </div>
           <div className="panel">
@@ -654,10 +657,10 @@ function Simulator({ cfg, defSel, dirty }: { cfg: Config; defSel: Selection; dir
           {levelsSel(cfg.longEffort, sel.effortLong, (id) => patch({ effortLong: id }), "Aufwand Lang")}
           {levelsSel(cfg.addons.subtitles.levels, sel.subtitles, (id) => patch({ subtitles: id }), "Untertitel")}
           {levelsSel(cfg.addons.animation.levels, sel.animation, (id) => patch({ animation: id }), "Animation")}
-          {num("thumbnails", "Vorschaubilder pro Video")}
+          {num("thumbnails", "Thumbnails pro Langvideo")}
         </div>
         <div className="grid">
-          {chk("colorGrading", "Color Grading")}{chk("soundDesign", "Sounddesign")}{chk("publishing", "Veröffentlichung")}
+          {chk("thumbShort", "Vorschaubild Kurzvideos")}{chk("colorGrading", "Color Grading")}{chk("soundDesign", "Sounddesign")}{chk("publishing", "Veröffentlichung")}
           {chk("consulting", "Beratung")}{chk("onboardingExtended", "Erweitertes Onboarding")}{chk("express", "Express")}
         </div>
       </div>
@@ -785,7 +788,7 @@ const SITE_SECTIONS = [
 ] as const;
 
 const SECTION_NAMES: Record<string, string> = {
-  hero: "Hero", audience: "Für wen", flow: "So läuft es", services: "Leistungen", proof: "Referenzen und Belege", reliability: "Zuverlässigkeit", faq: "FAQ", cta: "Abschluss",
+  hero: "Hero", audience: "Für wen", flow: "So läuft es", services: "Leistungen", proof: "Referenzen und Belege", reliability: "Zuverlässigkeit", portal: "Kundenbereich-Hinweis", faq: "FAQ", cta: "Abschluss",
 };
 
 /** Eine Zeile pro Eintrag. */
@@ -953,6 +956,7 @@ function SiteEditor({ cfg, set }: { cfg: Config; set: SetFn }) {
             {T(["hero", "primary"], "Hauptbutton")}{T(["hero", "custom"], "Nebenbutton (ohne Probevideo)")}{T(["hero", "trialCta"], "Nebenbutton (mit Probevideo)")}
             {T(["hero", "miniLabel"], "Mini-Regler: Frage")}{T(["hero", "miniNote"], "Mini-Regler: Hinweis")}{T(["hero", "miniButton"], "Mini-Regler: Button")}
           </div></div>
+          <div className="panel"><h2>Hinweis auf den Kundenbereich</h2><div className="grid">{T(["portal", "title"], "Titel")}{T(["portal", "button"], "Button")}</div><Lines {...P} path={["site", "portal", "points"]} label="Vorteile (Liste)" /></div>
           <div className="panel"><h2>Abschluss</h2><div className="grid">{T(["cta", "title"], "Titel")}{T(["cta", "text"], "Text", true)}{T(["cta", "primary"], "Hauptbutton")}{T(["cta", "secondary"], "Nebenbutton")}</div></div>
         </>
       )}

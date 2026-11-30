@@ -131,10 +131,34 @@ test("Zusätze erhöhen den Preis, Express und Veröffentlichung pro Video", () 
   const plain = computeQuote(seedConfig, sel({ qtyShort: 20 }));
   const full = computeQuote(
     seedConfig,
-    sel({ qtyShort: 20, subtitles: "complex", animation: "medium", thumbnails: 2, colorGrading: true, soundDesign: true, express: true, publishing: true, platforms: ["instagram"] }),
+    sel({ qtyShort: 20, kinds: { short: true, long: true }, qtyLong: 2, subtitles: "complex", animation: "medium", thumbnails: 2, thumbShort: true, colorGrading: true, soundDesign: true, express: true, publishing: true, platforms: ["instagram"] }),
   );
   assert.ok(full.monthlySell > plain.monthlySell);
-  for (const key of ["subtitles", "animation", "thumbnails", "color", "sound", "express", "publishing"]) assert.ok(full.lines.some((l) => l.key === key), key);
+  for (const key of ["subtitles", "animation", "thumbnails", "thumb-short", "color", "sound", "express", "publishing"]) assert.ok(full.lines.some((l) => l.key === key), key);
+});
+
+test("Thumbnails: Kurzvideos höchstens ein Vorschaubild, Langvideos bis zu drei, je nur für die eigene Art", () => {
+  const short = computeQuote(seedConfig, sel({ qtyShort: 10, thumbnails: 3, thumbShort: true }));
+  assert.ok(short.lines.some((l) => l.key === "thumb-short"));
+  assert.ok(!short.lines.some((l) => l.key === "thumbnails"), "keine Thumbnails ohne Langvideos");
+  const long = computeQuote(seedConfig, sel({ kinds: { short: false, long: true }, qtyLong: 2, thumbnails: 3, thumbShort: true }));
+  assert.ok(long.lines.some((l) => l.key === "thumbnails"));
+  assert.ok(!long.lines.some((l) => l.key === "thumb-short"), "kein Vorschaubild ohne Kurzvideos");
+  const one = computeQuote(seedConfig, sel({ kinds: { short: false, long: true }, qtyLong: 2, thumbnails: 1 })).lines.find((l) => l.key === "thumbnails")!;
+  const three = computeQuote(seedConfig, sel({ kinds: { short: false, long: true }, qtyLong: 2, thumbnails: 3 })).lines.find((l) => l.key === "thumbnails")!;
+  assert.ok(three.sell > one.sell);
+  assert.equal(normalizeSelection(seedConfig, { thumbnails: 50 }).thumbnails, 3);
+  assert.equal(normalizeSelection(seedConfig, { thumbShort: true }).thumbShort, true);
+  assert.equal(normalizeSelection(seedConfig, { thumbnails: 2 }).thumbShort, true, "ältere Anfragen bleiben gültig");
+});
+
+test("Erweitertes Onboarding kostet den eingestellten Festpreis", () => {
+  const q = computeQuote(seedConfig, sel({ qtyShort: 20, onboardingExtended: true }));
+  assert.equal(q.lines.find((l) => l.key === "onboarding-ext")!.sell, seedConfig.onboarding.extendedFee);
+  assert.equal(seedConfig.onboarding.extendedFee, 100);
+  const cfg = clone(seedConfig);
+  cfg.onboarding.extendedFee = 120;
+  assert.equal(computeQuote(cfg, sel({ qtyShort: 20, onboardingExtended: true })).lines.find((l) => l.key === "onboarding-ext")!.sell, 120);
 });
 
 test("Veröffentlichung pauschal: eine Zeile, unabhängig von der Menge", () => {

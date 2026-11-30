@@ -25,7 +25,7 @@ export type PublicConfig = {
   };
   publishing: { enabled: boolean; label: string; info: string; platforms: Option[] };
   consulting: { enabled: boolean; label: string; info: string; mode: "once" | "monthly" };
-  onboarding: { standardLabel: string; standardInfo: string; extended: { enabled: boolean; label: string; info: string } };
+  onboarding: { standardLabel: string; standardInfo: string; setupFee: number; extendedFee: number; extended: { enabled: boolean; label: string; info: string } };
   delivery: { standardLabel: string; standardInfo: string; express: { enabled: boolean; label: string; info: string } };
   texts: Config["texts"];
   ui: Record<string, string>;
@@ -56,6 +56,8 @@ export function publicConfig(c: Config): PublicConfig {
     onboarding: {
       standardLabel: c.onboarding.standardLabel,
       standardInfo: c.onboarding.standardInfo,
+      setupFee: c.onboarding.setupFee,
+      extendedFee: c.onboarding.extendedFee,
       extended: { enabled: c.onboarding.extended.enabled, label: c.onboarding.extended.label, info: c.onboarding.extended.info },
     },
     delivery: {

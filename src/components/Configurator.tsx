@@ -1,5 +1,6 @@
 "use client";
 import Logo from "@/components/site/Logo";
+import ThemeToggle from "@/components/site/ThemeToggle";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { PublicConfig } from "@/lib/sanitize";
 import type { PublicQuote, Selection, StepId } from "@/lib/types";
@@ -9,25 +10,6 @@ import { Chip, Choice, NumberSlider, StepSlider, Stepper, fmt, useCountUp } from
 
 type Props = { cfg: PublicConfig; initial: Selection; preview: boolean };
 type T = ReturnType<typeof makeT>;
-
-const SUN = "M12 4V2m0 20v-2M4 12H2m20 0h-2M5.6 5.6 4.2 4.2m15.6 15.6-1.4-1.4M18.4 5.6l1.4-1.4M4.2 19.8l1.4-1.4M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10Z";
-const MOON = "M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z";
-
-function ThemeToggle() {
-  const [dark, setDark] = useState(false);
-  useEffect(() => setDark(document.documentElement.dataset.theme === "dark"), []);
-  const toggle = () => {
-    const next = dark ? "light" : "dark";
-    document.documentElement.dataset.theme = next;
-    setDark(!dark);
-    try { localStorage.setItem("om-theme", next); } catch { /* Speicher nicht verfügbar, kein Problem */ }
-  };
-  return (
-    <button type="button" className="icon-btn" onClick={toggle} aria-label={dark ? "Helle Ansicht" : "Dunkle Ansicht"}>
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={dark ? SUN : MOON} /></svg>
-    </button>
-  );
-}
 
 function Burst() {
   const parts = useMemo(
@@ -214,9 +196,9 @@ export default function Configurator({ cfg, initial, preview }: Props) {
 
 /* ---------------------------------------------------------------- Schritte */
 
-type BodyProps = { id: StepId; cfg: PublicConfig; sel: Selection; patch: (p: Partial<Selection>) => void; quote: PublicQuote | null; preview: boolean; toKinds: () => void; t: T };
+export type BodyProps = { id: StepId; cfg: PublicConfig; sel: Selection; patch: (p: Partial<Selection>) => void; quote: PublicQuote | null; preview: boolean; toKinds: () => void; t: T };
 
-function StepBody(p: BodyProps) {
+export function StepBody(p: BodyProps) {
   switch (p.id) {
     case "kinds": return <KindsStep {...p} />;
     case "quantity": return <QuantityStep {...p} />;
@@ -289,20 +271,20 @@ function EffortStep({ cfg, sel, patch, t }: BodyProps) {
       {sel.kinds.short && (
         <fieldset className="group">
           <legend>{t("effortShortTitle")}</legend>
-          <StepSlider label={t("effortShortTitle")} levels={cfg.shortEffort} value={sel.effortShort} onChange={(id) => patch({ effortShort: id })} />
+          <StepSlider label={t("effortShortTitle")} levels={cfg.shortEffort} value={sel.effortShort} onChange={(id) => patch({ effortShort: id })} stepText={(n, total) => t("sliderStep", { n, total })} />
         </fieldset>
       )}
       {sel.kinds.long && (
         <fieldset className="group">
           <legend>{t("effortLongTitle")}</legend>
-          <StepSlider label={t("effortLongTitle")} levels={cfg.longEffort} value={sel.effortLong} onChange={(id) => patch({ effortLong: id })} />
+          <StepSlider label={t("effortLongTitle")} levels={cfg.longEffort} value={sel.effortLong} onChange={(id) => patch({ effortLong: id })} stepText={(n, total) => t("sliderStep", { n, total })} />
         </fieldset>
       )}
     </div>
   );
 }
 
-function AddonsStep({ cfg, sel, patch }: BodyProps) {
+function AddonsStep({ cfg, sel, patch, t }: BodyProps) {
   const a = cfg.addons;
   return (
     <div className="card-gap">
@@ -310,21 +292,30 @@ function AddonsStep({ cfg, sel, patch }: BodyProps) {
         <div className="addon">
           <h2 className="group-title">{a.subtitles.label}</h2>
           <p className="group-info">{a.subtitles.info}</p>
-          <StepSlider label={a.subtitles.label} levels={a.subtitles.levels} value={sel.subtitles} onChange={(id) => patch({ subtitles: id })} />
+          <StepSlider label={a.subtitles.label} levels={a.subtitles.levels} value={sel.subtitles} onChange={(id) => patch({ subtitles: id })} stepText={(n, total) => t("sliderStep", { n, total })} />
         </div>
       )}
       {a.animation.enabled && (
         <div className="addon">
           <h2 className="group-title">{a.animation.label}</h2>
           <p className="group-info">{a.animation.info}</p>
-          <StepSlider label={a.animation.label} levels={a.animation.levels} value={sel.animation} onChange={(id) => patch({ animation: id })} />
+          <StepSlider label={a.animation.label} levels={a.animation.levels} value={sel.animation} onChange={(id) => patch({ animation: id })} stepText={(n, total) => t("sliderStep", { n, total })} />
         </div>
       )}
-      {a.thumbnails.enabled && (
+      {a.thumbnails.enabled && sel.kinds.short && (
+        <div className="addon">
+          <h2 className="group-title">{t("thumbShortLabel")}</h2>
+          <p className="group-info">{t("thumbShortInfo")}</p>
+          <div className="choices">
+            <Choice label={t("thumbShortLabel")} checked={sel.thumbShort} onChange={(v) => patch({ thumbShort: v })} />
+          </div>
+        </div>
+      )}
+      {a.thumbnails.enabled && sel.kinds.long && (
         <div className="addon">
           <h2 className="group-title">{a.thumbnails.label}</h2>
-          <p className="group-info">{a.thumbnails.info}</p>
-          <Stepper label={`${a.thumbnails.label} pro Video`} value={sel.thumbnails} min={0} max={a.thumbnails.maxPerVideo} onChange={(v) => patch({ thumbnails: v })} />
+          <p className="group-info">{a.thumbnails.info} {t("thumbLongInfoSuffix", { max: a.thumbnails.maxPerVideo })}</p>
+          <Stepper label={`${a.thumbnails.label} ${t("thumbPerLong")}`} value={sel.thumbnails} min={0} max={a.thumbnails.maxPerVideo} onChange={(v) => patch({ thumbnails: v })} />
         </div>
       )}
       {(a.colorGrading.enabled || a.soundDesign.enabled) && (
@@ -372,8 +363,14 @@ function OnboardingStep({ cfg, sel, patch, t }: BodyProps) {
   const o = cfg.onboarding;
   return (
     <div className="choices">
-      <Choice label={o.standardLabel} info={`${o.standardInfo} ${t("alwaysIncluded")}`} checked locked />
-      {o.extended.enabled && <Choice label={o.extended.label} info={o.extended.info} checked={sel.onboardingExtended} onChange={(v) => patch({ onboardingExtended: v })} />}
+      <Choice label={o.standardLabel} info={`${o.standardInfo} ${t("alwaysIncluded")}`} checked locked>
+        {o.setupFee > 0 && <span className="choice-price">{t("onceFee", { amount: fmt(o.setupFee) })}</span>}
+      </Choice>
+      {o.extended.enabled && (
+        <Choice label={o.extended.label} info={o.extended.info} checked={sel.onboardingExtended} onChange={(v) => patch({ onboardingExtended: v })}>
+          {o.extendedFee > 0 && <span className="choice-price">{t("onceFeeExtra", { amount: fmt(o.extendedFee) })}</span>}
+        </Choice>
+      )}
     </div>
   );
 }

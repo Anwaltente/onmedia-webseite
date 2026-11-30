@@ -1,6 +1,7 @@
 import { kv } from "./store";
 import { seedConfig } from "./seed";
 import type { Config } from "./types";
+import { completeSections } from "./site";
 
 /**
  * Konfiguration laden und speichern.
@@ -27,7 +28,9 @@ function withDefaults(stored: Partial<Config> | null): Config {
     for (const k of Object.keys(over ?? {})) out[k] = k in base ? merge(base[k], over[k]) : over[k];
     return out;
   };
-  return merge(seedConfig, stored) as Config;
+  const c = merge(seedConfig, stored) as Config;
+  c.site.sections = completeSections(c.site.sections);
+  return c;
 }
 
 export async function getPublished(): Promise<Config> {
@@ -80,6 +83,7 @@ export function validateConfig(input: unknown): { ok: true; config: Config } | {
     for (const l of levels) if (!num(l.cost)) return { ok: false, error: `${name}: Einkauf muss eine Zahl ab 0 sein.` };
   }
   if (!num(c.onboarding.setupFee)) return { ok: false, error: "Einrichtungspauschale muss eine Zahl ab 0 sein." };
+  if (!num(c.onboarding.extendedFee)) return { ok: false, error: "Preis des erweiterten Onboardings muss eine Zahl ab 0 sein." };
   if (c.settings.startDiscount.minMarginPct >= 100) return { ok: false, error: "Mindestmarge muss unter 100 Prozent liegen." };
   return { ok: true, config: c };
 }

@@ -109,6 +109,8 @@ export type Config = {
     standardInfo: string;
     /** Verkaufspreis der Einrichtungspauschale (fix, einmalig). */
     setupFee: number;
+    /** Verkaufspreis des erweiterten Onboardings (fix, einmalig). */
+    extendedFee: number;
     extended: SwitchAddon;
   };
   delivery: {
@@ -153,7 +155,10 @@ export type Selection = {
   effortLong: string;
   subtitles: string;
   animation: string;
+  /** Langvideos: Anzahl Thumbnails pro Video (0 bis maxPerVideo). */
   thumbnails: number;
+  /** Kurzvideos: ein Vorschaubild pro Video, ja oder nein. */
+  thumbShort: boolean;
   colorGrading: boolean;
   soundDesign: boolean;
   publishing: boolean;

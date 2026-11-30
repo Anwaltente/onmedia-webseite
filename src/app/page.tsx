@@ -37,7 +37,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
   const L = site.labels;
   const DOCK: Record<HomeSectionId, [string, string]> = {
     hero: ["start", L.dockHero], audience: ["fuer-wen", L.dockAudience], flow: ["so-laeuft-es", L.dockFlow], services: ["leistungen", L.dockServices],
-    proof: ["referenzen", L.dockProof], reliability: ["zuverlaessigkeit", L.dockReliability], faq: ["faq", L.dockFaq], cta: ["export", L.dockCta],
+    proof: ["referenzen", L.dockProof], reliability: ["zuverlaessigkeit", L.dockReliability], portal: ["kundenbereich", L.dockPortal], faq: ["faq", L.dockFaq], cta: ["export", L.dockCta],
   };
   const t = site.terms;
 
@@ -107,6 +107,27 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
           <div className="nle-panel pad"><DeliveryBars t={t} L={L} /></div>
           <p className="tags big" style={{ marginTop: 16 }}>{site.reliability.extra.map((x) => <span key={x}>{x}</span>)}</p>
           <p className="fine">{site.reliability.note}</p>
+        </div>
+      </section>
+    ),
+    portal: (
+      <section className="sec" id="kundenbereich" key="portal">
+        <div className="wrap">
+          <div className="nle-panel portal-band">
+            <div className="pb-copy">
+              <h2>{site.portal.title}</h2>
+              <ul className="chips">{site.portal.points.map((x) => <li key={x}>{x}</li>)}</ul>
+              <a className="btn" href="/kunde">{site.portal.button}</a>
+            </div>
+            <div className="pb-demo" aria-hidden="true">
+              <div className="nle-title"><span className="dots"><i /><i /><i /></span><span>{L.homePortalTag}</span></div>
+              <div className="pb-rows">
+                <div><span>{L.homePortalMonth}</span><i style={{ ["--w" as string]: "62%" }} /></div>
+                <div><span>{L.homePortalNext}</span><i style={{ ["--w" as string]: "38%" }} /></div>
+                <div><span>{L.homePortalTerm}</span><i style={{ ["--w" as string]: "80%" }} /></div>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
     ),

@@ -63,7 +63,8 @@ export default function Sketch({ sel, cfg, t }: { sel: Selection; cfg: PublicCon
   if (long) legend.push({ key: `el-${sel.effortLong}`, text: `${short ? t("legendLong") : t("legendEffort")}: ${labelOf(cfg.longEffort, sel.effortLong)}` });
   if (a.subtitles.enabled && sel.subtitles !== "none") legend.push({ key: `sub-${sel.subtitles}`, text: `${a.subtitles.label}: ${labelOf(a.subtitles.levels, sel.subtitles)}` });
   if (a.animation.enabled && sel.animation !== "none") legend.push({ key: `ani-${sel.animation}`, text: `${a.animation.label}: ${labelOf(a.animation.levels, sel.animation)}` });
-  if (a.thumbnails.enabled && sel.thumbnails > 0) legend.push({ key: `th-${sel.thumbnails}`, text: `${t("legendThumbs")}: ${sel.thumbnails}` });
+  if (a.thumbnails.enabled && short && sel.thumbShort) legend.push({ key: "th-short", text: t("thumbShortLabel") });
+  if (a.thumbnails.enabled && long && sel.thumbnails > 0) legend.push({ key: `th-${sel.thumbnails}`, text: `${t("legendThumbs")}: ${sel.thumbnails}` });
   if (a.colorGrading.enabled && sel.colorGrading) legend.push({ key: "cg", text: a.colorGrading.label });
   if (a.soundDesign.enabled && sel.soundDesign) legend.push({ key: "sd", text: a.soundDesign.label });
   if (cfg.publishing.enabled && sel.publishing) legend.push({ key: `pub-${sel.platforms.length}`, text: sel.platforms.length ? `${t("legendUpload")}: ${sel.platforms.length} ${sel.platforms.length === 1 ? t("legendChannel") : t("legendChannels")}` : t("legendUpload") });
@@ -89,9 +90,9 @@ export default function Sketch({ sel, cfg, t }: { sel: Selection; cfg: PublicCon
           </div>
         )}
 
-        {a.thumbnails.enabled && sel.thumbnails > 0 && (
+        {a.thumbnails.enabled && ((long && sel.thumbnails > 0) || (short && sel.thumbShort)) && (
           <div className="thumbs">
-            {Array.from({ length: sel.thumbnails }, (_, i) => <span key={i} className="thumb" />)}
+            {Array.from({ length: Math.max(long ? sel.thumbnails : 0, short && sel.thumbShort ? 1 : 0) }, (_, i) => <span key={i} className="thumb" />)}
           </div>
         )}
 

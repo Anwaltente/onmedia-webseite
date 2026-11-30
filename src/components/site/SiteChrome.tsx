@@ -22,6 +22,7 @@ export function SiteHeader({ site, studio }: { site: SiteConfig; studio?: boolea
             <a href="/#leistungen">{site.labels.navTracks}</a>
             <a href="/#referenzen">{site.labels.navRefs}</a>
             <a href="/#faq">{site.labels.navFaq}</a>
+            <a href="/kunde">{site.labels.navPortal}</a>
           </nav>
           <span className="spacer" />
           {studio && <Timecode />}
@@ -54,7 +55,7 @@ export function SiteFooter({ site, dock }: { site: SiteConfig; dock?: boolean })
         </div>
         <div>
           <strong>{site.labels.footOffer}</strong>
-          <p><a href="/konfigurator">{site.labels.footPrice}</a><br /><a href="/individuelle-anfrage">{site.labels.footCustom}</a></p>
+          <p><a href="/konfigurator">{site.labels.footPrice}</a><br /><a href="/individuelle-anfrage">{site.labels.footCustom}</a><br /><a href="/kunde">{site.labels.footPortal}</a></p>
         </div>
         <div>
           <strong>{site.labels.footLegal}</strong>

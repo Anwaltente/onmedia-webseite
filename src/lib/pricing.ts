@@ -78,6 +78,8 @@ export function normalizeSelection(cfg: Config, raw: unknown): Selection {
     subtitles: a.subtitles.enabled ? subtitle.id : "none",
     animation: a.animation.enabled ? animation.id : "none",
     thumbnails: a.thumbnails.enabled ? clampInt(r.thumbnails, 0, a.thumbnails.maxPerVideo, 0) : 0,
+    // Ältere Anfragen kannten nur "thumbnails" für alle Videos: das zählt dann auch als Vorschaubild für Kurzvideos.
+    thumbShort: a.thumbnails.enabled && a.thumbnails.maxPerVideo >= 1 && (r.thumbShort === true || (r.thumbShort === undefined && Number(r.thumbnails) > 0)),
     colorGrading: a.colorGrading.enabled && r.colorGrading === true,
     soundDesign: a.soundDesign.enabled && r.soundDesign === true,
     publishing: cfg.publishing.enabled && r.publishing === true,
@@ -138,17 +140,20 @@ export function computeQuote(cfg: Config, sel: Selection): InternalQuote {
     const ani = pickLevel(a.animation.levels, sel.animation);
     if (a.animation.enabled && ani.cost > 0)
       parts.push({ key: "animation", label: a.animation.label, detail: ani.label, once: false, unitCost: ani.cost, qty: videos, marginPct: ani.marginPct, volume: true });
-    if (a.thumbnails.enabled && sel.thumbnails > 0)
+    // Langvideos: bis zu maxPerVideo Thumbnails pro Video. Kurzvideos: genau ein Vorschaubild.
+    if (a.thumbnails.enabled && qLong > 0 && sel.thumbnails > 0)
       parts.push({
         key: "thumbnails",
         label: a.thumbnails.label,
         detail: t("lineThumbsDetail", { count: sel.thumbnails }),
         once: false,
         unitCost: a.thumbnails.costPerPiece * sel.thumbnails,
-        qty: videos,
+        qty: qLong,
         marginPct: a.thumbnails.marginPct,
         volume: true,
       });
+    if (a.thumbnails.enabled && qShort > 0 && sel.thumbShort)
+      parts.push({ key: "thumb-short", label: t("lineThumbShort"), once: false, unitCost: a.thumbnails.costPerPiece, qty: qShort, marginPct: a.thumbnails.marginPct, volume: true });
     if (a.colorGrading.enabled && sel.colorGrading)
       parts.push({ key: "color", label: a.colorGrading.label, once: false, unitCost: a.colorGrading.cost, qty: videos, marginPct: a.colorGrading.marginPct, volume: true });
     if (a.soundDesign.enabled && sel.soundDesign)
@@ -187,6 +192,13 @@ export function computeQuote(cfg: Config, sel: Selection): InternalQuote {
   const lines: InternalLine[] = [];
 
   for (const p of [...parts, ...onceParts]) {
+    if (p.key === "onboarding-ext") {
+      // Festpreis: der Verkaufspreis ist eingestellt, der Einkauf nur für die interne Sicht.
+      const fee = cfg.onboarding.extendedFee;
+      const cost = cfg.onboarding.extended.cost;
+      lines.push({ key: p.key, label: p.label, detail: p.detail, once: true, cost, marginPct: fee > 0 ? ((fee - cost) / fee) * 100 : 0, sell: fee, sellFirstMonth: fee });
+      continue;
+    }
     if (p.key === "setup") {
       // Einrichtungspauschale ist ein fester Verkaufspreis, kein Einkauf mit Marge.
       lines.push({ key: p.key, label: p.label, detail: p.detail, once: true, cost: 0, marginPct: 100, sell: cfg.onboarding.setupFee, sellFirstMonth: cfg.onboarding.setupFee });

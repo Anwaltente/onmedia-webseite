@@ -40,7 +40,7 @@ export function instagramUrl(c: Pick<InstaChannel, "url" | "handle">): string {
   return /^[A-Za-z0-9._]{1,30}$/.test(h) ? `https://www.instagram.com/${h}/` : "";
 }
 
-export type HomeSectionId = "hero" | "audience" | "flow" | "services" | "proof" | "reliability" | "faq" | "cta";
+export type HomeSectionId = "hero" | "audience" | "flow" | "services" | "proof" | "reliability" | "portal" | "faq" | "cta";
 
 export type SiteConfig = {
   terms: Terms;
@@ -61,6 +61,8 @@ export type SiteConfig = {
   reliability: { title: string; promise: string; includedTitle: string; included: string[]; extraTitle: string; extra: string[]; note: string };
   faq: { title: string; items: Faq[] };
   cta: { title: string; text: string; primary: string; secondary: string };
+  /** Hinweis auf den Kundenbereich auf der Startseite. */
+  portal: { title: string; points: string[]; button: string };
   references: Reference[];
   testimonials: Testimonial[];
   stats: Stat[];
@@ -123,6 +125,59 @@ export const LABEL_DEFS: [string, string, string, string][] = [
   ["whatsapp", "Abschluss und Fußzeile", "Link: WhatsApp", "WhatsApp"], ["booking", "Abschluss und Fußzeile", "Link: Termin", "Termin buchen"],
   ["footTagline", "Fußzeile", "Satz unter dem Logo", "Alles außer dem Dreh."], ["footContact", "Fußzeile", "Spalte: Kontakt", "Kontakt"], ["footOffer", "Fußzeile", "Spalte: Angebot", "Angebot"],
   ["footLegal", "Fußzeile", "Spalte: Rechtliches", "Rechtliches"], ["footImprint", "Fußzeile", "Link: Impressum", "Impressum"], ["footPrivacy", "Fußzeile", "Link: Datenschutz", "Datenschutz"],
+  ["navPortal", "Navigation", "Menü: Kundenbereich", "Kundenbereich"],
+  ["dockPortal", "Zeitleiste unten", "Kundenbereich", "KUNDENBEREICH"],
+  ["footPortal", "Fußzeile", "Link: Kundenbereich", "Kundenlogin"],
+  ["homePortalTag", "Startseite: Kundenbereich", "Titel Beispielfenster", "KUNDENBEREICH · BEISPIEL"],
+  ["homePortalMonth", "Startseite: Kundenbereich", "Beispiel: Balken Monat", "Videos in diesem Monat"],
+  ["homePortalNext", "Startseite: Kundenbereich", "Beispiel: Balken Folgemonat", "Folgemonat angepasst"],
+  ["homePortalTerm", "Startseite: Kundenbereich", "Beispiel: Balken Vertrag", "Vertrag und Kündigung"],
+  ["pTitle", "Kundenbereich: Anmeldung", "Überschrift", "Kundenbereich"],
+  ["pLoginIntro", "Kundenbereich: Anmeldung", "Text", "Melde dich an, um dein Paket und deine Videos zu sehen."],
+  ["pEmail", "Kundenbereich: Anmeldung", "Feld E-Mail", "E-Mail-Adresse"],
+  ["pPassword", "Kundenbereich: Anmeldung", "Feld Passwort", "Passwort"],
+  ["pLoginBtn", "Kundenbereich: Anmeldung", "Button Anmelden", "Anmelden"],
+  ["pLoginBusy", "Kundenbereich: Anmeldung", "Button wartet", "Einen Moment …"],
+  ["pNoAccess", "Kundenbereich: Anmeldung", "Hinweis ohne Zugang", "Du hast noch keinen Zugang? Den bekommst du von uns nach Vertragsabschluss."],
+  ["pLogout", "Kundenbereich: Anmeldung", "Button Abmelden", "Abmelden"],
+  ["pPwTitle", "Kundenbereich: Erstes Passwort", "Überschrift", "Wähle dein eigenes Passwort"],
+  ["pPwText", "Kundenbereich: Erstes Passwort", "Text", "Das Startpasswort von uns kannst du einmal ändern. Danach ändern wir es nur noch auf Anfrage."],
+  ["pPwNew", "Kundenbereich: Erstes Passwort", "Feld neues Passwort", "Neues Passwort (mindestens 10 Zeichen)"],
+  ["pPwRepeat", "Kundenbereich: Erstes Passwort", "Feld Wiederholung", "Passwort wiederholen"],
+  ["pPwSave", "Kundenbereich: Erstes Passwort", "Button", "Passwort speichern"],
+  ["pPwMismatch", "Kundenbereich: Erstes Passwort", "Fehler ungleich", "Die beiden Passwörter sind nicht gleich."],
+  ["pHello", "Kundenbereich: Übersicht", "Begrüßung", "Hallo {name}"],
+  ["pStatusActive", "Kundenbereich: Übersicht", "Status aktiv", "Vertrag aktiv"],
+  ["pStatusCancel", "Kundenbereich: Übersicht", "Status gekündigt", "Kündigung eingegangen"],
+  ["pPlanTitle", "Kundenbereich: Übersicht", "Titel Paket", "Dein Paket"],
+  ["pPerMonth", "Kundenbereich: Übersicht", "Wort pro Monat", "pro Monat"],
+  ["pNetto", "Kundenbereich: Übersicht", "Hinweis Preis", "Alle Preise netto, zuzüglich Umsatzsteuer."],
+  ["pNoPrice", "Kundenbereich: Übersicht", "Wenn kein Preis", "Preis auf Anfrage"],
+  ["pMonthTitle", "Kundenbereich: Übersicht", "Titel Videos im Monat", "Videos in diesem Monat"],
+  ["pShort", "Kundenbereich: Übersicht", "Wort Kurzvideos", "Kurzvideos"],
+  ["pLong", "Kundenbereich: Übersicht", "Wort Langvideos", "Langvideos"],
+  ["pOf", "Kundenbereich: Übersicht", "Wort von", "von"],
+  ["pExtra", "Kundenbereich: Übersicht", "Wort mehr als gebucht", "mehr als gebucht"],
+  ["pNoneBooked", "Kundenbereich: Übersicht", "Wenn nichts gebucht", "Nicht gebucht"],
+  ["pHistory", "Kundenbereich: Übersicht", "Titel frühere Monate", "Frühere Monate"],
+  ["pNextTitle", "Kundenbereich: Folgemonat", "Titel", "Folgemonat anpassen"],
+  ["pNextText", "Kundenbereich: Folgemonat", "Text", "Ändere Menge und Aufwand. Die Änderung gilt ab dem nächsten Monat, der laufende Monat bleibt wie gebucht."],
+  ["pNextEdit", "Kundenbereich: Folgemonat", "Button Anpassen", "Paket anpassen"],
+  ["pNextSave", "Kundenbereich: Folgemonat", "Button Speichern", "Änderung speichern"],
+  ["pNextUndo", "Kundenbereich: Folgemonat", "Button Zurücknehmen", "Änderung zurücknehmen"],
+  ["pNextCancel", "Kundenbereich: Folgemonat", "Button Abbrechen", "Abbrechen"],
+  ["pNextActive", "Kundenbereich: Folgemonat", "Zeile gespeichert", "Ab {date} gilt dein angepasstes Paket."],
+  ["pNextPrice", "Kundenbereich: Folgemonat", "Zeile Preis", "Neuer Preis: etwa {amount} Euro pro Monat"],
+  ["pContractTitle", "Kundenbereich: Vertrag", "Titel", "Vertrag"],
+  ["pStart", "Kundenbereich: Vertrag", "Zeile Beginn", "Vertragsbeginn"],
+  ["pTermEnd", "Kundenbereich: Vertrag", "Zeile Mindestlaufzeit", "Mindestlaufzeit"],
+  ["pCancelFrom", "Kundenbereich: Vertrag", "Zeile Kündigung", "Kündigung möglich ab"],
+  ["pCancelBtn", "Kundenbereich: Vertrag", "Button Kündigen", "Jetzt kündigen"],
+  ["pCancelWait", "Kundenbereich: Vertrag", "Text zu früh", "Die Mindestlaufzeit läuft noch. Du kannst ab dem {date} kündigen."],
+  ["pCancelOpen", "Kundenbereich: Vertrag", "Text möglich", "Die Mindestlaufzeit ist vorbei. Du kannst jetzt kündigen."],
+  ["pCancelConfirm", "Kundenbereich: Vertrag", "Rückfrage", "Möchtest du wirklich kündigen?"],
+  ["pCancelDone", "Kundenbereich: Vertrag", "Text gekündigt", "Deine Kündigung ist am {date} bei uns eingegangen. Wir melden uns bei dir."],
+  ["pBack", "Kundenbereich: Allgemein", "Link zurück", "Zur Startseite"],
   ["footPrice", "Fußzeile", "Link: Preis", "Preis berechnen"], ["footCustom", "Fußzeile", "Link: Individuelle Anfrage", "Individuelle Anfrage"],
 ];
 
@@ -149,7 +204,7 @@ export const seedSite: SiteConfig = {
   },
   sections: [
     { id: "hero", enabled: true }, { id: "audience", enabled: true }, { id: "flow", enabled: true }, { id: "services", enabled: true },
-    { id: "proof", enabled: true }, { id: "reliability", enabled: true }, { id: "faq", enabled: true }, { id: "cta", enabled: true },
+    { id: "proof", enabled: true }, { id: "reliability", enabled: true }, { id: "portal", enabled: true }, { id: "faq", enabled: true }, { id: "cta", enabled: true },
   ],
   hero: {
     eyebrow: "Videoschnitt für Social Media und YouTube",
@@ -238,6 +293,11 @@ export const seedSite: SiteConfig = {
       { id: "f10", enabled: true, q: "Arbeitet ihr für Agenturen ohne euren Namen?", a: "Ja, als White Label." },
     ],
   },
+  portal: {
+    title: "Dein Kundenbereich",
+    points: ["Paket und Preis im Blick", "Menge für den Folgemonat selbst anpassen", "Fertige Videos des Monats auf einen Blick", "Vertrag und Kündigung transparent"],
+    button: "Zum Kundenlogin",
+  },
   cta: { title: "Preis berechnen", text: "Dauert eine Minute.", primary: "Preis berechnen", secondary: "Individuelle Anfrage" },
   references: [
     {
@@ -298,6 +358,20 @@ export const seedSite: SiteConfig = {
   labels: Object.fromEntries(LABEL_DEFS.map(([k, , , v]) => [k, v])),
 };
 
+/**
+ * Ergänzt Abschnitte, die es im Code gibt, aber in einer älteren gespeicherten Liste fehlen (zum Beispiel neu eingeführte).
+ * Sie landen hinter dem Abschnitt, der im Standard davor steht. Gespeicherte Reihenfolge und Schalter bleiben unberührt.
+ */
+export function completeSections(stored: SiteConfig["sections"]): SiteConfig["sections"] {
+  const out = [...stored];
+  seedSite.sections.forEach((sec, i) => {
+    if (out.some((x) => x.id === sec.id)) return;
+    const at = out.findIndex((x) => x.id === seedSite.sections[i - 1]?.id);
+    out.splice(at + 1, 0, { ...sec });
+  });
+  return out;
+}
+
 /** Füllt {platzhalter} in allen Texten (rekursiv) aus den zentralen Bedingungen. */
 function fillDeep<T>(x: T, vars: Record<string, string | number>): T {
   if (typeof x === "string") return x.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m)) as T;
@@ -321,7 +395,7 @@ export function publicSite(c: { site: SiteConfig; settings: { minMonthly: { valu
   const pub: SiteConfig = {
     ...s,
     promos: { ...s.promos, banner: { ...b, enabled: bannerOn } },
-    sections: s.sections.filter((x) => x.enabled),
+    sections: completeSections(s.sections).filter((x) => x.enabled),
     references: s.references.filter((r) => r.published).map((r) => ({ ...r, videos: r.videos ?? [], images: r.images ?? [], client: r.anonymous ? "" : r.client })),
     instagram: (s.instagram ?? []).filter((c) => c.published),
     testimonials: s.testimonials.filter((t) => t.published && t.approvedBy.trim() && t.approvedOn.trim() && t.quote.trim()),

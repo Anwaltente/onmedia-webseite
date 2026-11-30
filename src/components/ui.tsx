@@ -62,6 +62,7 @@ export function NumberSlider({ label, value, min, max, step, presets, unit, onCh
         style={{ ["--pct" as string]: `${pct(value, min, max)}%` }}
         onChange={(e) => onChange(Number(e.target.value))}
       />
+      <div className="ends" aria-hidden="true"><span>{min}</span><span>{max}</span></div>
       <div className="qty-row">
         <input
           className="num-input" inputMode="numeric" aria-label={`${label}, genaue Zahl`} value={text}
@@ -81,26 +82,38 @@ export function NumberSlider({ label, value, min, max, step, presets, unit, onCh
   );
 }
 
-/** Regler mit benannten Stufen. Die Beschriftungen darunter sind antippbar. */
-export function StepSlider({ label, levels, value, onChange }: {
-  label: string; levels: { id: string; label: string; example: string }[]; value: string; onChange: (id: string) => void;
+/**
+ * Regler mit benannten Stufen. Die Enden sind beschriftet, die gewählte Stufe steht groß darunter
+ * mit ihrer Erklärung. Die Punkte sind antippbar.
+ */
+export function StepSlider({ label, levels, value, onChange, stepText }: {
+  label: string; levels: { id: string; label: string; example: string }[]; value: string; onChange: (id: string) => void; stepText?: (n: number, total: number) => string;
 }) {
   const idx = Math.max(0, levels.findIndex((l) => l.id === value));
   const max = levels.length - 1;
+  const cur = levels[idx];
   return (
     <div className="slider">
       <input
         type="range" min={0} max={max} step={1} value={idx} aria-label={label}
-        aria-valuetext={levels[idx]?.label}
+        aria-valuetext={cur?.label}
         style={{ ["--pct" as string]: `${pct(idx, 0, max)}%` }}
         onChange={(e) => onChange(levels[Number(e.target.value)].id)}
       />
-      <div className="ticks">
-        {levels.map((l) => (
-          <button key={l.id} type="button" className="tick-btn" aria-pressed={l.id === value} onClick={() => onChange(l.id)}>{l.label}</button>
+      <div className="ends" aria-hidden="true">
+        <span>{levels[0]?.label}</span>
+        <span>{max > 0 ? levels[max].label : ""}</span>
+      </div>
+      <div className="dots">
+        {levels.map((l, i) => (
+          <button key={l.id} type="button" className="dot" data-on={i <= idx} aria-label={l.label} aria-pressed={l.id === value} onClick={() => onChange(l.id)} />
         ))}
       </div>
-      <p className="example" key={value}>{levels[idx]?.example}</p>
+      <div className="step-now" key={value}>
+        <b>{cur?.label}</b>
+        {stepText && max > 0 && <small>{stepText(idx + 1, levels.length)}</small>}
+        <p>{cur?.example}</p>
+      </div>
     </div>
   );
 }

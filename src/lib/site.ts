@@ -29,6 +29,16 @@ export type Testimonial = {
 };
 export type Stat = { id: string; label: string; value: string; asOf: string; enabled: boolean };
 export type MediaItem = { id: string; name: string; url: string };
+/** Ein betreuter Instagram Kanal. Erscheint als "Posting" im Instagram Raster und führt zum Profil. */
+export type InstaChannel = { id: string; name: string; handle: string; url: string; image: string; note: string; published: boolean };
+
+/** Profil Link: eigene https Adresse, sonst aus dem Handle gebaut. Leer, wenn beides fehlt. */
+export function instagramUrl(c: Pick<InstaChannel, "url" | "handle">): string {
+  const u = c.url.trim();
+  if (/^https:\/\//i.test(u)) return u;
+  const h = c.handle.trim().replace(/^@/, "");
+  return /^[A-Za-z0-9._]{1,30}$/.test(h) ? `https://www.instagram.com/${h}/` : "";
+}
 
 export type HomeSectionId = "hero" | "audience" | "flow" | "services" | "proof" | "reliability" | "faq" | "cta";
 
@@ -58,6 +68,7 @@ export type SiteConfig = {
   seo: { home: SeoPage; konfigurator: SeoPage; individuell: SeoPage };
   design: { defaultTheme: "system" | "light" | "dark" };
   media: MediaItem[];
+  instagram: InstaChannel[];
   /** Kleine Beschriftungen auf der Seite (Navigation, Monitor, Balken, Fußzeile), alle im Admin änderbar. */
   labels: Record<string, string>;
 };
@@ -97,6 +108,10 @@ export const LABEL_DEFS: [string, string, string, string][] = [
   ["trackTitle", "Leistungen", "Titel: Spurenfenster", "SPUREN · WAS WIR FÜR DICH MACHEN"],
   ["refTitle", "Referenzen", "Titel: Fenster", "REFERENZEN"], ["refSince", "Referenzen", "Wort vor Jahr", "seit"], ["refResult", "Referenzen", "Wort vor Ergebnis", "Ergebnis:"],
   ["refChannel", "Referenzen", "Button: Kanal", "Zum Kanal"], ["refMore", "Referenzen", "Wort für weitere Medien", "Weitere"],
+  ["tabYoutube", "Referenzen: Umschalter und Instagram", "Umschalter: YouTube", "YouTube"], ["tabInstagram", "Referenzen: Umschalter und Instagram", "Umschalter: Instagram", "Instagram"],
+  ["tabAria", "Referenzen: Umschalter und Instagram", "Umschalter (Screenreader)", "Plattform wählen"], ["igTitle", "Referenzen: Umschalter und Instagram", "Titel Fenster", "INSTAGRAM · KANÄLE"],
+  ["igIntro", "Referenzen: Umschalter und Instagram", "Zeile unter ON-Media", "Kanäle, die wir betreuen"], ["igOpen", "Referenzen: Umschalter und Instagram", "Text beim Überfahren", "Auf Instagram öffnen"],
+  ["igChannels", "Referenzen: Umschalter und Instagram", "Wort für Anzahl", "Kanäle"],
   ["refWatch", "Referenzen", "Button: Videos ansehen", "Videos ansehen"], ["refBack", "Referenzen", "Button: zurück zum Bild", "Zurück zum Bild"], ["refVideo", "Referenzen", "Wort Video", "Video"],
   ["refBeforeAfter", "Referenzen", "Wort Vorher-Nachher", "Vorher-Nachher"], ["refPrev", "Referenzen", "Pfeil zurück (Screenreader)", "Vorheriger Kunde"], ["refNext", "Referenzen", "Pfeil weiter (Screenreader)", "Nächster Kunde"],
   ["videoConsent", "Referenzen", "Hinweis vor Video (optional)", ""],
@@ -238,6 +253,7 @@ export const seedSite: SiteConfig = {
     ref("leeni", "Leeni", "Leeni", "", "", "", "", []),
   ],
   testimonials: [],
+  instagram: [1, 2, 3, 4, 5].map((n) => ({ id: `ig${n}`, name: `Kanal ${n}`, handle: "", url: "", image: "", note: "", published: true })),
   stats: [],
   legal: {
     impressum: [
@@ -307,6 +323,7 @@ export function publicSite(c: { site: SiteConfig; settings: { minMonthly: { valu
     promos: { ...s.promos, banner: { ...b, enabled: bannerOn } },
     sections: s.sections.filter((x) => x.enabled),
     references: s.references.filter((r) => r.published).map((r) => ({ ...r, videos: r.videos ?? [], images: r.images ?? [], client: r.anonymous ? "" : r.client })),
+    instagram: (s.instagram ?? []).filter((c) => c.published),
     testimonials: s.testimonials.filter((t) => t.published && t.approvedBy.trim() && t.approvedOn.trim() && t.quote.trim()),
     stats: s.stats.filter((x) => x.enabled && x.value.trim()),
     faq: { ...s.faq, items: s.faq.items.filter((f) => f.enabled) },

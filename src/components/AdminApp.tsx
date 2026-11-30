@@ -1,7 +1,7 @@
 "use client";
 import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import type { Config, InternalQuote, Level, Option, Selection } from "@/lib/types";
-import { LABEL_DEFS } from "@/lib/site";
+import { LABEL_DEFS, type InstaChannel } from "@/lib/site";
 
 /*
  * Admin-Panel. Wichtig: Diese Datei importiert bewusst keine Seed-Werte und keine Preislogik.
@@ -779,7 +779,7 @@ function Versions({ onRestored }: { onRestored: () => void }) {
 /* ------------------------------------------------------------ Webseite (Inhalte ohne Preise) */
 
 const SITE_SECTIONS = [
-  ["start", "Start und Reihenfolge"], ["audience", "Zielgruppen"], ["flow", "Ablauf und Leistungen"], ["refs", "Referenzen"],
+  ["start", "Start und Reihenfolge"], ["audience", "Zielgruppen"], ["flow", "Ablauf und Leistungen"], ["refs", "Referenzen (YouTube)"], ["instagram", "Instagram"],
   ["voices", "Kundenstimmen"], ["stats", "Kennzahlen"], ["rel", "Zuverlässigkeit"], ["faq", "FAQ"], ["terms", "Lieferzeiten"],
   ["promo", "Aktionen"], ["contact", "Kontakt"], ["legal", "Rechtstexte"], ["seo", "SEO und Design"], ["labels", "Beschriftungen"], ["media", "Medien"],
 ] as const;
@@ -856,6 +856,70 @@ function ListShell<T extends { id: string }>({ cfg, set, path, title, add, rende
         </div>
       ))}
       <button className="btn ghost" onClick={() => set(path, [...arr, add()])}>Hinzufügen</button>
+    </div>
+  );
+}
+
+/** Instagram Kanäle: beliebig viele, einzeln oder als Liste von Handles hinzufügen, klar beschriftet entfernen. */
+function InstagramEditor({ cfg, set }: { cfg: Config; set: SetFn }) {
+  const path: Path = ["site", "instagram"];
+  const arr = (getAt(cfg, path) ?? []) as InstaChannel[];
+  const [bulk, setBulk] = useState("");
+  const handleOf = (line: string) => {
+    const m = line.trim().match(/instagram\.com\/([A-Za-z0-9._]+)/i);
+    return (m ? m[1] : line.trim().replace(/^@/, "")).replace(/[^A-Za-z0-9._]/g, "").slice(0, 30);
+  };
+  const addOne = () => set(path, [...arr, { id: rid(), name: "Neuer Kanal", handle: "", url: "", image: "", note: "", published: false }]);
+  const addBulk = () => {
+    const handles = [...new Set(bulk.split("\n").map(handleOf).filter(Boolean))];
+    if (!handles.length) return;
+    set(path, [...arr, ...handles.map((h) => ({ id: rid(), name: h, handle: h, url: "", image: "", note: "", published: true }))]);
+    setBulk("");
+  };
+  const published = arr.filter((c) => c.published).length;
+  return (
+    <div className="panel">
+      <h2>Instagram-Kanäle ({arr.length})</h2>
+      <p>Jeder Kanal erscheint als quadratisches Posting im Instagram-Raster (zweiter Reiter unter Referenzen), ein Klick führt zum Profil. Es genügt der Handle. Ohne Haken bleibt ein Kanal unsichtbar. Sind keine Kanäle veröffentlicht, verschwindet der Instagram-Schalter auf der Seite. Aktuell sichtbar: {published}.</p>
+      <div className="row" style={{ gap: 10, flexWrap: "wrap" }}>
+        <button className="btn" onClick={addOne}>+ Kanal hinzufügen</button>
+      </div>
+      <details style={{ margin: "12px 0" }}>
+        <summary>Mehrere Kanäle auf einmal hinzufügen</summary>
+        <label className="f" style={{ marginTop: 10 }}><span>Handles oder Profil-Links, ein Eintrag pro Zeile</span>
+          <textarea value={bulk} onChange={(e) => setBulk(e.target.value)} placeholder={"onmedia\n@zweiter.kanal\nhttps://www.instagram.com/dritter_kanal/"} />
+          <small>Die Kanäle werden sofort veröffentlicht. Bilder trägst du danach pro Kanal ein.</small>
+        </label>
+        <button className="btn ghost" onClick={addBulk} disabled={!bulk.trim()}>Hinzufügen</button>
+      </details>
+      {arr.length === 0 && <p className="callout">Noch kein Kanal. Lege oben den ersten an.</p>}
+      {arr.map((c, i) => (
+        <details key={c.id} className={`item ${c.published ? "" : "off"}`} open={arr.length <= 6}>
+          <summary style={{ display: "flex", alignItems: "center", gap: 12, cursor: "pointer", minHeight: 44 }}>
+            {c.image /* eslint-disable-next-line @next/next/no-img-element */ ? <img src={c.image} alt="" style={{ width: 40, height: 40, objectFit: "cover", borderRadius: 8 }} /> : <span style={{ width: 40, height: 40, borderRadius: 8, background: "var(--surface-2)", flex: "none" }} />}
+            <b>{c.name || "Ohne Namen"}</b>
+            <small style={{ color: "var(--mute)" }}>{c.handle ? `@${c.handle.replace(/^@/, "")}` : "kein Handle"} · {c.published ? "sichtbar" : "unsichtbar"}</small>
+          </summary>
+          <div style={{ marginTop: 12 }}>
+            <Chk cfg={cfg} set={set} path={["site", "instagram", i, "published"]} label="Veröffentlicht" />
+            <div className="grid">
+              <Txt cfg={cfg} set={set} path={["site", "instagram", i, "name"]} label="Name des Kanals" />
+              <Txt cfg={cfg} set={set} path={["site", "instagram", i, "handle"]} label="Instagram-Handle (ohne @)" />
+              <Txt cfg={cfg} set={set} path={["site", "instagram", i, "url"]} label="Profil-Link (optional)" hint="Nur nötig, wenn der Link nicht aus dem Handle entstehen soll. Muss mit https:// beginnen." />
+              <Txt cfg={cfg} set={set} path={["site", "instagram", i, "note"]} label="Kurzinfo (optional, nur ohne Handle sichtbar)" />
+              <Img cfg={cfg} set={set} path={["site", "instagram", i, "image"]} label="Bild (quadratisch, z. B. Profilbild oder bestes Posting)" />
+            </div>
+            <div className="row" style={{ justifyContent: "space-between", marginTop: 12, flexWrap: "wrap", gap: 10 }}>
+              <div className="tools-r">
+                <button className="mini" aria-label="nach oben" disabled={i === 0} onClick={() => set(path, move(arr, i, -1))}>↑ nach oben</button>
+                <button className="mini" aria-label="nach unten" disabled={i === arr.length - 1} onClick={() => set(path, move(arr, i, 1))}>↓ nach unten</button>
+              </div>
+              <button className="btn ghost small" onClick={() => confirm(`Kanal "${c.name || "ohne Namen"}" entfernen?`) && set(path, arr.filter((_, x) => x !== i))}>Kanal entfernen</button>
+            </div>
+          </div>
+        </details>
+      ))}
+      {arr.length > 3 && <button className="btn" onClick={addOne}>+ Kanal hinzufügen</button>}
     </div>
   );
 }
@@ -950,6 +1014,8 @@ function SiteEditor({ cfg, set }: { cfg: Config; set: SetFn }) {
             )} />
         </>
       )}
+
+      {sec === "instagram" && <InstagramEditor cfg={cfg} set={set} />}
 
       {sec === "voices" && (
         <ListShell {...P} path={["site", "testimonials"]} title="Kundenstimmen" hint="Erscheint nur, wenn Veröffentlicht gesetzt ist UND Freigabe (wer, wann) eingetragen ist. Ohne Stimmen bleibt der Bereich leer und unsichtbar."

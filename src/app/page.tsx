@@ -9,7 +9,7 @@ import MiniEstimate from "@/components/site/MiniEstimate";
 import HeroStudio from "@/components/site/HeroStudio";
 import FlowTimeline from "@/components/site/FlowTimeline";
 import ServiceTracks from "@/components/site/ServiceTracks";
-import ReferenceStudio from "@/components/site/ReferenceStudio";
+import ReferenceTabs from "@/components/site/ReferenceTabs";
 import DeliveryBars from "@/components/site/DeliveryBars";
 import ExportPanel from "@/components/site/ExportPanel";
 import Dock from "@/components/site/Dock";
@@ -32,7 +32,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
   const initial = defaultSelection(config);
   const q = pub.quantity.short;
 
-  const hasProof = site.references.length + site.testimonials.length + site.stats.length > 0;
+  const hasProof = site.references.length + site.instagram.length + site.testimonials.length + site.stats.length > 0;
   const shown = site.sections.filter((x) => x.id !== "proof" || hasProof);
   const L = site.labels;
   const DOCK: Record<HomeSectionId, [string, string]> = {
@@ -87,7 +87,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
               {site.stats.map((x) => <div key={x.id}><dt>{x.label}</dt><dd>{x.value}</dd>{x.asOf && <small>Stand {x.asOf}</small>}</div>)}
             </dl>
           )}
-          <ReferenceStudio refs={site.references} L={L} />
+          <ReferenceTabs refs={site.references} channels={site.instagram} L={L} />
           {site.testimonials.length > 0 && (
             <div className="quotes">
               {site.proof.testimonialsTitle && <h3>{site.proof.testimonialsTitle}</h3>}

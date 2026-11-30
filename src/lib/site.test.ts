@@ -52,3 +52,14 @@ test("Beschriftungen: jede steht im Seed, Platzhalter werden gefüllt", async ()
   for (const [k] of LABEL_DEFS) assert.ok(typeof seedSite.labels[k] === "string", k);
   assert.equal(publicSite(seedConfig).labels.heroChip2, "Entwurf nach 48 h");
 });
+
+test("Instagram: Link aus Handle, nur https, unveröffentlichte Kanäle bleiben unsichtbar", async () => {
+  const { instagramUrl } = await import("./site");
+  assert.equal(instagramUrl({ url: "", handle: "@onmedia.edit" }), "https://www.instagram.com/onmedia.edit/");
+  assert.equal(instagramUrl({ url: "https://www.instagram.com/x/", handle: "" }), "https://www.instagram.com/x/");
+  assert.equal(instagramUrl({ url: "javascript:alert(1)", handle: "" }), "");
+  assert.equal(instagramUrl({ url: "", handle: "böse handle" }), "");
+  const c = JSON.parse(JSON.stringify(seedConfig));
+  c.site.instagram[0].published = false;
+  assert.equal(publicSite(c).instagram.length, c.site.instagram.length - 1);
+});

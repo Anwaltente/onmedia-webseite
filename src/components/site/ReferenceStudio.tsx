@@ -35,9 +35,15 @@ export default function ReferenceStudio({ refs, L }: { refs: Reference[]; L: Rec
   const list = r ? views(r) : [];
   const videoCount = list.filter((x) => x.kind === "video").length;
 
+  // Nur der Filmstreifen scrollt seitlich zum gewählten Kunden, nie die Seite, und nicht beim ersten Laden.
+  const first = useRef(true);
   useEffect(() => {
-    const el = strip.current?.querySelector<HTMLElement>('[aria-selected="true"]');
-    el?.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
+    if (first.current) { first.current = false; return; }
+    const c = strip.current;
+    const el = c?.querySelector<HTMLElement>('[aria-selected="true"]');
+    if (!c || !el) return;
+    const cr = c.getBoundingClientRect(), er = el.getBoundingClientRect();
+    c.scrollTo({ left: c.scrollLeft + (er.left - cr.left) - (cr.width - er.width) / 2, behavior: "smooth" });
   }, [i]);
 
   if (!r) return null;

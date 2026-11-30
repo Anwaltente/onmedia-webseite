@@ -1,0 +1,27 @@
+"use client";
+import { useState } from "react";
+import type { SiteConfig } from "@/lib/site";
+
+/** Zwei Einstiege als Presets, wie im Schnittprogramm. Die Auswahl ändert nur den Inhalt, nichts springt. */
+export default function AudienceTabs({ items }: { items: SiteConfig["audience"]["items"] }) {
+  const [i, setI] = useState(0);
+  const cur = items[i] ?? items[0];
+  if (!cur) return null;
+  return (
+    <div className="aud-wrap">
+      <div className="presets" role="tablist" aria-label="Zielgruppe">
+        {items.map((it, x) => (
+          <button key={it.id} role="tab" id={`aud-${it.id}`} aria-selected={x === i} aria-controls="aud-panel" className="preset" onClick={() => setI(x)}>
+            <span className="preset-ic" aria-hidden="true"><svg className="ic-svg" viewBox="0 0 24 24">{x === 0 ? <><path d="M12 3l9 5-9 5-9-5 9-5z" /><path d="M3 13l9 5 9-5" /></> : <><rect x="3" y="7" width="18" height="13" rx="2" /><path d="M9 7V5a1 1 0 011-1h4a1 1 0 011 1v2M3 13h18" /></>}</svg></span>
+            <b>{it.tab}</b>
+          </button>
+        ))}
+      </div>
+      <div id="aud-panel" role="tabpanel" aria-labelledby={`aud-${cur.id}`} className="nle-panel aud-card">
+        <h3>{cur.headline}</h3>
+        <p className="tags big">{cur.examples.map((e) => <span key={e}>{e}</span>)}</p>
+        <a className="btn" href="/konfigurator">{cur.button}</a>
+      </div>
+    </div>
+  );
+}

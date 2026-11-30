@@ -1,0 +1,106 @@
+import crypto from "node:crypto";
+import { kv } from "./store";
+import type { InternalQuote, Selection } from "./types";
+
+/** Anfragen speichern, lesen, Status ändern, als CSV ausgeben. */
+
+export type Status = "neu" | "in Arbeit" | "angenommen" | "abgelehnt";
+export const STATUSES: Status[] = ["neu", "in Arbeit", "angenommen", "abgelehnt"];
+
+export type Contact = { name: string; company: string; email: string; phone: string; message: string };
+
+export type StoredRequest = {
+  id: string;
+  kind: "konfigurator" | "individuell";
+  createdAt: string;
+  status: Status;
+  contact: Contact;
+  selection?: Selection;
+  /** Interne Fassung mit Einkauf, Marge, Gewinn. Nur im Admin sichtbar. */
+  quote?: InternalQuote;
+  consentAt: string;
+  /** Interne Notiz, nur im Admin. */
+  note?: string;
+};
+
+export async function saveRequest(r: Omit<StoredRequest, "id" | "createdAt" | "status">): Promise<StoredRequest> {
+  const createdAt = new Date().toISOString();
+  const id = `${createdAt.replace(/\D/g, "").slice(0, 14)}-${crypto.randomBytes(3).toString("hex")}`;
+  const full: StoredRequest = { ...r, id, createdAt, status: "neu" };
+  await kv().set(`request:${id}`, full);
+  return full;
+}
+
+export async function listRequests(): Promise<StoredRequest[]> {
+  const rows = await kv().list<StoredRequest>("request:");
+  return rows.map((r) => r.value).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
+
+export async function setStatus(id: string, status: Status): Promise<boolean> {
+  if (!STATUSES.includes(status)) return false;
+  const key = `request:${id}`;
+  const r = await kv().get<StoredRequest>(key);
+  if (!r) return false;
+  await kv().set(key, { ...r, status });
+  return true;
+}
+
+export async function setNote(id: string, note: string): Promise<boolean> {
+  const key = `request:${id}`;
+  const r = await kv().get<StoredRequest>(key);
+  if (!r) return false;
+  await kv().set(key, { ...r, note: note.slice(0, 4000) });
+  return true;
+}
+
+/** Schützt vor Formeln in Tabellenprogrammen (Zeile beginnt mit = + - @). */
+const safe = (v: unknown) => {
+  let s = v === null || v === undefined ? "" : String(v);
+  if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+  return `"${s.replace(/"/g, '""')}"`;
+};
+
+export function toCsv(rows: StoredRequest[]): string {
+  const head = ["ID", "Eingang", "Art", "Status", "Name", "Firma", "Mail", "Telefon", "Nachricht", "Videos", "Richtwert pro Monat", "Einmalig", "Einkauf pro Monat", "Gewinn pro Monat", "Notiz", "Auswahl"];
+  const lines = rows.map((r) =>
+    [
+      r.id,
+      r.createdAt,
+      r.kind,
+      r.status,
+      r.contact.name,
+      r.contact.company,
+      r.contact.email,
+      r.contact.phone,
+      r.contact.message,
+      r.quote?.videos ?? "",
+      r.quote?.monthlySell ?? "",
+      r.quote?.onceSell ?? "",
+      r.quote?.monthlyCost ?? "",
+      r.quote?.monthlyProfit ?? "",
+      r.note ?? "",
+      r.selection ? JSON.stringify(r.selection) : "",
+    ]
+      .map(safe)
+      .join(";"),
+  );
+  // BOM, damit Excel Umlaute richtig anzeigt
+  return "﻿" + [head.map(safe).join(";"), ...lines].join("\r\n");
+}
+
+const clip = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
+
+/** Prüft die Kontaktdaten aus dem Formular. */
+export function parseContact(raw: any): { ok: true; contact: Contact } | { ok: false; error: string } {
+  const contact: Contact = {
+    name: clip(raw?.name, 120),
+    company: clip(raw?.company, 160),
+    email: clip(raw?.email, 200),
+    phone: clip(raw?.phone, 60),
+    message: clip(raw?.message, 4000),
+  };
+  if (!contact.name) return { ok: false, error: "Bitte gib deinen Namen an." };
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(contact.email)) return { ok: false, error: "Bitte gib eine gültige Mailadresse an." };
+  if (raw?.consent !== true) return { ok: false, error: "Bitte bestätige den Hinweis zum Datenschutz." };
+  return { ok: true, contact };
+}

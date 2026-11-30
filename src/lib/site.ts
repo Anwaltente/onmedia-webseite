@@ -1,0 +1,309 @@
+/**
+ * Webseiten Inhalte (alles, was kein Preis ist). Liegt als `site` in der Config, damit Entwurf,
+ * Veröffentlichen, Versionen und Vorschau für Webseite und Konfigurator gemeinsam funktionieren.
+ *
+ * Platzhalter wie {expressHours} werden beim Ausliefern aus `terms` gefüllt (siehe publicSite).
+ * So steht jede Lieferzeit nur an EINER Stelle im Admin.
+ */
+
+export type Terms = {
+  starterFirstDraftHours: number;
+  starterTotalDays: number;
+  standardHours: number;
+  expressHours: number;
+  longDaysPer10Min: number;
+  correctionRounds: number;
+};
+
+export type Faq = { id: string; q: string; a: string; enabled: boolean };
+export type Reference = {
+  id: string; title: string; client: string; anonymous: boolean; industry: string;
+  videoUrl: string; thumb: string; beforeUrl: string; afterUrl: string;
+  /** Weitere YouTube/Vimeo Links und Bilder, erscheinen als Auswahl unter dem Monitor. */
+  videos: string[]; images: string[];
+  task: string; result: string; tags: string[]; since: string; link: string; published: boolean;
+};
+export type Testimonial = {
+  id: string; quote: string; name: string; role: string; company: string; photo: string;
+  approvedBy: string; approvedOn: string; published: boolean;
+};
+export type Stat = { id: string; label: string; value: string; asOf: string; enabled: boolean };
+export type MediaItem = { id: string; name: string; url: string };
+
+export type HomeSectionId = "hero" | "audience" | "flow" | "services" | "proof" | "reliability" | "faq" | "cta";
+
+export type SiteConfig = {
+  terms: Terms;
+  contact: { email: string; phone: string; whatsapp: string; bookingUrl: string; social: { label: string; url: string }[] };
+  promos: {
+    banner: { enabled: boolean; text: string; linkLabel: string; linkUrl: string; start: string; end: string };
+    trial: { enabled: boolean; label: string; text: string; terms: string };
+  };
+  sections: { id: HomeSectionId; enabled: boolean }[];
+  hero: { eyebrow: string; title: string; sub: string; primary: string; custom: string; trialCta: string; miniLabel: string; miniNote: string; miniButton: string };
+  audience: {
+    title: string;
+    items: { id: string; tab: string; headline: string; text: string; examples: string[]; button: string }[];
+  };
+  flow: { title: string; intro: string; steps: { title: string; text: string; badge: string }[] };
+  services: { title: string; intro: string; items: { title: string; text: string }[] };
+  proof: { title: string; intro: string; emptyTestimonials: string; testimonialsTitle: string };
+  reliability: { title: string; promise: string; includedTitle: string; included: string[]; extraTitle: string; extra: string[]; note: string };
+  faq: { title: string; items: Faq[] };
+  cta: { title: string; text: string; primary: string; secondary: string };
+  references: Reference[];
+  testimonials: Testimonial[];
+  stats: Stat[];
+  legal: { impressum: string; datenschutz: string };
+  seo: { home: SeoPage; konfigurator: SeoPage; individuell: SeoPage };
+  design: { defaultTheme: "system" | "light" | "dark" };
+  media: MediaItem[];
+  /** Kleine Beschriftungen auf der Seite (Navigation, Monitor, Balken, Fußzeile), alle im Admin änderbar. */
+  labels: Record<string, string>;
+};
+export type SeoPage = { title: string; description: string; image: string };
+
+const ref = (id: string, title: string, client: string, industry: string, since: string, task: string, link: string, tags: string[]): Reference => ({
+  id, title, client, anonymous: false, industry, videoUrl: "", thumb: "", beforeUrl: "", afterUrl: "", videos: [], images: [], task, result: "", tags, since, link, published: true,
+});
+
+/** [Schlüssel, Gruppe, Name im Admin, Standardtext]. Neue Beschriftung = eine Zeile hier, der Admin zeigt sie automatisch. */
+export const LABEL_DEFS: [string, string, string, string][] = [
+  ["navFlow", "Navigation", "Menü: Ablauf", "Ablauf"], ["navTracks", "Navigation", "Menü: Leistungen", "Leistungen"],
+  ["navRefs", "Navigation", "Menü: Referenzen", "Referenzen"], ["navFaq", "Navigation", "Menü: FAQ", "FAQ"],
+  ["headerFile", "Navigation", "Dateiname oben", "ON_MEDIA_PROJEKT.seq"],
+  ["dockHero", "Zeitleiste unten", "Start", "START"], ["dockAudience", "Zeitleiste unten", "Für wen", "FÜR WEN"], ["dockFlow", "Zeitleiste unten", "Ablauf", "ABLAUF"],
+  ["dockServices", "Zeitleiste unten", "Leistungen", "LEISTUNGEN"], ["dockProof", "Zeitleiste unten", "Referenzen", "REFERENZEN"],
+  ["dockReliability", "Zeitleiste unten", "Lieferzeit", "LIEFERZEIT"], ["dockFaq", "Zeitleiste unten", "FAQ", "FAQ"], ["dockCta", "Zeitleiste unten", "Abschluss", "EXPORT"],
+  ["clipWord", "Zeitleiste unten", "Wort vor der Nummer", "CLIP"],
+  ["heroChip1", "Start: Kurzbelege", "Beleg 1", "Schnitt, Untertitel, Animation"], ["heroChip2", "Start: Kurzbelege", "Beleg 2", "Entwurf nach {starterFirstDraftHours} h"], ["heroChip3", "Start: Kurzbelege", "Beleg 3", "Kein Videocall nötig"],
+  ["monTitle", "Start: Monitor", "Titel", "PROGRAMMMONITOR · SEQ_01"],
+  ["fxLut", "Start: Monitor", "Schalter 1", "Farblook"], ["fxLutHint", "Start: Monitor", "Schalter 1, Zeile", "Aus flach wird kräftig"],
+  ["fxSubs", "Start: Monitor", "Schalter 2", "Untertitel"], ["fxSubsHint", "Start: Monitor", "Schalter 2, Zeile", "Wort für Wort"],
+  ["fxAnim", "Start: Monitor", "Schalter 3", "Animation"], ["fxAnimHint", "Start: Monitor", "Schalter 3, Zeile", "Titel und Grafik"],
+  ["fxWl", "Start: Monitor", "Schalter 4", "White Label"], ["fxWlHint", "Start: Monitor", "Schalter 4, Zeile", "Unter deiner Marke"],
+  ["monLookRaw", "Start: Monitor", "Marke vorher", "LOOK: ROH (FLACH)"], ["monLookOn", "Start: Monitor", "Marke nachher", "LOOK: ON-MEDIA"],
+  ["monBrand", "Start: Monitor", "Marke oben rechts", "ON-MEDIA"], ["monBrandWl", "Start: Monitor", "Marke White Label", "DEINE MARKE"],
+  ["monLower", "Start: Monitor", "Einblendung Titel", "Dein Titel"], ["monLowerSub", "Start: Monitor", "Einblendung Zeile", "Animation"],
+  ["monWords", "Start: Monitor", "Untertitel Beispiel", "Material schicken. Video bekommen."],
+  ["monStatus0", "Start: Monitor", "Status 1", "ROHMATERIAL"], ["monStatus1", "Start: Monitor", "Status 2", "IN BEARBEITUNG"], ["monStatus2", "Start: Monitor", "Status 3", "FERTIG"],
+  ["miniTitle", "Start: Richtwert", "Titel", "RICHTWERT · INSPEKTOR"], ["miniPre", "Start: Richtwert", "Vor dem Preis", "ca."], ["miniUnit", "Start: Richtwert", "Nach dem Preis", "Euro pro Monat"],
+  ["miniBelow", "Start: Richtwert", "Unter Mindestbetrag", "Ab {minMonthly} Euro im Monat, wähle etwas mehr."],
+  ["flowBarTitle", "Ablauf", "Titel Schnittfenster", "SEQUENZ_02 · DEIN VIDEO"], ["flowRaw", "Ablauf", "Spur Material", "MATERIAL"], ["flowCut", "Ablauf", "Spur Schnitt", "Schnitt"],
+  ["flowTitles", "Ablauf", "Spur Titel", "Titel"], ["flowAudio", "Ablauf", "Spur Ton", "Ton"],
+  ["flowClipTitle", "Ablauf", "Clip 1", "Titel"], ["flowClipSubs", "Ablauf", "Clip 2", "Untertitel"], ["flowClipGfx", "Ablauf", "Clip 3", "Grafik"],
+  ["flowFeedback", "Ablauf", "Feedback Marker", "Feedback"], ["flowOk", "Ablauf", "Marker nach Korrektur", "OK"],
+  ["flowDone", "Ablauf", "Fertig Marke", "FERTIG"], ["flowDoneSub", "Ablauf", "Fertig Zeile", "nach {starterTotalDays} Werktagen"],
+  ["trackTitle", "Leistungen", "Titel Spurenfenster", "SPUREN · WAS WIR FÜR DICH MACHEN"],
+  ["refTitle", "Referenzen", "Titel Fenster", "REFERENZEN"], ["refSince", "Referenzen", "Wort vor Jahr", "seit"], ["refResult", "Referenzen", "Wort vor Ergebnis", "Ergebnis:"],
+  ["refChannel", "Referenzen", "Button Kanal", "Zum Kanal"], ["refMore", "Referenzen", "Wort für weitere Medien", "Weitere"],
+  ["videoConsent", "Referenzen", "Hinweis vor Video", "Zum Abspielen verbindet sich dein Browser mit dem Videoanbieter. Dabei können Daten wie deine IP Adresse übertragen werden."],
+  ["videoLoad", "Referenzen", "Button Video laden", "Video laden"], ["videoPrivacy", "Referenzen", "Link Datenschutz", "Datenschutz"],
+  ["barExpress", "Lieferzeit", "Balken Express", "Express"], ["barDraft", "Lieferzeit", "Balken Entwurf", "Erster Entwurf, Starter"], ["barStandard", "Lieferzeit", "Balken Größeres Paket", "Größeres Paket"],
+  ["barTotal", "Lieferzeit", "Balken Fertig Starter", "Fertig mit Korrektur, Starter"], ["barLong", "Lieferzeit", "Balken Langvideo", "Langvideo je 10 Minuten"],
+  ["barDays", "Lieferzeit", "Wort für Werktage", "Werktage"],
+  ["exportWord", "Abschluss", "Titel Fenster", "EXPORT"], ["exportBusy", "Abschluss", "Status läuft", "RENDERT"], ["exportDone", "Abschluss", "Status fertig", "FERTIG"],
+  ["whatsapp", "Abschluss und Fußzeile", "Link WhatsApp", "WhatsApp"], ["booking", "Abschluss und Fußzeile", "Link Termin", "Termin buchen"],
+  ["footTagline", "Fußzeile", "Satz unter dem Logo", "Alles außer dem Dreh."], ["footContact", "Fußzeile", "Spalte Kontakt", "Kontakt"], ["footOffer", "Fußzeile", "Spalte Angebot", "Angebot"],
+  ["footLegal", "Fußzeile", "Spalte Rechtliches", "Rechtliches"], ["footImprint", "Fußzeile", "Link Impressum", "Impressum"], ["footPrivacy", "Fußzeile", "Link Datenschutz", "Datenschutz"],
+  ["footPrice", "Fußzeile", "Link Preis", "Preis berechnen"], ["footCustom", "Fußzeile", "Link Individuelle Anfrage", "Individuelle Anfrage"],
+];
+
+export const seedSite: SiteConfig = {
+  terms: {
+    starterFirstDraftHours: 48, starterTotalDays: 3, standardHours: 48, expressHours: 24,
+    longDaysPer10Min: 2, correctionRounds: 1,
+  },
+  contact: {
+    email: "info@onmedia-edit.de",
+    phone: "+49 (0) 1520 5490550",
+    whatsapp: "https://wa.me/4915205490550",
+    bookingUrl: "https://cal.com/on-media/15min",
+    social: [],
+  },
+  promos: {
+    banner: { enabled: false, text: "", linkLabel: "", linkUrl: "", start: "", end: "" },
+    trial: {
+      enabled: true,
+      label: "Kostenloses Probevideo",
+      text: "Wir schneiden ein Probevideo aus deinem Material. Kostenlos.",
+      terms: "Ohne Zusammenarbeit darfst du es nicht nutzen.",
+    },
+  },
+  sections: [
+    { id: "hero", enabled: true }, { id: "audience", enabled: true }, { id: "flow", enabled: true }, { id: "services", enabled: true },
+    { id: "proof", enabled: true }, { id: "reliability", enabled: true }, { id: "faq", enabled: true }, { id: "cta", enabled: true },
+  ],
+  hero: {
+    eyebrow: "Videoschnitt für Social Media und YouTube",
+    title: "Material schicken. Fertiges Video bekommen.",
+    sub: "Videoschnitt für Social Media und YouTube. Preis vorab, Lieferzeit, die wir halten.",
+    primary: "Preis berechnen",
+    custom: "Individuelle Anfrage",
+    trialCta: "Probevideo anfragen",
+    miniLabel: "Wie viele Kurzvideos pro Monat?",
+    miniNote: "Richtwert, netto.",
+    miniButton: "Genauer berechnen",
+  },
+  audience: {
+    title: "Für wen?",
+    items: [
+      {
+        id: "agency", tab: "Für Agenturen",
+        headline: "Feste Kapazität",
+        text: "",
+        examples: ["20 Videos im Monat", "Alle zwei Tage eins", "Auch bei Krankheit", "White Label"],
+        button: "Kapazität berechnen",
+      },
+      {
+        id: "business", tab: "Für Unternehmen und Selbstständige",
+        headline: "Klarer Preis",
+        text: "",
+        examples: ["10 Reels im Monat", "Recruiting", "Schulungen", "Kein Vertriebsgespräch"],
+        button: "Preis berechnen",
+      },
+    ],
+  },
+  flow: {
+    title: "Ablauf",
+    intro: "",
+    steps: [
+      { badge: "Schritt 1", title: "Hochladen", text: "Material hochladen, kurz briefen." },
+      { badge: "Schritt 2", title: "Wir liefern", text: "Entwurf nach {starterFirstDraftHours} Stunden." },
+      { badge: "Schritt 3", title: "Feedback, fertig", text: "{correctionRounds} Korrektur inklusive." },
+    ],
+  },
+  services: {
+    title: "Leistungen",
+    intro: "Alles außer dem Dreh.",
+    items: [
+      { title: "Schnitt", text: "Kurz und lang." },
+      { title: "Untertitel", text: "Wort für Wort." },
+      { title: "Animation und Motion Graphics", text: "Titel und Grafiken." },
+      { title: "Thumbnails", text: "Vorschaubilder." },
+      { title: "Veröffentlichung", text: "Wir laden hoch." },
+      { title: "Beratung", text: "Fahrplan per Chat." },
+      { title: "Onboarding", text: "Start und Anleitung." },
+    ],
+  },
+  proof: {
+    title: "Referenzen",
+    intro: "",
+    testimonialsTitle: "Kundenstimmen",
+    emptyTestimonials: "",
+  },
+  reliability: {
+    title: "Lieferzeit",
+    promise: "Die Frist startet mit vollständigem Material.",
+    includedTitle: "Lieferzeiten",
+    included: [
+      "Starter: Entwurf nach {starterFirstDraftHours} Stunden, fertig nach {starterTotalDays} Werktagen",
+      "Größer: {standardHours} Stunden",
+      "Express: {expressHours} Stunden",
+      "Langvideos: {longDaysPer10Min} Werktage je 10 Minuten",
+    ],
+    extraTitle: "Was extra kostet",
+    extra: ["Weitere Korrekturen", "Express", "Gebärdensprache auf Anfrage"],
+    note: "Mindestlaufzeit {minTermMonths} Monate, ab {minMonthly} Euro im Monat.",
+  },
+  faq: {
+    title: "Fragen",
+    items: [
+      { id: "f1", enabled: true, q: "Wie schnell bekomme ich mein Video?", a: "Starter: Entwurf nach {starterFirstDraftHours} Stunden, fertig nach {starterTotalDays} Werktagen. Größere Pakete: {standardHours} Stunden. Express: {expressHours} Stunden gegen Aufpreis. Langvideos: {longDaysPer10Min} Werktage je 10 Minuten. Die Frist startet, wenn dein Material komplett da ist." },
+      { id: "f2", enabled: true, q: "Wie viele Korrekturen sind dabei?", a: "{correctionRounds} Korrekturschleife ist inklusive. Weitere gehen aufs Kontingent." },
+      { id: "f3", enabled: true, q: "Was kostet das?", a: "Der Konfigurator zeigt dir sofort einen Richtwert. Den genauen Preis klären wir per Chat oder Mail, ohne Videocall." },
+      { id: "f4", enabled: true, q: "Gibt es eine Mindestabnahme oder Laufzeit?", a: "Ja: ab {minMonthly} Euro im Monat, mindestens {minTermMonths} Monate. Die Menge passt du jederzeit an." },
+      { id: "f5", enabled: true, q: "Kann ich ein einzelnes Video bestellen?", a: "Kurzvideos gibt es nur im Paket. Für große Einzelprojekte nutzt du die individuelle Anfrage." },
+      { id: "f6", enabled: true, q: "Muss ich selbst filmen?", a: "Ja, den Dreh machen wir nicht. Du bekommst eine Anleitung zum Selbstfilmen." },
+      { id: "f7", enabled: true, q: "Welche Formate liefert ihr?", a: "Hochkant für Reels, Shorts und TikTok. Querformat für YouTube und Web." },
+      { id: "f8", enabled: true, q: "Gibt es ein Probevideo?", a: "Ja, kostenlos. Ohne Zusammenarbeit darfst du es nicht nutzen." },
+      { id: "f9", enabled: true, q: "Was passiert mit meinen Daten?", a: "Nur, was du im Formular angibst. Kein Tracking, keine Werbe Cookies. Mehr in der Datenschutzerklärung." },
+      { id: "f10", enabled: true, q: "Arbeitet ihr für Agenturen ohne euren Namen?", a: "Ja, als White Label." },
+    ],
+  },
+  cta: { title: "Preis berechnen", text: "Dauert eine Minute.", primary: "Preis berechnen", secondary: "Individuelle Anfrage" },
+  references: [
+    ref("driftbrothers", "Red Bull Driftbrothers", "Red Bull Driftbrothers", "Motorsport", "2022", "Schnitt der Videos für YouTube, Instagram und TikTok: Event Vlogs, Auto Reviews, Werkstatt Updates.", "https://www.youtube.com/@redbulldriftbrothers", ["YouTube", "Instagram", "TikTok"]),
+    ref("maximumshine", "MaximumShine", "MaximumShine", "Fahrzeugaufbereitung", "2024", "Schnitt der YouTube Videos.", "https://www.youtube.com/@maximumshine", ["YouTube"]),
+    ref("mrtogi", "MrTogi", "MrTogi", "Camping und Gadgets", "2022", "Postproduktion aller YouTube Videos.", "https://www.youtube.com/@MrTogi", ["YouTube"]),
+    ref("carma", "Carma Consulting", "Carma Consulting", "Bewerbercoaching", "2026", "Schnitt für YouTube und Instagram.", "https://carma-consulting.com/", ["YouTube", "Instagram"]),
+    ref("angeln", "Angeln mit Stil", "Angeln mit Stil", "Angeln", "", "", "", []),
+    ref("leeni", "Leeni", "Leeni", "", "", "", "", []),
+  ],
+  testimonials: [],
+  stats: [],
+  legal: {
+    impressum: [
+      "## Angaben gemäß § 5 DDG",
+      "Oliver Naumann (ON-Media)\nGödelitzer Weg 1\n04720 Döbeln",
+      "## Kontakt",
+      "Telefon: +49 (0) 1520 5490550\nE-Mail: info@onmedia-edit.de",
+      "## Umsatzsteuer-ID",
+      "Umsatzsteuer-Identifikationsnummer gemäß § 27 a UStG: DE343476467",
+      "## Redaktionell verantwortlich",
+      "Oliver Naumann, Gödelitzer Weg 1, 04720 Döbeln",
+      "## Verbraucherstreitbeilegung",
+      "Wir sind nicht bereit und nicht verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.",
+    ].join("\n\n"),
+    datenschutz: [
+      "Hinweis: Diese Fassung ist an die neue Technik angepasst, aber nicht rechtlich geprüft. Bitte vor dem Livegang prüfen lassen.",
+      "## Verantwortlicher",
+      "Oliver Naumann, Gödelitzer Weg 1, 04720 Döbeln\nTelefon: +49 (0) 1520 5490550\nE-Mail: info@onmedia-edit.de",
+      "## Welche Daten wir verarbeiten",
+      "Wenn du den Konfigurator oder die individuelle Anfrage nutzt, speichern wir deine Auswahl, deinen Namen, deine E-Mail Adresse und freiwillig Firma, Telefon und Nachricht sowie den Zeitpunkt. Wir nutzen sie nur, um dir zu antworten (Art. 6 Abs. 1 lit. b und f DSGVO). Du stimmst im Formular ausdrücklich zu. Wir löschen Anfragen, wenn keine Zusammenarbeit entsteht, spätestens nach Ablauf gesetzlicher Fristen.",
+      "## Hosting und Speicherung",
+      "Die Webseite läuft bei Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, USA. Anfragen speichern wir in einer Datenbank von Neon, die über Vercel eingebunden ist. Für Mails an uns nutzen wir Resend. Mit den Anbietern bestehen Auftragsverarbeitungsverträge. Eine Übermittlung in die USA stützt sich auf Standardvertragsklauseln bzw. das EU-US Data Privacy Framework. Beim Aufruf verarbeitet der Hoster technisch notwendige Server Logs (zum Beispiel IP Adresse).",
+      "## Schriftarten und Cookies",
+      "Schriftarten laden wir von unserem eigenen Server. Wir setzen keine Tracking und keine Werbe Cookies. Für die helle oder dunkle Ansicht speichert dein Browser eine Einstellung auf deinem Gerät. Für den Admin Bereich gibt es ein technisch notwendiges Sitzungs Cookie.",
+      "## Eingebettete Videos (YouTube)",
+      "Videos von YouTube laden wir erst, nachdem du auf \"Video laden\" geklickt hast (Zwei Klick Lösung). Erst dann verbindet sich dein Browser mit YouTube (Google Ireland Limited, Dublin) im erweiterten Datenschutzmodus. Dabei können Daten wie deine IP Adresse übertragen werden. Rechtsgrundlage ist deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO).",
+      "## Terminbuchung (Cal.com)",
+      "Wenn du einen Termin bucht, werden Name, E-Mail, Wunschtermin und IP Adresse an Cal.com, Inc., 2261 Market Street #4059, San Francisco, CA 94114, USA übermittelt (Art. 6 Abs. 1 lit. b und f DSGVO). Mehr: https://cal.com/privacy",
+      "## Deine Rechte",
+      "Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch (Art. 21 DSGVO). Eine Einwilligung kannst du jederzeit mit Wirkung für die Zukunft widerrufen. Du kannst dich bei einer Datenschutz Aufsichtsbehörde beschweren, in Sachsen beim Sächsischen Datenschutzbeauftragten.",
+      "## Verschlüsselung",
+      "Die Seite nutzt SSL bzw. TLS Verschlüsselung.",
+    ].join("\n\n"),
+  },
+  seo: {
+    home: { title: "ON-Media | Videoschnitt mit Preis vorab", description: "Material schicken, fertiges Video bekommen. Schnitt, Untertitel, Animation und Thumbnails. Preis vorab, Lieferzeit, die wir halten.", image: "" },
+    konfigurator: { title: "Preis berechnen | ON-Media", description: "Videopaket zusammenstellen und sofort einen Richtwert sehen.", image: "" },
+    individuell: { title: "Individuelle Anfrage | ON-Media", description: "Große Projekte oder Gebärdensprache: schreib uns, was du brauchst.", image: "" },
+  },
+  design: { defaultTheme: "system" },
+  media: [],
+  labels: Object.fromEntries(LABEL_DEFS.map(([k, , , v]) => [k, v])),
+};
+
+/** Füllt {platzhalter} in allen Texten (rekursiv) aus den zentralen Bedingungen. */
+function fillDeep<T>(x: T, vars: Record<string, string | number>): T {
+  if (typeof x === "string") return x.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m)) as T;
+  if (Array.isArray(x)) return x.map((v) => fillDeep(v, vars)) as T;
+  if (x && typeof x === "object") return Object.fromEntries(Object.entries(x).map(([k, v]) => [k, fillDeep(v, vars)])) as T;
+  return x;
+}
+
+
+/**
+ * Öffentliche Fassung: nur Veröffentlichtes und Freigegebenes, Platzhalter gefüllt.
+ * Kundenstimmen erscheinen nur mit Freigabe Vermerk UND Veröffentlichen Schalter.
+ * Kennzahlen nur, wenn eingeblendet und mit Wert.
+ */
+export function publicSite(c: { site: SiteConfig; settings: { minMonthly: { value: number }; minTerm: { months: number } } }, now = new Date()): SiteConfig {
+  const s = c.site;
+  const day = (v: string) => (v ? new Date(v + "T00:00:00") : null);
+  const b = s.promos.banner;
+  const start = day(b.start), end = day(b.end);
+  const bannerOn = b.enabled && !!b.text && (!start || now >= start) && (!end || now <= new Date(end.getTime() + 86400000));
+  const pub: SiteConfig = {
+    ...s,
+    promos: { ...s.promos, banner: { ...b, enabled: bannerOn } },
+    sections: s.sections.filter((x) => x.enabled),
+    references: s.references.filter((r) => r.published).map((r) => ({ ...r, videos: r.videos ?? [], images: r.images ?? [], client: r.anonymous ? "" : r.client })),
+    testimonials: s.testimonials.filter((t) => t.published && t.approvedBy.trim() && t.approvedOn.trim() && t.quote.trim()),
+    stats: s.stats.filter((x) => x.enabled && x.value.trim()),
+    faq: { ...s.faq, items: s.faq.items.filter((f) => f.enabled) },
+    media: [],
+  };
+  return fillDeep(pub, { ...s.terms, minMonthly: c.settings.minMonthly.value, minTermMonths: c.settings.minTerm.months });
+}

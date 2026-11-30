@@ -10,6 +10,12 @@ export function embedUrl(url: string): string | null {
   return null;
 }
 
+/** Vorschaubild über den eigenen Server (nur YouTube). Leer, wenn keins möglich ist. */
+export function ytThumb(url: string): string {
+  const y = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|shorts\/|embed\/))([\w-]{6,})/);
+  return y ? `/api/thumb/${y[1]}` : "";
+}
+
 export default function VideoEmbed({ url, title, thumb, L }: { url: string; title: string; thumb?: string; L: Record<string, string> }) {
   const [on, setOn] = useState(false);
   const src = embedUrl(url);
@@ -18,8 +24,8 @@ export default function VideoEmbed({ url, title, thumb, L }: { url: string; titl
   return (
     <div className="vid vid-consent" style={thumb ? { backgroundImage: `url(${thumb})` } : undefined}>
       <div>
-        <p>{L.videoConsent}</p>
-        <button className="btn small" onClick={() => setOn(true)}>{L.videoLoad}</button>
+        {L.videoConsent && <p>{L.videoConsent}</p>}
+        <button className="btn small" onClick={() => setOn(true)}>{L.videoLoad} ({src.includes("vimeo") ? "Vimeo" : "YouTube"})</button>
         <p><a href="/datenschutz">{L.videoPrivacy}</a></p>
       </div>
     </div>

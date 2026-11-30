@@ -830,19 +830,13 @@ function Img({ cfg, set, path, label }: { cfg: Config; set: SetFn; path: Path; l
   );
 }
 
-function ImgList({ cfg, set, path, label }: { cfg: Config; set: SetFn; path: Path; label: string }) {
-  const arr = (getAt(cfg, path) ?? []) as string[];
+/** Feld für Video 2 und 3: schreibt in references[idx].videos[n], ohne die Reihenfolge zu verlieren. */
+function VideoLink({ cfg, set, idx, n, label }: { cfg: Config; set: SetFn; idx: number; n: number; label: string }) {
+  const arr = ((getAt(cfg, ["site", "references", idx, "videos"]) ?? []) as string[]).slice(0, 2);
   return (
-    <div className="f">
-      <span>{label}</span>
-      {arr.map((_, k) => (
-        <div key={k} className="row" style={{ alignItems: "flex-start" }}>
-          <div style={{ flex: 1 }}><Img cfg={cfg} set={set} path={[...path, k]} label={`Bild ${k + 1}`} /></div>
-          <button className="mini" aria-label={`Bild ${k + 1} entfernen`} onClick={() => set(path, arr.filter((_, x) => x !== k))}>✕</button>
-        </div>
-      ))}
-      <button className="btn ghost" onClick={() => set(path, [...arr, ""])}>Bild hinzufügen</button>
-    </div>
+    <label className="f"><span>{label}</span>
+      <input type="text" value={arr[n] ?? ""} onChange={(e) => { const next = [arr[0] ?? "", arr[1] ?? ""]; next[n] = e.target.value; set(["site", "references", idx, "videos"], next); }} />
+    </label>
   );
 }
 
@@ -927,21 +921,30 @@ function SiteEditor({ cfg, set }: { cfg: Config; set: SetFn }) {
       {sec === "refs" && (
         <>
           <div className="panel"><div className="grid">{T(["proof", "title"], "Abschnittstitel")}{T(["proof", "intro"], "Einleitung", true)}</div></div>
-          <ListShell {...P} path={["site", "references"]} title="Referenzen" hint="Nur Einträge mit gesetztem Haken sind öffentlich. Du kannst YouTube-Links (auch Shorts), Vimeo oder mp4 Dateien und mehrere Bilder eintragen. Videos laden erst nach Klick des Besuchers. Mit Vorher und Nachher-Bild erscheint der Regler."
+          <ListShell {...P} path={["site", "references"]} title="Referenzen" hint="Nur Einträge mit gesetztem Haken sind öffentlich. Besucher sehen zuerst das große Vorschaubild und klicken sich durch die Kunden. Die Videos (1 bis 3, auch YouTube Shorts) öffnen sich erst nach „Videos ansehen“ und laden erst nach einem weiteren Klick."
             add={() => ({ id: rid(), title: "Neue Referenz", client: "", anonymous: false, industry: "", videoUrl: "", thumb: "", beforeUrl: "", afterUrl: "", videos: [], images: [], task: "", result: "", tags: [], since: "", link: "", published: false })}
             render={(r, i) => (
               <>
                 <div className="row"><Chk {...P} path={["site", "references", i, "published"]} label="Veröffentlicht" /><Chk {...P} path={["site", "references", i, "anonymous"]} label="Kunde anonymisieren" /></div>
                 <div className="grid">
                   {T(["references", i, "title"], "Titel")}{T(["references", i, "client"], "Kunde")}{T(["references", i, "industry"], "Branche")}{T(["references", i, "since"], "Seit (Jahr)")}
-                  {T(["references", i, "videoUrl"], "Hauptvideo (YouTube-Link)")}{T(["references", i, "link"], "Link zum Kunden (Kanal oder Seite)")}
-                  <Img {...P} path={["site", "references", i, "thumb"]} label="Vorschaubild" /><Img {...P} path={["site", "references", i, "beforeUrl"]} label="Vorher-Bild" /><Img {...P} path={["site", "references", i, "afterUrl"]} label="Nachher-Bild" />
+                  {T(["references", i, "link"], "Link zum Kunden (Kanal oder Seite)")}
                   <Tags {...P} path={["site", "references", i, "tags"]} label="Tags" />
                 </div>
                 <div className="grid" style={{ marginTop: 10 }}>
-                  <Lines {...P} path={["site", "references", i, "videos"]} label="Weitere Videos (YouTube oder Vimeo-Links)" hint="Ein Link pro Zeile." />
-                  <ImgList {...P} path={["site", "references", i, "images"]} label="Weitere Bilder (Galerie)" />
+                  <Img {...P} path={["site", "references", i, "thumb"]} label="Großes Vorschaubild (wird zuerst gezeigt)" />
                 </div>
+                <h3 style={{ marginTop: 14 }}>Videos (1 bis 3, YouTube oder Vimeo)</h3>
+                <div className="grid">
+                  {T(["references", i, "videoUrl"], "Video 1 (Link)")}
+                  <VideoLink {...P} idx={i} n={0} label="Video 2 (Link)" />
+                  <VideoLink {...P} idx={i} n={1} label="Video 3 (Link)" />
+                </div>
+                <details style={{ marginTop: 10 }}><summary>Vorher-Nachher-Bilder (optional)</summary>
+                  <div className="grid" style={{ marginTop: 10 }}>
+                    <Img {...P} path={["site", "references", i, "beforeUrl"]} label="Vorher-Bild" /><Img {...P} path={["site", "references", i, "afterUrl"]} label="Nachher-Bild" />
+                  </div>
+                </details>
                 <div className="grid" style={{ marginTop: 10 }}>{T(["references", i, "task"], "Aufgabe", true)}{T(["references", i, "result"], "Ergebnis", true)}</div>
               </>
             )} />
@@ -1045,7 +1048,7 @@ function SiteEditor({ cfg, set }: { cfg: Config; set: SetFn }) {
           <p className="callout">Alle kleinen Texte der Seite: Menü, Monitor, Balken, Fußzeile. Die großen Überschriften und Texte stehen in den anderen Reitern. Leer lassen blendet den Text aus.</p>
           {[...new Set(LABEL_DEFS.map((d) => d[1]))].map((g) => (
             <div key={g} className="panel"><h2>{g}</h2><div className="grid">
-              {LABEL_DEFS.filter((d) => d[1] === g).map(([k, , name]) => <Fragment key={k}>{T(["labels", k], name)}</Fragment>)}
+              {LABEL_DEFS.filter((d) => d[1] === g).map(([k, , name]) => <Fragment key={k}>{T(["labels", k], name, k === "videoConsent", k === "videoConsent" ? "Leer = kein Text. Der Button nennt den Anbieter (YouTube oder Vimeo), die Datenschutzerklärung erklärt die Datenübertragung. Vor dem ersten Laden muss ein Besucher weiter aktiv klicken, das ist rechtlich nötig." : undefined)}</Fragment>)}
             </div></div>
           ))}
         </>

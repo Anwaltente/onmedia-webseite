@@ -62,7 +62,7 @@ export type SiteConfig = {
   faq: { title: string; items: Faq[] };
   cta: { title: string; text: string; primary: string; secondary: string };
   /** Hinweis auf den Kundenbereich auf der Startseite. */
-  portal: { title: string; points: string[]; button: string };
+  portal: { title: string; lead: string; steps: string[]; points: string[]; button: string };
   references: Reference[];
   testimonials: Testimonial[];
   stats: Stat[];
@@ -128,6 +128,10 @@ export const LABEL_DEFS: [string, string, string, string][] = [
   ["navPortal", "Navigation", "Menü: Kundenbereich", "Kundenbereich"],
   ["dockPortal", "Zeitleiste unten", "Kundenbereich", "KUNDENBEREICH"],
   ["footPortal", "Fußzeile", "Link: Kundenbereich", "Kundenlogin"],
+  ["homePortalCol1", "Startseite: Kundenbereich", "Spalte 1 im Beispiel-Board", "Eingereicht"],
+  ["homePortalCol2", "Startseite: Kundenbereich", "Spalte 2 im Beispiel-Board", "In Arbeit"],
+  ["homePortalCol3", "Startseite: Kundenbereich", "Spalte 3 im Beispiel-Board", "Fertig"],
+  ["homePortalCard", "Startseite: Kundenbereich", "Beispiel-Karte im Board", "Reel Nr. 4"],
   ["homePortalTag", "Startseite: Kundenbereich", "Titel Beispielfenster", "KUNDENBEREICH · BEISPIEL"],
   ["homePortalMonth", "Startseite: Kundenbereich", "Beispiel: Balken Monat", "Videos in diesem Monat"],
   ["homePortalNext", "Startseite: Kundenbereich", "Beispiel: Balken Folgemonat", "Folgemonat angepasst"],
@@ -381,10 +385,17 @@ export const seedSite: SiteConfig = {
       { id: "f8", enabled: true, q: "Gibt es ein Probevideo?", a: "Ja, kostenlos. Ohne Zusammenarbeit darfst du es nicht nutzen." },
       { id: "f9", enabled: true, q: "Was passiert mit meinen Daten?", a: "Nur, was du im Formular angibst. Kein Tracking, keine Werbe-Cookies. Mehr in der Datenschutzerklärung." },
       { id: "f10", enabled: true, q: "Arbeitet ihr für Agenturen ohne euren Namen?", a: "Ja, als White Label." },
+      { id: "f11", enabled: true, q: "Was ist der Kundenbereich?", a: "Dein Login bei uns. Dort reichst du Videos per Link ein, siehst den Status und lädst fertige Videos herunter." },
+      { id: "f12", enabled: true, q: "Muss ich den Kundenbereich nutzen?", a: "Ja, als Kunde arbeitest du darüber. So geht kein Material in Chats oder Mails verloren." },
+      { id: "f13", enabled: true, q: "Wie bekomme ich meinen Zugang?", a: "Nach Vertragsabschluss legen wir dein Konto an. Du bekommst einen Link und wählst dein eigenes Passwort." },
+      { id: "f14", enabled: true, q: "Wie reiche ich ein Video ein?", a: "Du fügst den Link zu deinem Material ein, zum Beispiel von Google Drive oder WeTransfer, und wählst Format und Wünsche." },
+      { id: "f15", enabled: true, q: "Sind meine Daten im Kundenbereich sicher?", a: "Du siehst nur deine eigenen Videos und Dokumente. Der Zugang ist passwortgeschützt, Downloads laufen über kurzlebige Links." },
     ],
   },
   portal: {
     title: "Dein Kundenbereich",
+    lead: "Du reichst Videos online ein und siehst jederzeit, wie weit sie sind.",
+    steps: ["Link einreichen", "Status verfolgen", "Fertiges Video laden"],
     points: ["Paket und Preis im Blick", "Menge für den Folgemonat selbst anpassen", "Fertige Videos des Monats auf einen Blick", "Vertrag und Kündigung transparent"],
     button: "Zum Kundenlogin",
   },
@@ -462,6 +473,11 @@ export function completeSections(stored: SiteConfig["sections"]): SiteConfig["se
     out.splice(at + 1, 0, { ...sec });
   });
   return out;
+}
+
+/** Hängt neue Seed-Fragen an, die in einer älteren gespeicherten FAQ fehlen. Gespeicherte Fragen bleiben unberührt. */
+export function completeFaq(stored: Faq[]): Faq[] {
+  return [...stored, ...seedSite.faq.items.filter((f) => !stored.some((x) => x.id === f.id))];
 }
 
 /** Füllt {platzhalter} in allen Texten (rekursiv) aus den zentralen Bedingungen. */

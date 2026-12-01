@@ -1,7 +1,7 @@
 import { kv } from "./store";
 import { seedConfig } from "./seed";
 import type { Config } from "./types";
-import { completeSections } from "./site";
+import { completeFaq, completeSections } from "./site";
 
 /**
  * Konfiguration laden und speichern.
@@ -30,6 +30,7 @@ function withDefaults(stored: Partial<Config> | null): Config {
   };
   const c = merge(seedConfig, stored) as Config;
   c.site.sections = completeSections(c.site.sections);
+  c.site.faq.items = completeFaq(c.site.faq.items);
   return c;
 }
 

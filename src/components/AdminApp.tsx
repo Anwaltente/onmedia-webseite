@@ -956,7 +956,7 @@ function SiteEditor({ cfg, set }: { cfg: Config; set: SetFn }) {
             {T(["hero", "primary"], "Hauptbutton")}{T(["hero", "custom"], "Nebenbutton (ohne Probevideo)")}{T(["hero", "trialCta"], "Nebenbutton (mit Probevideo)")}
             {T(["hero", "miniLabel"], "Mini-Regler: Frage")}{T(["hero", "miniNote"], "Mini-Regler: Hinweis")}{T(["hero", "miniButton"], "Mini-Regler: Button")}
           </div></div>
-          <div className="panel"><h2>Hinweis auf den Kundenbereich</h2><div className="grid">{T(["portal", "title"], "Titel")}{T(["portal", "button"], "Button")}</div><Lines {...P} path={["site", "portal", "points"]} label="Vorteile (Liste)" /></div>
+          <div className="panel"><h2>Hinweis auf den Kundenbereich</h2><div className="grid">{T(["portal", "title"], "Titel")}{T(["portal", "button"], "Button")}</div>{T(["portal", "lead"], "Einleitung", true)}<Lines {...P} path={["site", "portal", "steps"]} label="Drei Schritte (Liste)" /></div>
           <div className="panel"><h2>Abschluss</h2><div className="grid">{T(["cta", "title"], "Titel")}{T(["cta", "text"], "Text", true)}{T(["cta", "primary"], "Hauptbutton")}{T(["cta", "secondary"], "Nebenbutton")}</div></div>
         </>
       )}

@@ -116,15 +116,15 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
           <div className="nle-panel portal-band">
             <div className="pb-copy">
               <h2>{site.portal.title}</h2>
-              <ul className="chips">{site.portal.points.map((x) => <li key={x}>{x}</li>)}</ul>
+              <p className="lead">{site.portal.lead}</p>
+              <ol className="pb-steps">{site.portal.steps.map((x) => <li key={x}>{x}</li>)}</ol>
               <a className="btn" href="/kunde">{site.portal.button}</a>
             </div>
             <div className="pb-demo" aria-hidden="true">
               <div className="nle-title"><span className="dots"><i /><i /><i /></span><span>{L.homePortalTag}</span></div>
-              <div className="pb-rows">
-                <div><span>{L.homePortalMonth}</span><i style={{ ["--w" as string]: "62%" }} /></div>
-                <div><span>{L.homePortalNext}</span><i style={{ ["--w" as string]: "38%" }} /></div>
-                <div><span>{L.homePortalTerm}</span><i style={{ ["--w" as string]: "80%" }} /></div>
+              <div className="pb-board">
+                <b>{L.homePortalCol1}</b><b>{L.homePortalCol2}</b><b>{L.homePortalCol3}</b>
+                <div className="pb-card"><span>{L.homePortalCard}</span><i /></div>
               </div>
             </div>
           </div>

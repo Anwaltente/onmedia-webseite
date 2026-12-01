@@ -456,7 +456,7 @@ export const seedSite: SiteConfig = {
     konfigurator: { title: "Preis berechnen | ON-Media", description: "Videopaket zusammenstellen und sofort einen Richtwert sehen.", image: "" },
     individuell: { title: "Individuelle Anfrage | ON-Media", description: "Große Projekte oder Gebärdensprache: schreib uns, was du brauchst.", image: "" },
   },
-  design: { defaultTheme: "system" },
+  design: { defaultTheme: "dark" },
   media: [],
   labels: Object.fromEntries(LABEL_DEFS.map(([k, , , v]) => [k, v])),
 };

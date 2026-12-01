@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: [{ media: "(prefers-color-scheme: light)", color: "#faf8f5" }, { media: "(prefers-color-scheme: dark)", color: "#1d1d1d" }],
+  themeColor: "#1d1d1d",
 };
 
 // Setzt hell oder dunkel vor dem ersten Zeichnen, damit nichts aufblitzt.

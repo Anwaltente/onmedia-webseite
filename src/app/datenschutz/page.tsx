@@ -1,5 +1,6 @@
 import { SitePage } from "@/components/site/SiteChrome";
 import Legal from "@/components/site/Legal";
+import CookieInfo from "@/components/site/CookieInfo";
 import { getPublished } from "@/lib/config-store";
 import { publicSite } from "@/lib/site";
 
@@ -12,6 +13,7 @@ export default async function Page() {
     <SitePage site={site} wide>
       <h1>Datenschutz</h1>
       <Legal text={site.legal.datenschutz} />
+      <CookieInfo />
     </SitePage>
   );
 }

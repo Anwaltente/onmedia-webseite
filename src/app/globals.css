@@ -1106,6 +1106,14 @@ a.ig-tile:hover .ig-open, a.ig-tile:focus-visible .ig-open { opacity: 1; transfo
 @media (min-width: 800px) { .au-list li { grid-template-columns: 170px 130px 1fr; } }
 .au-list time { color: var(--mute); font-size: 14px; }
 
+/* Cookie Tabelle auf der Datenschutzseite */
+.cookie-table { display: grid; gap: 0; margin: 14px 0; border: 1px solid var(--line); border-radius: var(--radius-sm); overflow: hidden; }
+.cookie-table [role="row"] { display: grid; gap: 4px 16px; padding: 12px 14px; border-top: 1px solid var(--line); }
+.cookie-table [role="row"]:first-child { border-top: 0; }
+.cookie-head { display: none !important; font-weight: 700; background: var(--surface-2); }
+@media (min-width: 800px) { .cookie-table [role="row"] { grid-template-columns: 1.3fr 1.6fr 0.8fr 1.3fr; } .cookie-head { display: grid !important; } }
+.cookie-table code { overflow-wrap: anywhere; }
+
 /* Formularfelder im Portal (ohne Admin-Stil) */
 .pt .f { display: grid; gap: 6px; font-size: 15px; font-weight: 600; }
 .pt .f > span { color: var(--mute); font-weight: 600; }

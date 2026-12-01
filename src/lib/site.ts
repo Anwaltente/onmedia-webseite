@@ -267,6 +267,7 @@ export const LABEL_DEFS: [string, string, string, string][] = [
   ["aSave", "Kundenbereich: Konto", "Button", "Speichern"],
   ["aSaved", "Kundenbereich: Konto", "Bestätigung", "Gespeichert."],
   ["aPwNote", "Kundenbereich: Konto", "Hinweis Passwort", "Dein Passwort kann nur noch ON-Media ändern. Schreib uns, wenn du ein neues brauchst."],
+  ["footCookies", "Fußzeile", "Link: Cookies", "Cookies"],
   ["footPrice", "Fußzeile", "Link: Preis", "Preis berechnen"], ["footCustom", "Fußzeile", "Link: Individuelle Anfrage", "Individuelle Anfrage"],
 ];
 
@@ -425,8 +426,10 @@ export const seedSite: SiteConfig = {
       "Wenn du den Konfigurator oder die individuelle Anfrage nutzt, speichern wir deine Auswahl, deinen Namen, deine E-Mail-Adresse und freiwillig Firma, Telefon und Nachricht sowie den Zeitpunkt. Wir nutzen sie nur, um dir zu antworten (Art. 6 Abs. 1 lit. b und f DSGVO). Du stimmst im Formular ausdrücklich zu. Wir löschen Anfragen, wenn keine Zusammenarbeit entsteht, spätestens nach Ablauf gesetzlicher Fristen.",
       "## Hosting und Speicherung",
       "Die Webseite läuft bei Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, USA. Anfragen speichern wir in einer Datenbank von Neon, die über Vercel eingebunden ist. Für Mails an uns nutzen wir Resend. Mit den Anbietern bestehen Auftragsverarbeitungsverträge. Eine Übermittlung in die USA stützt sich auf Standardvertragsklauseln bzw. das EU-US Data Privacy Framework. Beim Aufruf verarbeitet der Hoster technisch notwendige Server-Logs (zum Beispiel IP-Adresse).",
-      "## Schriftarten und Cookies",
-      "Schriftarten laden wir von unserem eigenen Server. Wir setzen keine Tracking- und keine Werbe-Cookies. Für die helle oder dunkle Ansicht speichert dein Browser eine Einstellung auf deinem Gerät. Für den Admin-Bereich gibt es ein technisch notwendiges Sitzungs-Cookie.",
+      "## Schriftarten",
+      "Schriftarten laden wir von unserem eigenen Server. Cookies und lokale Speicherung beschreiben wir weiter unten im Abschnitt Cookies und lokale Speicherung.",
+      "## Kundenbereich",
+      "Für den Kundenbereich speichern wir die Daten, die dein Vertrag braucht: Name, Firma, E-Mail-Adresse, Telefon, gebuchtes Paket, Vertragsbeginn, deine Einreichungen (Titel, Links zum Rohmaterial, Briefing, Referenzen, Wünsche), Hinweise zu fertigen Videos und die Zahl gelieferter Videos je Vertragsmonat. Dein Passwort speichern wir nur als Hash. Rechtsgrundlage ist die Vertragserfüllung (Art. 6 Abs. 1 lit. b DSGVO). Wir speichern keine Videodateien, nur Links zu deinem Rohmaterial bei einem Anbieter deiner Wahl. Cutter, die für uns schneiden, sehen nur die Einreichungen und den Firmennamen, keine Kontaktdaten. Wir löschen deine Daten auf Wunsch und nach Ablauf gesetzlicher Aufbewahrungsfristen.",
       "## Eingebettete Videos (YouTube)",
       "Videos von YouTube laden wir erst, nachdem du auf \"Video laden\" geklickt hast (Zwei-Klick-Lösung). Erst dann verbindet sich dein Browser mit YouTube (Google Ireland Limited, Dublin) im erweiterten Datenschutzmodus. Dabei können Daten wie deine IP-Adresse übertragen werden. Rechtsgrundlage ist deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO).",
       "## Terminbuchung (Cal.com)",

@@ -939,12 +939,18 @@ a.ig-tile:hover .ig-open, a.ig-tile:focus-visible .ig-open { opacity: 1; transfo
 @media (min-width: 860px) { .pb-demo { border-top: 0; border-left: 1px solid var(--line); } }
 .pb-board { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: clamp(16px, 3vw, 26px); min-height: 150px; align-content: start; }
 .pb-board b { font-size: 13px; color: var(--mute); padding-bottom: 8px; border-bottom: 1px solid var(--line); }
-.pb-card { position: absolute; top: 58px; left: clamp(16px, 3vw, 26px); width: calc((100% - 2 * clamp(16px, 3vw, 26px) - 20px) / 3); padding: 10px; border-radius: 10px; background: var(--surface); border: 1px solid var(--accent); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12); animation: pbMove 9s var(--ease-out) infinite; }
+.pb-card { position: absolute; top: 58px; left: clamp(16px, 3vw, 26px); width: calc((100% - 2 * clamp(16px, 3vw, 26px) - 20px) / 3); padding: 10px; border-radius: 10px; background: var(--surface); border: 1px solid var(--accent); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12); animation: pbMove 14s linear infinite; }
 .pb-card span { display: block; font-size: 14px; font-weight: 600; margin-bottom: 8px; }
 .pb-card i { display: block; height: 6px; border-radius: 3px; background: var(--line); position: relative; overflow: hidden; }
-.pb-card i::after { content: ""; position: absolute; inset: 0; background: var(--accent); transform-origin: left; animation: pbFill 9s linear infinite; }
-@keyframes pbMove { 0%, 20% { transform: translateX(0); } 33%, 53% { transform: translateX(calc(100% + 10px)); } 66%, 92% { transform: translateX(calc(200% + 20px)); } 100% { transform: translateX(0); opacity: 0; } }
-@keyframes pbFill { 0%, 20% { transform: scaleX(0.15); } 53% { transform: scaleX(0.6); } 66%, 100% { transform: scaleX(1); } }
+.pb-card i::after { content: ""; position: absolute; inset: 0; background: var(--accent); transform-origin: left; animation: pbFill 14s linear infinite; }
+@keyframes pbMove {
+  0% { opacity: 0; transform: translateX(0) scale(0.96); animation-timing-function: var(--ease-out); }
+  6%, 22% { opacity: 1; transform: translateX(0) scale(1); animation-timing-function: var(--ease-out); }
+  32%, 52% { opacity: 1; transform: translateX(calc(100% + 10px)); animation-timing-function: var(--ease-out); }
+  62%, 90% { opacity: 1; transform: translateX(calc(200% + 20px)); animation-timing-function: ease-in; }
+  100% { opacity: 0; transform: translateX(calc(200% + 20px)) scale(0.98); }
+}
+@keyframes pbFill { 0%, 22% { transform: scaleX(0.15); } 52% { transform: scaleX(0.6); } 62%, 100% { transform: scaleX(1); } }
 @media (prefers-reduced-motion: reduce) { .pb-card, .pb-card i::after { animation: none; } .pb-card { transform: translateX(calc(200% + 20px)); } .pb-card i::after { transform: none; } }
 
 .pt { display: grid; gap: 22px; }

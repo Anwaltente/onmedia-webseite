@@ -19,6 +19,7 @@ export default function AudienceTabs({ items }: { items: SiteConfig["audience"][
       </div>
       <div id="aud-panel" role="tabpanel" aria-labelledby={`aud-${cur.id}`} className="nle-panel aud-card">
         <h3>{cur.headline}</h3>
+        {cur.text && <p className="aud-text">{cur.text}</p>}
         <p className="tags big">{cur.examples.map((e) => <span key={e}>{e}</span>)}</p>
         <a className="btn" href="/konfigurator">{cur.button}</a>
       </div>

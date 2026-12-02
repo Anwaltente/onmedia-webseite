@@ -22,7 +22,7 @@ export const AGB_TEXT = [
   "## § 3 Leistungsumfang",
   "(1) ON-Media übernimmt für den Kunden Video-Editing und Postproduktion. Dazu können je nach gebuchtem Paket gehören: Schnitt von Social-Media-Videos, Reels, TikToks, YouTube-Shorts, YouTube-Videos und Langvideos, Untertitel, Animationen und Motion-Graphics, Vorschaubilder (Thumbnails), Veröffentlichung, Beratung und Onboarding.",
   "(2) Der Umfang ergibt sich aus dem bestätigten Paket oder Angebot, insbesondere aus der Menge der Videos je Vertragsperiode und den gebuchten Zusatzleistungen. Nicht gebuchte Leistungen sind nicht enthalten.",
-  "(3) Veröffentlichung (Hochladen der fertigen Videos auf die Kanäle des Kunden) und Beratung erbringt der Anbieter auf Wunsch des Kunden. Sind sie nicht ausdrücklich im Paket enthalten, werden Umfang und Vergütung vorab in Textform abgestimmt.",
+  "(3) Veröffentlichung (Hochladen der fertigen Videos auf die Kanäle des Kunden) und Beratung sind optionale Zusatzleistungen gegen gesonderte Vergütung. Sie sind im Konfigurator wählbar und gebucht, wenn sie im bestätigten Paket oder Angebot genannt sind.",
   "(4) Den Dreh übernimmt der Anbieter nicht. Der Kunde liefert das gefilmte Rohmaterial. Auf Wunsch erhält er eine Anleitung zum Selbstfilmen.",
   "(5) Der Anbieter schuldet die vereinbarten Videos und Leistungen in fachgerechter Qualität. Er schuldet keinen bestimmten wirtschaftlichen, werblichen oder vertrieblichen Erfolg. Insbesondere werden keine bestimmte Reichweite, Klickzahl, Conversion-Rate, Umsatzsteigerung oder sonstige Performance garantiert.",
   "(6) Das Videokontingent einer Vertragsperiode kann nur in dieser Periode genutzt werden. Nicht genutzte Videos verfallen mit Ablauf der Periode und werden nicht erstattet oder übertragen, sofern nicht ausdrücklich etwas anderes vereinbart wurde.",
@@ -69,7 +69,7 @@ export const AGB_TEXT = [
 
   "## § 9 Preise und Zahlung",
   "(1) Die Vergütung richtet sich nach dem bestätigten Paket oder Angebot. Der Preis wird dem Kunden vor Vertragsschluss in Textform genannt. Pakete gibt es ab {minMonthly} Euro im Monat netto.",
-  "(2) Eine einmalige Einrichtungspauschale (Onboarding) und Zusatzleistungen wie Express, weitere Korrekturen oder zusätzliche Videos werden nur berechnet, wenn sie im Angebot oder vorab in Textform genannt wurden.",
+  "(2) Eine einmalige Einrichtungspauschale (Onboarding) und Zusatzleistungen wie Express, Veröffentlichung, Beratung, weitere Korrekturen oder zusätzliche Videos werden nur berechnet, wenn sie im Angebot oder vorab in Textform genannt wurden.",
   "(3) Alle Preise verstehen sich netto zuzüglich der gesetzlichen Umsatzsteuer.",
   "(4) Die Gebühr für das Paket ist im Voraus für die jeweilige Vertragsperiode zu zahlen. Rechnungen werden elektronisch per E-Mail oder über den Kundenbereich gestellt und sind mit Rechnungsstellung fällig, sofern auf der Rechnung kein anderes Zahlungsziel steht.",
   "(5) Die Zahlung erfolgt je nach Vereinbarung per Überweisung, SEPA-Lastschrift oder über einen vom Anbieter eingesetzten Zahlungsdienstleister.",

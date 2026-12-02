@@ -55,7 +55,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
             <div className="hero-side">
               <MiniEstimate initial={initial} min={q.min} max={q.max} label={site.hero.miniLabel} note={site.hero.miniNote} button={site.hero.miniButton} minMonthly={config.settings.minMonthly.value} L={L} />
               {site.promos.trial.enabled
-                ? <a className="trial" href="/individuelle-anfrage?probe=1"><b>{site.promos.trial.label}</b><span>{site.hero.trialCta} →</span></a>
+                ? <a className="trial" href="/individuelle-anfrage?probe=1"><div><b>{site.promos.trial.label}</b><small>{site.promos.trial.terms}</small></div><span>{site.hero.trialCta} →</span></a>
                 : <a className="trial" href="/individuelle-anfrage"><b>{site.hero.custom}</b><span>→</span></a>}
             </div>
           </div>
@@ -120,10 +120,10 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
               <h2>{site.trial.title}</h2>
               <p className="lead">{site.trial.lead}</p>
             </div>
+            <p className="tb-note">{site.promos.trial.terms}</p>
             <ol className="tb-steps">{site.trial.steps.map((x, i) => <li key={x}><b>{i + 1}</b><span>{x}</span></li>)}</ol>
             <div className="tb-foot">
               <a className="btn" href="/individuelle-anfrage?probe=1">{site.trial.button}</a>
-              <p className="fine">{site.promos.trial.terms}</p>
             </div>
           </div>
         </div>

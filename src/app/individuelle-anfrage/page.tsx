@@ -21,7 +21,7 @@ export default async function Individuell({ searchParams }: { searchParams: Prom
     <SitePage site={site}>
       <h1>{trial ? site.promos.trial.label : texts.customTitle}</h1>
       <p style={{ fontSize: 19 }}>{trial ? site.promos.trial.text : texts.customText}</p>
-      {trial && <p className="fine">{site.promos.trial.terms} Schreib uns kurz, worum es geht, und schick uns danach dein Material.</p>}
+      {trial && <p>{site.promos.trial.terms} Schreib uns kurz, worum es geht, und schick uns danach dein Material.</p>}
       <CustomForm consent={texts.consent} ui={ui} />
       <p style={{ marginTop: 28 }}><a href="/konfigurator">{ui.useConfiguratorInstead}</a></p>
     </SitePage>

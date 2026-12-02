@@ -7,7 +7,7 @@ export default function AudienceTabs({ items }: { items: SiteConfig["audience"][
   const [i, setI] = useState(0);
   // Direktlinks für Kampagnen: /#fuer-agenturen und /#fuer-unternehmen wählen den passenden Reiter.
   useEffect(() => {
-    const k = { "#fuer-agenturen": "agency", "#fuer-unternehmen": "business" }[location.hash];
+    const k = { "#fuer-agenturen": "agency", "#fuer-unternehmen": "business", "#fuer-creator": "creator" }[location.hash];
     const x = items.findIndex((it) => it.id === k);
     if (x >= 0) { setI(x); document.getElementById("fuer-wen")?.scrollIntoView(); }
   }, [items]);
@@ -18,7 +18,7 @@ export default function AudienceTabs({ items }: { items: SiteConfig["audience"][
       <div className="presets" role="tablist" aria-label="Zielgruppe">
         {items.map((it, x) => (
           <button key={it.id} role="tab" id={`aud-${it.id}`} aria-selected={x === i} aria-controls="aud-panel" className="preset" onClick={() => setI(x)}>
-            <span className="preset-ic" aria-hidden="true"><svg className="ic-svg" viewBox="0 0 24 24">{x === 0 ? <><path d="M12 3l9 5-9 5-9-5 9-5z" /><path d="M3 13l9 5 9-5" /></> : <><rect x="3" y="7" width="18" height="13" rx="2" /><path d="M9 7V5a1 1 0 011-1h4a1 1 0 011 1v2M3 13h18" /></>}</svg></span>
+            <span className="preset-ic" aria-hidden="true"><svg className="ic-svg" viewBox="0 0 24 24">{x === 0 ? <><path d="M12 3l9 5-9 5-9-5 9-5z" /><path d="M3 13l9 5 9-5" /></> : x === 1 ? <><rect x="3" y="7" width="18" height="13" rx="2" /><path d="M9 7V5a1 1 0 011-1h4a1 1 0 011 1v2M3 13h18" /></> : <><rect x="3" y="6" width="13" height="12" rx="2" /><path d="M16 10l5-3v10l-5-3z" /></>}</svg></span>
             <b>{it.tab}</b>
           </button>
         ))}

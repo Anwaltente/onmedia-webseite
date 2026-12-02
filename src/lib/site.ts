@@ -301,8 +301,8 @@ export const seedSite: SiteConfig = {
     trial: {
       enabled: true,
       label: "Kostenloses Probevideo",
-      text: "Wir schneiden ein Probevideo aus deinem Material. Kostenlos.",
-      terms: "Ohne Zusammenarbeit darfst du es nicht nutzen.",
+      text: "Wir schneiden ein Probevideo aus deinem Material. Kostenlos und ohne Verpflichtung.",
+      terms: "Zum Prüfen der Qualität. Veröffentlichen oder nutzen darfst du es erst, wenn wir zusammenarbeiten.",
     },
   },
   sections: [
@@ -311,7 +311,7 @@ export const seedSite: SiteConfig = {
   ],
   hero: {
     eyebrow: "Videoschnitt für Social Media und YouTube",
-    title: "Professioneller Videoschnitt\nfür Unternehmen und Agenturen.",
+    title: "Professioneller Videoschnitt\nfür Unternehmen, Agenturen und Creator.",
     sub: "Du lieferst das Material, wir liefern fertige Videos. Ohne eigenen Cutter, mit Preis vorab und fester Lieferzeit.",
     primary: "Preis berechnen",
     custom: "Individuelle Anfrage",
@@ -337,6 +337,13 @@ export const seedSite: SiteConfig = {
         examples: ["Zeit sparen", "Regelmäßig Reels und Shorts", "Professionelle Außenwirkung", "Ohne eigenen Cutter"],
         button: "Preis berechnen",
       },
+      {
+        id: "creator", tab: "Für Creator",
+        headline: "Videoschnitt für Creator: Mehr Zeit zum Filmen",
+        text: "Du veröffentlichst regelmäßig auf YouTube, Instagram oder TikTok, aber der Schnitt kostet dich Zeit? Du filmst, wir schneiden Reels, Shorts und YouTube-Videos. Für Creator mit gewerblichem Kanal.",
+        examples: ["Mehr Zeit zum Filmen", "Reels, Shorts und YouTube-Videos", "Untertitel und Vorschaubilder", "Ohne eigenen Cutter"],
+        button: "Preis berechnen",
+      },
     ],
   },
   flow: {
@@ -344,8 +351,8 @@ export const seedSite: SiteConfig = {
     intro: "",
     steps: [
       { badge: "Schritt 1", title: "Du schickst Material", text: "Hochladen und kurz sagen, was du willst." },
-      { badge: "Schritt 2", title: "Du bekommst einen Entwurf", text: "Nach {starterFirstDraftHours} Stunden." },
-      { badge: "Schritt 3", title: "Du sagst, was sich ändert", text: "{correctionRounds} Korrektur inklusive, dann ist es fertig." },
+      { badge: "Schritt 2", title: "Du bekommst den ersten Entwurf", text: "Nach {starterFirstDraftHours} Stunden." },
+      { badge: "Schritt 3", title: "Du gibst Feedback, wir liefern final", text: "{correctionRounds} Korrekturschleife inklusive, danach die finale Lieferung nach vereinbarter Lieferzeit." },
     ],
   },
   services: {
@@ -398,6 +405,7 @@ export const seedSite: SiteConfig = {
       { id: "f16", enabled: true, q: "Ist das eine Flatrate?", a: "Nein. Du buchst eine feste Videomenge pro Monat, die Menge bestimmt den Preis." },
       { id: "f17", enabled: true, q: "Schneidet ihr Reels, Shorts und YouTube-Videos?", a: "Ja, Reels, Shorts, TikTok-Videos und YouTube-Videos, hochkant oder im Querformat." },
       { id: "f18", enabled: true, q: "Was unterscheidet ON-Media von einem Freelancer?", a: "Du bekommst einen festen Ablauf statt Einzelabsprachen: Preis vorab, feste Lieferzeiten und einen Kundenbereich, in dem du den Status jedes Videos siehst." },
+      { id: "f19", enabled: true, q: "Schneidet ihr auch für Creator?", a: "Ja. Du filmst, wir schneiden Reels, Shorts, TikTok-Videos und YouTube-Videos für deinen Kanal. Voraussetzung ist, dass du deinen Kanal gewerblich betreibst." },
       { id: "f11", enabled: true, q: "Was ist der Kundenbereich?", a: "Dein Login bei uns. Dort reichst du Videos per Link ein, siehst den Status und lädst fertige Videos herunter." },
       { id: "f12", enabled: true, q: "Muss ich den Kundenbereich nutzen?", a: "Ja, als Kunde arbeitest du darüber. So geht kein Material in Chats oder Mails verloren." },
       { id: "f13", enabled: true, q: "Wie bekomme ich meinen Zugang?", a: "Nach Vertragsabschluss legen wir dein Konto an. Du bekommst einen Link und wählst dein eigenes Passwort." },
@@ -414,17 +422,17 @@ export const seedSite: SiteConfig = {
   },
   trial: {
     title: "Erst testen, dann entscheiden",
-    lead: "Das Probevideo ist kostenlos und unverbindlich.",
+    lead: "Kostenlos und ohne Verpflichtung.",
     steps: ["Du schreibst uns kurz, worum es geht.", "Du schickst uns dein Material.", "Wir schneiden ein Probevideo, du beurteilst die Qualität."],
     button: "Probevideo anfragen",
   },
   pricing: {
     title: "Preise und Rahmen",
-    lead: "Du buchst eine feste Videomenge pro Monat. Keine Flatrate, keine versteckten Kosten.",
+    lead: "Du buchst eine feste Videomenge pro Monat. Keine Flatrate. Klare Preise, Zusatzkosten stimmen wir vorab mit dir ab.",
     facts: ["Einstieg ab {minMonthly} Euro im Monat", "Mindestlaufzeit {minTermMonths} Monate", "Der Preis hängt von der Videomenge ab", "Menge für den nächsten Monat im Kundenbereich änderbar"],
     tiers: [
       { title: "Einstieg", text: "Für kleinere Videomengen. Du testest die Zusammenarbeit mit wenigen Videos im Monat.", button: "Mit wenigen Videos starten" },
-      { title: "Regelmäßig", text: "Für Unternehmen, die jeden Monat feste Videos veröffentlichen.", button: "Menge wählen" },
+      { title: "Regelmäßig", text: "Für Unternehmen und Creator, die jeden Monat feste Videos veröffentlichen.", button: "Menge wählen" },
       { title: "Agentur-Kapazität", text: "Für Agenturen mit hoher Auftragslage. Größere Mengen, auf Wunsch als White Label.", button: "Kapazität berechnen" },
     ],
     note: "Der Konfigurator zeigt einen Richtwert, den genauen Preis stimmen wir danach mit dir ab. Aufwendige Animationen, Express und weitere Korrekturschleifen sind nicht im Grundpreis enthalten.",
@@ -483,7 +491,7 @@ export const seedSite: SiteConfig = {
     ].join("\n\n"),
   },
   seo: {
-    home: { title: "Videoschnitt für Unternehmen und Agenturen | ON-Media", description: "Reels, Shorts und YouTube-Videos schneiden lassen: Du lieferst das Material, ON-Media liefert fertige Videos. Preis vorab, feste Lieferzeit, kostenloses Probevideo.", image: "" },
+    home: { title: "Videoschnitt für Unternehmen, Agenturen und Creator | ON-Media", description: "Reels, Shorts und YouTube-Videos schneiden lassen: Du lieferst das Material, ON-Media liefert fertige Videos. Für Unternehmen, Agenturen und Creator. Preis vorab, kostenloses Probevideo.", image: "" },
     konfigurator: { title: "Videoschnitt-Preis berechnen | ON-Media", description: "Videomenge wählen und sofort einen Richtwert für Reels, Shorts und YouTube-Videos sehen. Ab {minMonthly} Euro im Monat.", image: "" },
     individuell: { title: "Kostenloses Probevideo und individuelle Anfrage | ON-Media", description: "Probevideo kostenlos anfragen oder ein individuelles Angebot für große Projekte und Agenturen erhalten.", image: "" },
   },

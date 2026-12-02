@@ -1,3 +1,4 @@
+import { AGB_TEXT } from "./agb";
 /**
  * Webseiten-Inhalte (alles, was kein Preis ist). Liegt als `site` in der Config, damit Entwurf,
  * Veröffentlichen, Versionen und Vorschau für Webseite und Konfigurator gemeinsam funktionieren.
@@ -66,7 +67,7 @@ export type SiteConfig = {
   references: Reference[];
   testimonials: Testimonial[];
   stats: Stat[];
-  legal: { impressum: string; datenschutz: string };
+  legal: { impressum: string; datenschutz: string; agb: string };
   seo: { home: SeoPage; konfigurator: SeoPage; individuell: SeoPage };
   design: { defaultTheme: "system" | "light" | "dark" };
   media: MediaItem[];
@@ -272,6 +273,7 @@ export const LABEL_DEFS: [string, string, string, string][] = [
   ["aSaved", "Kundenbereich: Konto", "Bestätigung", "Gespeichert."],
   ["aPwNote", "Kundenbereich: Konto", "Hinweis Passwort", "Dein Passwort kann nur noch ON-Media ändern. Schreib uns, wenn du ein neues brauchst."],
   ["footCookies", "Fußzeile", "Link: Cookies", "Cookies"],
+  ["footTerms", "Fußzeile", "Link: AGB", "AGB"],
   ["footPrice", "Fußzeile", "Link: Preis", "Preis berechnen"], ["footCustom", "Fußzeile", "Link: Individuelle Anfrage", "Individuelle Anfrage"],
 ];
 
@@ -417,6 +419,7 @@ export const seedSite: SiteConfig = {
   instagram: [1, 2, 3, 4, 5].map((n) => ({ id: `ig${n}`, name: `Kanal ${n}`, handle: "", url: "", image: "", note: "", published: true })),
   stats: [],
   legal: {
+    agb: AGB_TEXT,
     impressum: [
       "## Angaben gemäß § 5 DDG",
       "Oliver Naumann (ON-Media)\nGödelitzer Weg 1\n04720 Döbeln",

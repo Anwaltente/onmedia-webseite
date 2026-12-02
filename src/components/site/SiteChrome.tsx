@@ -59,7 +59,7 @@ export function SiteFooter({ site, dock }: { site: SiteConfig; dock?: boolean })
         </div>
         <div>
           <strong>{site.labels.footLegal}</strong>
-          <p><a href="/impressum">{site.labels.footImprint}</a><br /><a href="/datenschutz">{site.labels.footPrivacy}</a><br /><a href="/datenschutz#cookies">{site.labels.footCookies}</a></p>
+          <p><a href="/impressum">{site.labels.footImprint}</a><br /><a href="/datenschutz">{site.labels.footPrivacy}</a><br /><a href="/agb">{site.labels.footTerms}</a><br /><a href="/datenschutz#cookies">{site.labels.footCookies}</a></p>
         </div>
       </div>
     </footer>

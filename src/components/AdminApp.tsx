@@ -1097,6 +1097,7 @@ function SiteEditor({ cfg, set }: { cfg: Config; set: SetFn }) {
         <div className="panel"><h2>Rechtstexte</h2>
           <p className="callout warn">Nicht rechtlich geprüft. Bitte vor dem Livegang prüfen lassen. Schreibweise: Leerzeile = Absatz, <code>## Titel</code> = Überschrift.</p>
           <label className="f"><span>Impressum</span><textarea style={{ minHeight: 260 }} value={s.legal.impressum} onChange={(e) => set(["site", "legal", "impressum"], e.target.value)} /></label>
+          <label className="f"><span>AGB</span><textarea style={{ minHeight: 420 }} value={s.legal.agb} onChange={(e) => set(["site", "legal", "agb"], e.target.value)} /></label>
           <label className="f"><span>Datenschutz</span><textarea style={{ minHeight: 420 }} value={s.legal.datenschutz} onChange={(e) => set(["site", "legal", "datenschutz"], e.target.value)} /></label>
         </div>
       )}

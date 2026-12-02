@@ -41,7 +41,7 @@ export function instagramUrl(c: Pick<InstaChannel, "url" | "handle">): string {
   return /^[A-Za-z0-9._]{1,30}$/.test(h) ? `https://www.instagram.com/${h}/` : "";
 }
 
-export type HomeSectionId = "hero" | "audience" | "flow" | "services" | "proof" | "reliability" | "portal" | "faq" | "cta";
+export type HomeSectionId = "hero" | "audience" | "flow" | "services" | "proof" | "reliability" | "portal" | "faq" | "cta" | "trial" | "pricing";
 
 export type SiteConfig = {
   terms: Terms;
@@ -59,7 +59,11 @@ export type SiteConfig = {
   flow: { title: string; intro: string; steps: { title: string; text: string; badge: string }[] };
   services: { title: string; intro: string; items: { title: string; text: string }[] };
   proof: { title: string; intro: string; emptyTestimonials: string; testimonialsTitle: string };
-  reliability: { title: string; promise: string; includedTitle: string; included: string[]; extraTitle: string; extra: string[]; note: string };
+  reliability: { title: string; promise: string; correction: string; includedTitle: string; included: string[]; extraTitle: string; extra: string[]; note: string };
+  /** Preise und Rahmen: Eckdaten, drei Einstiege (Einstieg, regelmäßig, Agentur) und ein Hinweis. Keine eigenen Preise, nur Orientierung. */
+  pricing: { title: string; lead: string; facts: string[]; tiers: { title: string; text: string; button: string }[]; note: string };
+  /** Probevideo: so funktioniert es in drei Schritten. */
+  trial: { title: string; lead: string; steps: string[]; button: string };
   faq: { title: string; items: Faq[] };
   cta: { title: string; text: string; primary: string; secondary: string };
   /** Hinweis auf den Kundenbereich auf der Startseite. */
@@ -273,6 +277,9 @@ export const LABEL_DEFS: [string, string, string, string][] = [
   ["aSaved", "Kundenbereich: Konto", "Bestätigung", "Gespeichert."],
   ["aPwNote", "Kundenbereich: Konto", "Hinweis Passwort", "Dein Passwort kann nur noch ON-Media ändern. Schreib uns, wenn du ein neues brauchst."],
   ["footCookies", "Fußzeile", "Link: Cookies", "Cookies"],
+  ["dockPricing", "Zeitleiste unten", "Preise", "PREISE"], ["dockTrial", "Zeitleiste unten", "Probevideo", "PROBE"],
+  ["pricingCustom", "Preise und Rahmen", "Link: Individuelle Anfrage", "Größeres Projekt? Individuelle Anfrage"],
+  ["relCorrTitle", "Lieferzeit", "Überschrift: Korrekturen", "Korrekturen"],
   ["footTerms", "Fußzeile", "Link: AGB", "AGB"],
   ["footPrice", "Fußzeile", "Link: Preis", "Preis berechnen"], ["footCustom", "Fußzeile", "Link: Individuelle Anfrage", "Individuelle Anfrage"],
 ];
@@ -300,17 +307,17 @@ export const seedSite: SiteConfig = {
   },
   sections: [
     { id: "hero", enabled: true }, { id: "audience", enabled: true }, { id: "flow", enabled: true }, { id: "services", enabled: true },
-    { id: "proof", enabled: true }, { id: "reliability", enabled: true }, { id: "portal", enabled: true }, { id: "faq", enabled: true }, { id: "cta", enabled: true },
+    { id: "proof", enabled: true }, { id: "trial", enabled: true }, { id: "pricing", enabled: true }, { id: "reliability", enabled: true }, { id: "portal", enabled: true }, { id: "faq", enabled: true }, { id: "cta", enabled: true },
   ],
   hero: {
     eyebrow: "Videoschnitt für Social Media und YouTube",
-    title: "Dein Material ist gedreht.\nWir machen das Video daraus.",
-    sub: "Keine Zeit zum Schneiden? Du schickst das Material, siehst den Preis vorab und bekommst nach {starterFirstDraftHours} Stunden den ersten Entwurf.",
+    title: "Professioneller Videoschnitt\nfür Unternehmen und Agenturen.",
+    sub: "Du lieferst das Material, wir liefern fertige Videos. Ohne eigenen Cutter, mit Preis vorab und fester Lieferzeit.",
     primary: "Preis berechnen",
     custom: "Individuelle Anfrage",
     trialCta: "Probevideo anfragen",
     miniLabel: "Wie viele Kurzvideos pro Monat?",
-    miniNote: "Richtwert, netto.",
+    miniNote: "Richtwert, netto. Den genauen Preis stimmen wir danach ab.",
     miniButton: "Genauer berechnen",
   },
   audience: {
@@ -318,16 +325,16 @@ export const seedSite: SiteConfig = {
     items: [
       {
         id: "agency", tab: "Für Agenturen",
-        headline: "Der Schnitt bremst dich aus?",
-        text: "Du hast Aufträge, aber nicht genug Schnittkapazität. Du buchst feste Kapazität, auf Wunsch unter deiner Marke.",
-        examples: ["20 Videos im Monat", "Alle zwei Tage eins", "Auch bei Krankheit", "White Label"],
+        headline: "Videoschnitt für Agenturen: Kapazität, wenn du sie brauchst",
+        text: "Du hast Aufträge, aber nicht genug Schnittkapazität? Wir schneiden im Hintergrund, auf Wunsch unter deiner Marke, und entlasten dich bei hoher Auftragslage.",
+        examples: ["Zusätzliche Schnittkapazität", "Ohne eigene Festanstellung", "White-Label-Produktion", "Zuverlässig im Hintergrund"],
         button: "Kapazität berechnen",
       },
       {
         id: "business", tab: "Für Unternehmen und Selbstständige",
-        headline: "Videos fehlen, Zeit auch?",
-        text: "Du willst regelmäßig posten, aber das Schneiden kostet Zeit und der Preis ist unklar. Du filmst, wir schneiden, den Preis siehst du vorher.",
-        examples: ["10 Reels im Monat", "Recruiting", "Schulungen", "Kein Vertriebsgespräch"],
+        headline: "Videoschnitt für Unternehmen: Videos, ohne selbst zu schneiden",
+        text: "Du willst regelmäßig Videos für Social Media und YouTube veröffentlichen, aber das Schneiden kostet Zeit. Du filmst, wir machen das Material veröffentlichungsfertig.",
+        examples: ["Zeit sparen", "Regelmäßig Reels und Shorts", "Professionelle Außenwirkung", "Ohne eigenen Cutter"],
         button: "Preis berechnen",
       },
     ],
@@ -345,9 +352,9 @@ export const seedSite: SiteConfig = {
     title: "Leistungen",
     intro: "Alles außer dem Dreh.",
     items: [
-      { title: "Schnitt", text: "Fertige Videos aus deinem Material." },
+      { title: "Schnitt", text: "Reels, Shorts, TikTok und YouTube, fertig zum Veröffentlichen." },
       { title: "Untertitel", text: "Dein Video wirkt auch ohne Ton." },
-      { title: "Animation und Motion Graphics", text: "Titel und Grafiken, die auffallen." },
+      { title: "Animation und Motion Graphics", text: "Titel und Grafiken, die auffallen. Aufwendiges kostet extra." },
       { title: "Thumbnails", text: "Vorschaubilder zum Anklicken." },
       { title: "Veröffentlichung", text: "Wir laden hoch, du musst nichts tun." },
       { title: "Beratung", text: "Du bekommst einen Fahrplan per Chat." },
@@ -363,6 +370,7 @@ export const seedSite: SiteConfig = {
   reliability: {
     title: "Du weißt, wann es fertig ist",
     promise: "Die Frist startet, sobald dein Material komplett ist.",
+    correction: "{correctionRounds} Korrekturschleife je Video ist inklusive. Du sammelst alle Änderungswünsche zu einem Entwurf und schickst sie gebündelt. Weitere Schleifen und größere Änderungen am Briefing kosten extra, den Preis nennen wir vorab.",
     includedTitle: "Lieferzeiten",
     included: [
       "Starter: Entwurf nach {starterFirstDraftHours} Stunden, fertig nach {starterTotalDays} Werktagen",
@@ -371,22 +379,25 @@ export const seedSite: SiteConfig = {
       "Langvideos: {longDaysPer10Min} Werktage je 10 Minuten",
     ],
     extraTitle: "Was extra kostet",
-    extra: ["Weitere Korrekturen", "Express", "Gebärdensprache auf Anfrage"],
+    extra: ["Weitere Korrekturschleifen", "Express", "Aufwendige Animationen", "Gebärdensprache auf Anfrage"],
     note: "Mindestlaufzeit {minTermMonths} Monate, ab {minMonthly} Euro im Monat.",
   },
   faq: {
     title: "Fragen",
     items: [
       { id: "f1", enabled: true, q: "Wie schnell bekomme ich mein Video?", a: "Starter: Entwurf nach {starterFirstDraftHours} Stunden, fertig nach {starterTotalDays} Werktagen. Größere Pakete: {standardHours} Stunden. Express: {expressHours} Stunden gegen Aufpreis. Langvideos: {longDaysPer10Min} Werktage je 10 Minuten. Die Frist startet, wenn dein Material komplett da ist." },
-      { id: "f2", enabled: true, q: "Wie viele Korrekturen sind dabei?", a: "{correctionRounds} Korrekturschleife ist inklusive. Weitere gehen aufs Kontingent." },
-      { id: "f3", enabled: true, q: "Was kostet das?", a: "Der Konfigurator zeigt dir sofort einen Richtwert. Den genauen Preis klären wir per Chat oder Mail, ohne Videocall." },
-      { id: "f4", enabled: true, q: "Gibt es eine Mindestabnahme oder Laufzeit?", a: "Ja: ab {minMonthly} Euro im Monat, mindestens {minTermMonths} Monate. Die Menge passt du jederzeit an." },
+      { id: "f2", enabled: true, q: "Wie viele Korrekturen sind dabei?", a: "{correctionRounds} Korrekturschleife je Video ist inklusive. Das heißt: Du sammelst alle Änderungswünsche zu einem Entwurf und schickst sie gebündelt. Weitere Schleifen und größere Änderungen am Briefing kosten extra, den Preis nennen wir vorab." },
+      { id: "f3", enabled: true, q: "Was kostet das?", a: "Der Konfigurator zeigt dir sofort einen Richtwert. Den genauen Preis stimmen wir danach mit dir ab, per Chat oder Mail, ohne Videocall. Verbindlich ist unsere Bestätigung." },
+      { id: "f4", enabled: true, q: "Gibt es eine Mindestabnahme oder Laufzeit?", a: "Ja: ab {minMonthly} Euro im Monat, mindestens {minTermMonths} Monate. Die Menge für den nächsten Vertragsmonat passt du im Kundenbereich an." },
       { id: "f5", enabled: true, q: "Kann ich ein einzelnes Video bestellen?", a: "Kurzvideos gibt es nur im Paket. Für große Einzelprojekte nutzt du die individuelle Anfrage." },
       { id: "f6", enabled: true, q: "Muss ich selbst filmen?", a: "Ja, den Dreh machen wir nicht. Du bekommst eine Anleitung zum Selbstfilmen." },
       { id: "f7", enabled: true, q: "Welche Formate liefert ihr?", a: "Hochkant für Reels, Shorts und TikTok. Querformat für YouTube und Web." },
       { id: "f8", enabled: true, q: "Gibt es ein Probevideo?", a: "Ja, kostenlos. Ohne Zusammenarbeit darfst du es nicht nutzen." },
       { id: "f9", enabled: true, q: "Was passiert mit meinen Daten?", a: "Nur, was du im Formular angibst. Kein Tracking, keine Werbe-Cookies. Mehr in der Datenschutzerklärung." },
       { id: "f10", enabled: true, q: "Arbeitet ihr für Agenturen ohne euren Namen?", a: "Ja, als White Label." },
+      { id: "f16", enabled: true, q: "Ist das eine Flatrate?", a: "Nein. Du buchst eine feste Videomenge pro Monat, die Menge bestimmt den Preis." },
+      { id: "f17", enabled: true, q: "Schneidet ihr Reels, Shorts und YouTube-Videos?", a: "Ja, Reels, Shorts, TikTok-Videos und YouTube-Videos, hochkant oder im Querformat." },
+      { id: "f18", enabled: true, q: "Was unterscheidet ON-Media von einem Freelancer?", a: "Du bekommst einen festen Ablauf statt Einzelabsprachen: Preis vorab, feste Lieferzeiten und einen Kundenbereich, in dem du den Status jedes Videos siehst." },
       { id: "f11", enabled: true, q: "Was ist der Kundenbereich?", a: "Dein Login bei uns. Dort reichst du Videos per Link ein, siehst den Status und lädst fertige Videos herunter." },
       { id: "f12", enabled: true, q: "Muss ich den Kundenbereich nutzen?", a: "Ja, als Kunde arbeitest du darüber. So geht kein Material in Chats oder Mails verloren." },
       { id: "f13", enabled: true, q: "Wie bekomme ich meinen Zugang?", a: "Nach Vertragsabschluss legen wir dein Konto an. Du bekommst einen Link und wählst dein eigenes Passwort." },
@@ -396,12 +407,29 @@ export const seedSite: SiteConfig = {
   },
   portal: {
     title: "Dein Kundenbereich",
-    lead: "Du reichst Videos online ein und siehst jederzeit, wie weit sie sind.",
+    lead: "So geht kein Material in Chats und Mails verloren: Du reichst Videos ein, siehst den Status und lädst fertige Videos herunter.",
     steps: ["Link einreichen", "Status verfolgen", "Fertiges Video laden"],
     points: ["Paket und Preis im Blick", "Menge für den Folgemonat selbst anpassen", "Fertige Videos des Monats auf einen Blick", "Vertrag und Kündigung transparent"],
     button: "Zum Kundenlogin",
   },
-  cta: { title: "Preis berechnen", text: "Dauert eine Minute.", primary: "Preis berechnen", secondary: "Individuelle Anfrage" },
+  trial: {
+    title: "Erst testen, dann entscheiden",
+    lead: "Das Probevideo ist kostenlos und unverbindlich.",
+    steps: ["Du schreibst uns kurz, worum es geht.", "Du schickst uns dein Material.", "Wir schneiden ein Probevideo, du beurteilst die Qualität."],
+    button: "Probevideo anfragen",
+  },
+  pricing: {
+    title: "Preise und Rahmen",
+    lead: "Du buchst eine feste Videomenge pro Monat. Keine Flatrate, keine versteckten Kosten.",
+    facts: ["Einstieg ab {minMonthly} Euro im Monat", "Mindestlaufzeit {minTermMonths} Monate", "Der Preis hängt von der Videomenge ab", "Menge für den nächsten Monat im Kundenbereich änderbar"],
+    tiers: [
+      { title: "Einstieg", text: "Für kleinere Videomengen. Du testest die Zusammenarbeit mit wenigen Videos im Monat.", button: "Mit wenigen Videos starten" },
+      { title: "Regelmäßig", text: "Für Unternehmen, die jeden Monat feste Videos veröffentlichen.", button: "Menge wählen" },
+      { title: "Agentur-Kapazität", text: "Für Agenturen mit hoher Auftragslage. Größere Mengen, auf Wunsch als White Label.", button: "Kapazität berechnen" },
+    ],
+    note: "Der Konfigurator zeigt einen Richtwert, den genauen Preis stimmen wir danach mit dir ab. Aufwendige Animationen, Express und weitere Korrekturschleifen sind nicht im Grundpreis enthalten.",
+  },
+  cta: { title: "Preis berechnen", text: "Dauert eine Minute.", primary: "Preis berechnen", secondary: "Kostenloses Probevideo" },
   references: [
     {
       ...ref("driftbrothers", "Red Bull Driftbrothers", "Red Bull Driftbrothers", "Motorsport", "2022", "Schnitt der Videos für YouTube, Instagram und TikTok: Event-Vlogs, Auto-Reviews, Werkstatt-Updates.", "https://www.youtube.com/@redbulldriftbrothers", ["YouTube", "Instagram", "TikTok"]),
@@ -455,9 +483,9 @@ export const seedSite: SiteConfig = {
     ].join("\n\n"),
   },
   seo: {
-    home: { title: "ON-Media | Videoschnitt mit Preis vorab", description: "Keine Zeit zum Schneiden? ON-Media macht aus deinem Material fertige Videos. Preis vorab, feste Lieferzeit, kein Videocall nötig.", image: "" },
-    konfigurator: { title: "Preis berechnen | ON-Media", description: "Videopaket zusammenstellen und sofort einen Richtwert sehen.", image: "" },
-    individuell: { title: "Individuelle Anfrage | ON-Media", description: "Große Projekte oder Gebärdensprache: schreib uns, was du brauchst.", image: "" },
+    home: { title: "Videoschnitt für Unternehmen und Agenturen | ON-Media", description: "Reels, Shorts und YouTube-Videos schneiden lassen: Du lieferst das Material, ON-Media liefert fertige Videos. Preis vorab, feste Lieferzeit, kostenloses Probevideo.", image: "" },
+    konfigurator: { title: "Videoschnitt-Preis berechnen | ON-Media", description: "Videomenge wählen und sofort einen Richtwert für Reels, Shorts und YouTube-Videos sehen. Ab {minMonthly} Euro im Monat.", image: "" },
+    individuell: { title: "Kostenloses Probevideo und individuelle Anfrage | ON-Media", description: "Probevideo kostenlos anfragen oder ein individuelles Angebot für große Projekte und Agenturen erhalten.", image: "" },
   },
   design: { defaultTheme: "dark" },
   media: [],

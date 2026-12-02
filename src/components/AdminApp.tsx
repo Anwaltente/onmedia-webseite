@@ -788,7 +788,7 @@ const SITE_SECTIONS = [
 ] as const;
 
 const SECTION_NAMES: Record<string, string> = {
-  hero: "Hero", audience: "Für wen", flow: "So läuft es", services: "Leistungen", proof: "Referenzen und Belege", reliability: "Zuverlässigkeit", portal: "Kundenbereich-Hinweis", faq: "FAQ", cta: "Abschluss",
+  hero: "Hero", audience: "Für wen", flow: "So läuft es", services: "Leistungen", proof: "Referenzen und Belege", reliability: "Zuverlässigkeit", portal: "Kundenbereich-Hinweis", faq: "FAQ", cta: "Abschluss", trial: "Probevideo", pricing: "Preise und Rahmen",
 };
 
 /** Eine Zeile pro Eintrag. */
@@ -957,6 +957,10 @@ function SiteEditor({ cfg, set }: { cfg: Config; set: SetFn }) {
             {T(["hero", "miniLabel"], "Mini-Regler: Frage")}{T(["hero", "miniNote"], "Mini-Regler: Hinweis")}{T(["hero", "miniButton"], "Mini-Regler: Button")}
           </div></div>
           <div className="panel"><h2>Hinweis auf den Kundenbereich</h2><div className="grid">{T(["portal", "title"], "Titel")}{T(["portal", "button"], "Button")}</div>{T(["portal", "lead"], "Einleitung", true)}<Lines {...P} path={["site", "portal", "steps"]} label="Drei Schritte (Liste)" /></div>
+          <div className="panel"><h2>Probevideo (so funktioniert es)</h2><div className="grid">{T(["trial", "title"], "Titel")}{T(["trial", "button"], "Button")}</div>{T(["trial", "lead"], "Einleitung", true)}<Lines {...P} path={["site", "trial", "steps"]} label="Drei Schritte (Liste)" /></div>
+          <div className="panel"><h2>Preise und Rahmen</h2><div className="grid">{T(["pricing", "title"], "Titel")}</div>{T(["pricing", "lead"], "Einleitung", true)}<Lines {...P} path={["site", "pricing", "facts"]} label="Eckdaten (Liste, {minMonthly} und {minTermMonths} sind erlaubt)" />
+            {s.pricing.tiers.map((x, i) => <div key={i} className="item"><div className="grid">{T(["pricing", "tiers", i, "title"], `Einstieg ${i + 1}: Titel`)}{T(["pricing", "tiers", i, "button"], "Button")}</div>{T(["pricing", "tiers", i, "text"], "Text", true)}</div>)}
+            {T(["pricing", "note"], "Hinweis unter den Einstiegen", true)}</div>
           <div className="panel"><h2>Abschluss</h2><div className="grid">{T(["cta", "title"], "Titel")}{T(["cta", "text"], "Text", true)}{T(["cta", "primary"], "Hauptbutton")}{T(["cta", "secondary"], "Nebenbutton")}</div></div>
         </>
       )}
@@ -1047,6 +1051,7 @@ function SiteEditor({ cfg, set }: { cfg: Config; set: SetFn }) {
 
       {sec === "rel" && (
         <div className="panel"><h2>Zuverlässigkeit</h2><div className="grid">{T(["reliability", "title"], "Titel")}{T(["reliability", "promise"], "Versprechen", true)}{T(["reliability", "extraTitle"], "Extra-Titel")}{T(["reliability", "note"], "Hinweis unten", true)}</div>
+          {T(["reliability", "correction"], "Korrekturen erklärt", true)}
           <Lines {...P} path={["site", "reliability", "extra"]} label="Was extra kostet (Liste)" />
         </div>
       )}

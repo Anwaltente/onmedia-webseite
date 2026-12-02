@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 
 /** Abschluss als "Export": Der Balken füllt sich, sobald du hier ankommst. */
-export default function ExportPanel({ title, primary, secondary, contact, L }: { title: string; primary: string; secondary: string; L: Record<string, string>; contact: { email: string; whatsapp: string; bookingUrl: string } }) {
+export default function ExportPanel({ title, primary, secondary, secondaryHref, contact, L }: { title: string; primary: string; secondary: string; secondaryHref: string; L: Record<string, string>; contact: { email: string; whatsapp: string; bookingUrl: string } }) {
   const ref = useRef<HTMLDivElement>(null);
   const [pct, setPct] = useState(0);
   useEffect(() => {
@@ -25,7 +25,7 @@ export default function ExportPanel({ title, primary, secondary, contact, L }: {
         <h2>{title}</h2>
         <div className="cta-row center">
           <a className="btn" href="/konfigurator">{primary}</a>
-          <a className="btn ghost" href="/individuelle-anfrage">{secondary}</a>
+          <a className="btn ghost" href={secondaryHref}>{secondary}</a>
         </div>
         <p className="export-contact">
           {contact.whatsapp && <a href={contact.whatsapp} target="_blank" rel="noopener noreferrer">{L.whatsapp}</a>}

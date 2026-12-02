@@ -1141,3 +1141,22 @@ a.ig-tile:hover .ig-open, a.ig-tile:focus-visible .ig-open { opacity: 1; transfo
 .sf-extras .check input, .pt .check input { width: 22px; height: 22px; flex: none; }
 .bd-dialog .grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
 .bd-edit .btn { min-height: 48px; }
+
+/* Probevideo, Preise und Rahmen, Korrekturen */
+.trial-band { padding: clamp(20px, 4vw, 40px); display: grid; gap: 24px; }
+.tb-head h2 { margin: 0 0 8px; font-size: clamp(26px, 4vw, 38px); letter-spacing: -0.03em; }
+.tb-head .lead { margin: 0; }
+.tb-steps { margin: 0; padding: 0; list-style: none; display: grid; gap: 14px; }
+@media (min-width: 760px) { .tb-steps { grid-template-columns: repeat(3, 1fr); gap: 18px; } }
+.tb-steps li { display: flex; gap: 14px; align-items: flex-start; padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); font-weight: 600; }
+.tb-steps b { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--accent-soft); border: 1px solid var(--accent); font-size: 14px; }
+.tb-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+.tb-foot .fine { margin: 0; }
+.tiers { display: grid; gap: 16px; margin: 20px 0 14px; }
+@media (min-width: 860px) { .tiers { grid-template-columns: repeat(3, 1fr); gap: 20px; } }
+.tier { padding: clamp(18px, 3vw, 28px); display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
+.tier h3 { margin: 0; font-size: clamp(20px, 2.4vw, 26px); letter-spacing: -0.02em; }
+.tier p { margin: 0; color: var(--mute); flex: 1; }
+.rel-corr { margin-top: 20px; max-width: 70ch; }
+.rel-corr h3, .rel-extra { margin: 0 0 6px; font-size: 18px; }
+.rel-extra { margin-top: 22px; }

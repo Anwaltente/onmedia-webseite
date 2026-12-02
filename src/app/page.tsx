@@ -33,11 +33,11 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
   const q = pub.quantity.short;
 
   const hasProof = site.references.length + site.instagram.length + site.testimonials.length + site.stats.length > 0;
-  const shown = site.sections.filter((x) => x.id !== "proof" || hasProof);
+  const shown = site.sections.filter((x) => (x.id !== "proof" || hasProof) && (x.id !== "trial" || site.promos.trial.enabled));
   const L = site.labels;
   const DOCK: Record<HomeSectionId, [string, string]> = {
     hero: ["start", L.dockHero], audience: ["fuer-wen", L.dockAudience], flow: ["so-laeuft-es", L.dockFlow], services: ["leistungen", L.dockServices],
-    proof: ["referenzen", L.dockProof], reliability: ["zuverlaessigkeit", L.dockReliability], portal: ["kundenbereich", L.dockPortal], faq: ["faq", L.dockFaq], cta: ["export", L.dockCta],
+    proof: ["referenzen", L.dockProof], reliability: ["zuverlaessigkeit", L.dockReliability], portal: ["kundenbereich", L.dockPortal], trial: ["probevideo", L.dockTrial], pricing: ["preise", L.dockPricing], faq: ["faq", L.dockFaq], cta: ["export", L.dockCta],
   };
   const t = site.terms;
 
@@ -105,8 +105,46 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
           <h2>{site.reliability.title}</h2>
           <p className="lead">{site.reliability.promise}</p>
           <div className="nle-panel pad"><DeliveryBars t={t} L={L} /></div>
-          <p className="tags big" style={{ marginTop: 16 }}>{site.reliability.extra.map((x) => <span key={x}>{x}</span>)}</p>
+          <div className="rel-corr"><h3>{L.relCorrTitle}</h3><p>{site.reliability.correction}</p></div>
+          <h3 className="rel-extra">{site.reliability.extraTitle}</h3>
+          <p className="tags big">{site.reliability.extra.map((x) => <span key={x}>{x}</span>)}</p>
           <p className="fine">{site.reliability.note}</p>
+        </div>
+      </section>
+    ),
+    trial: site.promos.trial.enabled ? (
+      <section className="sec" id="probevideo" key="trial">
+        <div className="wrap">
+          <div className="nle-panel trial-band">
+            <div className="tb-head">
+              <h2>{site.trial.title}</h2>
+              <p className="lead">{site.trial.lead}</p>
+            </div>
+            <ol className="tb-steps">{site.trial.steps.map((x, i) => <li key={x}><b>{i + 1}</b><span>{x}</span></li>)}</ol>
+            <div className="tb-foot">
+              <a className="btn" href="/individuelle-anfrage?probe=1">{site.trial.button}</a>
+              <p className="fine">{site.promos.trial.terms}</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    ) : null,
+    pricing: (
+      <section className="sec" id="preise" key="pricing">
+        <div className="wrap">
+          <h2>{site.pricing.title}</h2>
+          <p className="lead">{site.pricing.lead}</p>
+          <ul className="chips big">{site.pricing.facts.map((x) => <li key={x}>{x}</li>)}</ul>
+          <div className="tiers">
+            {site.pricing.tiers.map((x, i) => (
+              <div key={x.title} className="nle-panel tier">
+                <h3>{x.title}</h3>
+                <p>{x.text}</p>
+                <a className={i === 1 ? "btn" : "btn ghost"} href={i === 0 ? `/konfigurator?n=${Math.max(1, q.min)}` : i === 2 ? `/konfigurator?n=${q.max}` : "/konfigurator"}>{x.button}</a>
+              </div>
+            ))}
+          </div>
+          <p className="fine">{site.pricing.note} <a href="/individuelle-anfrage">{L.pricingCustom}</a></p>
         </div>
       </section>
     ),
@@ -145,7 +183,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
     ),
     cta: (
       <section className="sec" id="export" key="cta">
-        <div className="wrap"><ExportPanel title={site.cta.title} primary={site.cta.primary} secondary={site.cta.secondary} L={L} contact={{ email: site.contact.email, whatsapp: site.contact.whatsapp, bookingUrl: site.contact.bookingUrl }} /></div>
+        <div className="wrap"><ExportPanel title={site.cta.title} primary={site.cta.primary} secondary={site.cta.secondary} secondaryHref={site.promos.trial.enabled ? "/individuelle-anfrage?probe=1" : "/individuelle-anfrage"} L={L} contact={{ email: site.contact.email, whatsapp: site.contact.whatsapp, bookingUrl: site.contact.bookingUrl }} /></div>
       </section>
     ),
   };

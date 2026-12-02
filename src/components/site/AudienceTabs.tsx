@@ -1,10 +1,16 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { SiteConfig } from "@/lib/site";
 
 /** Zwei Einstiege als Presets, wie im Schnittprogramm. Die Auswahl ändert nur den Inhalt, nichts springt. */
 export default function AudienceTabs({ items }: { items: SiteConfig["audience"]["items"] }) {
   const [i, setI] = useState(0);
+  // Direktlinks für Kampagnen: /#fuer-agenturen und /#fuer-unternehmen wählen den passenden Reiter.
+  useEffect(() => {
+    const k = { "#fuer-agenturen": "agency", "#fuer-unternehmen": "business" }[location.hash];
+    const x = items.findIndex((it) => it.id === k);
+    if (x >= 0) { setI(x); document.getElementById("fuer-wen")?.scrollIntoView(); }
+  }, [items]);
   const cur = items[i] ?? items[0];
   if (!cur) return null;
   return (

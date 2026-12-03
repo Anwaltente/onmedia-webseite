@@ -1,4 +1,5 @@
 "use client";
+import AdminAnalytics from "./AdminAnalytics";
 import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import type { Config, InternalQuote, Level, Option, Selection } from "@/lib/types";
 import { LABEL_DEFS, type InstaChannel } from "@/lib/site";
@@ -68,7 +69,7 @@ function Login({ configured, onDone }: { configured: boolean; onDone: () => void
   );
 }
 
-type Tab = "site" | "config" | "sim" | "requests" | "customers" | "versions";
+type Tab = "site" | "config" | "sim" | "requests" | "customers" | "stats" | "versions";
 
 function Panel({ onLogout }: { onLogout: () => void }) {
   const [tab, setTab] = useState<Tab>("site");
@@ -134,7 +135,7 @@ function Panel({ onLogout }: { onLogout: () => void }) {
       </div>
       {msg && <p className={`msg ${msg.bad ? "error" : "ok"}`} role="status">{msg.text}</p>}
       <div className="tabs" role="tablist">
-        {([["site", "Webseite"], ["config", "Konfigurator"], ["sim", "Preis-Simulator"], ["requests", "Anfragen"], ["customers", "Kunden"], ["versions", "Versionen"]] as [Tab, string][]).map(([id, label]) => (
+        {([["site", "Webseite"], ["config", "Konfigurator"], ["sim", "Preis-Simulator"], ["requests", "Anfragen"], ["customers", "Kunden"], ["stats", "Statistik"], ["versions", "Versionen"]] as [Tab, string][]).map(([id, label]) => (
           <button key={id} role="tab" className="tab" aria-selected={tab === id} onClick={() => setTab(id)}>{label}</button>
         ))}
       </div>
@@ -143,6 +144,7 @@ function Panel({ onLogout }: { onLogout: () => void }) {
       {tab === "sim" && defSel && <Simulator cfg={cfg} defSel={defSel} dirty={dirty} />}
       {tab === "requests" && <Requests />}
       {tab === "customers" && <PortalAdmin cfg={cfg} L={cfg.site.labels} />}
+      {tab === "stats" && <AdminAnalytics />}
       {tab === "versions" && <Versions onRestored={() => { say("Version zurückgesetzt und veröffentlicht."); load(); }} />}
     </main>
   );

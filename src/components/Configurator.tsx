@@ -1,4 +1,5 @@
 "use client";
+import { newId, send } from "@/lib/track";
 import Logo from "@/components/site/Logo";
 import ThemeToggle from "@/components/site/ThemeToggle";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -59,6 +60,7 @@ export default function Configurator({ cfg, initial, preview }: Props) {
   const [stepId, setStepId] = useState<StepId>(cfg.steps[0]?.id ?? "summary");
   const [reached, setReached] = useState<StepId[]>([cfg.steps[0]?.id ?? "summary"]);
   const [burst, setBurst] = useState(0);
+  const [cid] = useState(newId);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const t = useMemo(() => makeT(cfg.ui), [cfg.ui]);
 
@@ -106,6 +108,13 @@ export default function Configurator({ cfg, initial, preview }: Props) {
     }, 140);
     return () => { clearTimeout(t); ctrl.abort(); };
   }, [sel, preview]);
+
+  // Protokoll pro Konfigurator-Sitzung: Auswahl, erreichte Schritte und Preis, kurz verzögert, damit nicht jeder Klick einzeln zählt.
+  useEffect(() => {
+    if (preview) return;
+    const timer = setTimeout(() => send({ t: "conf", cid, sel, step: stepId, steps: reached, monthly: quote?.monthly ?? null, q: window.location.search }), 1500);
+    return () => clearTimeout(timer);
+  }, [cid, preview, sel, stepId, reached, quote]);
 
   const videos = (sel.kinds.short ? sel.qtyShort : 0) + (sel.kinds.long ? sel.qtyLong : 0);
   const canNext = step.id === "kinds" ? sel.kinds.short || sel.kinds.long : step.id === "quantity" ? videos > 0 : true;
@@ -166,6 +175,7 @@ export default function Configurator({ cfg, initial, preview }: Props) {
             <StepBody
               id={step.id} cfg={cfg} sel={sel} patch={patch} quote={quote} preview={preview} t={t}
               toKinds={() => go("kinds")}
+              cid={cid}
             />
             {NavButtons}
           </div>
@@ -196,7 +206,7 @@ export default function Configurator({ cfg, initial, preview }: Props) {
 
 /* ---------------------------------------------------------------- Schritte */
 
-export type BodyProps = { id: StepId; cfg: PublicConfig; sel: Selection; patch: (p: Partial<Selection>) => void; quote: PublicQuote | null; preview: boolean; toKinds: () => void; t: T };
+export type BodyProps = { id: StepId; cfg: PublicConfig; sel: Selection; patch: (p: Partial<Selection>) => void; quote: PublicQuote | null; preview: boolean; toKinds: () => void; cid?: string; t: T };
 
 export function StepBody(p: BodyProps) {
   switch (p.id) {
@@ -385,7 +395,7 @@ function DeliveryStep({ cfg, sel, patch }: BodyProps) {
   );
 }
 
-function SummaryStep({ cfg, sel, quote, preview, toKinds, t }: BodyProps) {
+function SummaryStep({ cfg, sel, quote, preview, toKinds, cid, t }: BodyProps) {
   const [form, setForm] = useState({ name: "", company: "", email: "", phone: "", message: "", consent: false, website: "" });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -403,6 +413,7 @@ function SummaryStep({ cfg, sel, quote, preview, toKinds, t }: BodyProps) {
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error ?? t("formError"));
+      if (!preview && cid) send({ t: "conf", cid, sel, step: "summary", steps: ["summary"], monthly: quote?.monthly ?? null, submitted: true, q: window.location.search });
       window.location.href = "/danke";
     } catch (err) {
       setError(err instanceof Error ? err.message : t("formError"));

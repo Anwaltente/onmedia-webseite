@@ -1162,3 +1162,28 @@ a.ig-tile:hover .ig-open, a.ig-tile:focus-visible .ig-open { opacity: 1; transfo
 .rel-extra { margin-top: 22px; }
 .tb-note { margin: 0; max-width: 70ch; font-weight: 600; }
 .trial small { display: block; max-width: 36ch; margin-top: 4px; font-weight: 400; font-size: 13px; opacity: 0.8; }
+
+/* Statistik im Admin */
+.an-tiles { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); margin-bottom: 16px; }
+.an-tile { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; display: grid; gap: 2px; }
+.an-tile small { color: var(--mute); }
+.an-tile strong { font-size: 26px; letter-spacing: -0.02em; }
+.an-tile em { font-style: normal; font-size: 13px; opacity: .65; }
+.an-series { display: flex; align-items: flex-end; gap: 2px; height: 120px; }
+.an-series > div { flex: 1; height: 100%; display: flex; align-items: flex-end; }
+.an-series i { display: block; width: 100%; background: var(--accent); border-radius: 3px 3px 0 0; min-height: 2px; }
+.an-axis { display: flex; justify-content: space-between; font-size: 12px; opacity: .65; margin-top: 4px; }
+.an-bars { display: grid; gap: 6px; }
+.an-bar { display: grid; grid-template-columns: minmax(80px, 1.2fr) 2fr auto; align-items: center; gap: 8px; font-size: 14px; }
+.an-bar span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.an-bar i { display: block; height: 10px; border-radius: 99px; background: var(--accent); }
+.an-bar b { font-variant-numeric: tabular-nums; }
+.an-badge { margin-left: 8px; font-size: 12px; padding: 2px 8px; border-radius: 99px; border: 1px solid var(--line); }
+.an-badge.ok { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.an-sess { border-top: 1px solid var(--line); padding: 10px 0; }
+.an-sess summary { cursor: pointer; display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; }
+.an-sess ul { margin: 8px 0 4px 18px; }
+.an-link { border-top: 1px solid var(--line); padding: 14px 0; }
+.an-url { word-break: break-all; font-size: 13px; padding: 4px 8px; border-radius: 8px; background: var(--bg); border: 1px solid var(--line); }
+.admin .table-wrap { overflow-x: auto; }
+.admin .hint { font-size: 14px; color: var(--mute); line-height: 1.5; margin: 6px 0 12px; }

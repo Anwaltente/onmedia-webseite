@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { getPublished } from "@/lib/config-store";
 import { SITE_URL } from "@/lib/site-url";
+import Tracker from "@/components/Tracker";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -33,7 +34,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <link rel="preload" href="/fonts/Switzer-600.woff" as="font" type="font/woff" crossOrigin="anonymous" />
         <script dangerouslySetInnerHTML={{ __html: themeScript(def) }} />
       </head>
-      <body suppressHydrationWarning>{children}</body>
+      <body suppressHydrationWarning>{children}<Tracker /></body>
     </html>
   );
 }

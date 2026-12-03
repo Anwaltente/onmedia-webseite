@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { makeT } from "@/lib/text";
+import { newId, send } from "@/lib/track";
 
 /** Individuelle Anfrage ohne Preis: Freitext und Kontaktdaten. */
 export default function CustomForm({ consent, ui }: { consent: string; ui: Record<string, string> }) {
@@ -18,6 +19,7 @@ export default function CustomForm({ consent, ui }: { consent: string; ui: Recor
       const res = await fetch("/api/custom", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ contact: f, website: f.website }) });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error ?? t("formError"));
+      send({ t: "ev", pid: newId(), k: "submit", path: "/individuelle-anfrage", label: "Individuelle Anfrage" });
       window.location.href = "/danke";
     } catch (err) {
       setError(err instanceof Error ? err.message : t("formError"));

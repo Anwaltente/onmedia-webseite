@@ -55,7 +55,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
             <div className="hero-side">
               <MiniEstimate initial={initial} min={q.min} max={q.max} label={site.hero.miniLabel} note={site.hero.miniNote} button={site.hero.miniButton} minMonthly={config.settings.minMonthly.value} L={L} />
               {site.promos.trial.enabled
-                ? <a className="trial" href="/individuelle-anfrage?probe=1"><div><b>{site.promos.trial.label}</b><small>{site.promos.trial.terms}</small></div><span>{site.hero.trialCta} →</span></a>
+                ? <a className="trial" href="/konfigurator?probe=1"><div><b>{site.promos.trial.label}</b><small>{site.promos.trial.terms}</small></div><span>{site.hero.trialCta} →</span></a>
                 : <a className="trial" href="/individuelle-anfrage"><b>{site.hero.custom}</b><span>→</span></a>}
             </div>
           </div>
@@ -123,7 +123,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
             <p className="tb-note">{site.promos.trial.terms}</p>
             <ol className="tb-steps">{site.trial.steps.map((x, i) => <li key={x}><b>{i + 1}</b><span>{x}</span></li>)}</ol>
             <div className="tb-foot">
-              <a className="btn" href="/individuelle-anfrage?probe=1">{site.trial.button}</a>
+              <a className="btn" href="/konfigurator?probe=1">{site.trial.button}</a>
             </div>
           </div>
         </div>
@@ -183,7 +183,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
     ),
     cta: (
       <section className="sec" id="export" key="cta">
-        <div className="wrap"><ExportPanel title={site.cta.title} primary={site.cta.primary} secondary={site.cta.secondary} secondaryHref={site.promos.trial.enabled ? "/individuelle-anfrage?probe=1" : "/individuelle-anfrage"} L={L} contact={{ email: site.contact.email, whatsapp: site.contact.whatsapp, bookingUrl: site.contact.bookingUrl }} /></div>
+        <div className="wrap"><ExportPanel title={site.cta.title} primary={site.cta.primary} secondary={site.cta.secondary} secondaryHref={site.promos.trial.enabled ? "/konfigurator?probe=1" : "/individuelle-anfrage"} L={L} contact={{ email: site.contact.email, whatsapp: site.contact.whatsapp, bookingUrl: site.contact.bookingUrl }} /></div>
       </section>
     ),
   };

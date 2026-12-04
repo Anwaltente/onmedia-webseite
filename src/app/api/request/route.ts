@@ -29,7 +29,7 @@ export async function POST(req: Request) {
   const quote = computeQuote(config, selection);
   if (quote.empty) return Response.json({ error: "Bitte wähle zuerst aus, was du möchtest." }, { status: 400 });
 
-  const saved = await saveRequest({ kind: "konfigurator", contact: parsed.contact, selection, quote, consentAt: new Date().toISOString() });
+  const saved = await saveRequest({ kind: "konfigurator", trial: body?.trial === true && config.site.promos.trial.enabled, contact: parsed.contact, selection, quote, consentAt: new Date().toISOString() });
   const mail = await sendRequestMail(saved);
   if (!mail.sent) console.warn("Mail nicht gesendet:", mail.reason);
   try {

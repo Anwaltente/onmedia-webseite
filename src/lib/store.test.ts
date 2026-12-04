@@ -19,7 +19,7 @@ test("Entwurf bleibt privat, Veröffentlichen macht ihn live und legt Versionen 
   const c = clone(seedConfig);
   c.settings.minMonthly.value = 250;
   await saveDraft(c);
-  assert.equal((await getPublished()).settings.minMonthly.value, 100, "Besucher sehen den Entwurf nicht");
+  assert.equal((await getPublished()).settings.minMonthly.value, 98, "Besucher sehen den Entwurf nicht");
   assert.equal((await getDraft()).settings.minMonthly.value, 250);
   const v1 = await publish(c);
   assert.equal(v1.version, 1);

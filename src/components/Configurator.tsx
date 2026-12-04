@@ -191,7 +191,7 @@ export default function Configurator({ cfg, initial, preview }: Props) {
           )}
           <div className="bar-price"><Price quote={quote} loading={loading} disclaimer={cfg.texts.disclaimer} compact t={t} /></div>
           {isLast ? (
-            <button type="button" className="btn" onClick={() => document.getElementById("anfrage")?.scrollIntoView({ behavior: "smooth", block: "start" })}>{t("navToRequest")}</button>
+            <button type="button" className="btn" onClick={() => document.getElementById("anfrage")?.scrollIntoView({ behavior: "smooth", block: "start" })}>{cfg.trial.enabled ? t("navToTrial") : t("navToRequest")}</button>
           ) : (
             <button type="button" className="btn" disabled={!canNext} onClick={next}>{t("navNext")}</button>
           )}
@@ -409,12 +409,12 @@ function SummaryStep({ cfg, sel, quote, preview, toKinds, cid, t }: BodyProps) {
       const res = await fetch("/api/request", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ selection: sel, contact: form, website: form.website }),
+        body: JSON.stringify({ selection: sel, contact: form, website: form.website, trial: cfg.trial.enabled }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error ?? t("formError"));
       if (!preview && cid) send({ t: "conf", cid, sel, step: "summary", steps: ["summary"], monthly: quote?.monthly ?? null, submitted: true, q: window.location.search });
-      window.location.href = "/danke";
+      window.location.href = cfg.trial.enabled ? "/danke?probe=1" : "/danke";
     } catch (err) {
       setError(err instanceof Error ? err.message : t("formError"));
       setBusy(false);
@@ -437,6 +437,7 @@ function SummaryStep({ cfg, sel, quote, preview, toKinds, cid, t }: BodyProps) {
           <div className="summary-total">{t("priceFrom")} {fmt(total === null ? 0 : Number.isInteger(quote.monthly) ? Math.round(total) : Math.round(total * 2) / 2)} {t("priceUnit").split(" ")[0]}</div>
           <p className="group-info" style={{ margin: 0 }}>{t("summaryPerMonth")}{quote.perVideo !== null ? `, ${t("summaryPerVideo", { amount: fmt(quote.perVideo) })}` : ""}</p>
           <p className="price-hint" style={{ fontSize: 15 }}>{cfg.texts.disclaimer}</p>
+          {cfg.trial.enabled && <p className="callout">{t("trialPriceNote")}</p>}
 
           {quote.firstMonth && (
             <p className="callout">{t("summaryDiscount", { first: fmt(quote.firstMonth.monthly), regular: fmt(quote.monthly!), saving: fmt(quote.firstMonth.saving) })}</p>
@@ -464,8 +465,9 @@ function SummaryStep({ cfg, sel, quote, preview, toKinds, cid, t }: BodyProps) {
           )}
 
           <form className="form" id="anfrage" onSubmit={submit} noValidate>
-            <h3>{t("formTitle")}</h3>
-            <p className="group-info" style={{ margin: 0 }}>{t("formIntro")}</p>
+            <h3>{cfg.trial.enabled ? t("trialTitle") : t("formTitle")}</h3>
+            <p className="group-info" style={{ margin: 0 }}>{cfg.trial.enabled ? t("trialIntro") : t("formIntro")}</p>
+            {cfg.trial.enabled && <p className="group-info" style={{ margin: 0 }}>{cfg.trial.terms}</p>}
             <div className="field"><label htmlFor="f-name">{t("fName")}</label><input id="f-name" autoComplete="name" required value={form.name} onChange={set("name")} /></div>
             <div className="field"><label htmlFor="f-company">{t("fCompany")} <span>{t("fOptional")}</span></label><input id="f-company" autoComplete="organization" value={form.company} onChange={set("company")} /></div>
             <div className="field"><label htmlFor="f-mail">{t("fMail")}</label><input id="f-mail" type="email" autoComplete="email" required value={form.email} onChange={set("email")} /></div>
@@ -478,7 +480,7 @@ function SummaryStep({ cfg, sel, quote, preview, toKinds, cid, t }: BodyProps) {
             </label>
             {error && <p className="error" role="alert">{error}</p>}
             <div className="nav" style={{ marginTop: 6 }}>
-              <button type="submit" className="btn" disabled={busy || preview}>{busy ? t("formSending") : preview ? t("formPreview") : t("formSubmit")}</button>
+              <button type="submit" className="btn" disabled={busy || preview}>{busy ? t("formSending") : preview ? t("formPreview") : cfg.trial.enabled ? t("trialSubmit") : t("formSubmit")}</button>
             </div>
           </form>
         </>

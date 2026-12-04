@@ -14,7 +14,7 @@ type Path = (string | number)[];
 type Req = {
   id: string; kind: string; createdAt: string; status: string;
   contact: { name: string; company: string; email: string; phone: string; message: string };
-  selection?: Selection; quote?: InternalQuote; note?: string;
+  selection?: Selection; quote?: InternalQuote; note?: string; trial?: boolean;
 };
 
 const STATUSES = ["neu", "in Arbeit", "angenommen", "abgelehnt"];
@@ -728,7 +728,7 @@ function Requests() {
               <Fragment key={r.id}>
                 <tr>
                   <td>{new Date(r.createdAt).toLocaleString("de-DE")}</td>
-                  <td><span className="pill">{r.kind}</span></td>
+                  <td><span className="pill">{r.trial ? "Probevideo" : r.kind}</span></td>
                   <td><b>{r.contact.name}</b>{r.contact.company ? `, ${r.contact.company}` : ""}<br /><a href={`mailto:${r.contact.email}`}>{r.contact.email}</a>{r.contact.phone ? <><br />{r.contact.phone}</> : null}</td>
                   <td className="money">{r.quote ? eur(r.quote.monthlySell) : ""}</td>
                   <td><select value={r.status} aria-label="Status" onChange={(e) => status(r.id, e.target.value)}>{STATUSES.map((s) => <option key={s}>{s}</option>)}</select></td>

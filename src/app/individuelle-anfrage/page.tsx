@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import CustomForm from "@/components/CustomForm";
 import { SitePage } from "@/components/site/SiteChrome";
 import { getPublished } from "@/lib/config-store";
@@ -16,7 +17,9 @@ export default async function Individuell({ searchParams }: { searchParams: Prom
   const c = await getPublished();
   const site = publicSite(c);
   const { texts, ui } = c;
-  const trial = probe === "1" && site.promos.trial.enabled;
+  // Das Probevideo ist immer das Ergebnis des Konfigurators, alte Links führen dorthin.
+  if (probe === "1" && site.promos.trial.enabled) redirect("/konfigurator?probe=1");
+  const trial = false;
   return (
     <SitePage site={site}>
       <h1>{trial ? site.promos.trial.label : texts.customTitle}</h1>

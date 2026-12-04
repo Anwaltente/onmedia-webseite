@@ -126,7 +126,7 @@ function store(): Store {
 
 // ---------- Aufnahme ----------
 
-const BOT = /bot|crawl|spider|slurp|headless|preview|facebookexternalhit|curl|wget|lighthouse|pingdom|uptime|monitor|python|node-fetch|axios/i;
+const BOT = /bot|crawl|spider|slurp|headless|preview|facebookexternalhit|meta-external|facebot|whatsapp|telegram|skype|slackbot|discord|twitterbot|linkedinbot|embedly|curl|wget|lighthouse|pingdom|uptime|monitor|python|node-fetch|axios/i;
 export const isBot = (ua: string) => !ua || BOT.test(ua);
 
 const secret = () => process.env.ANALYTICS_SALT || process.env.PORTAL_SECRET || process.env.DATABASE_URL || "nur-fuer-die-lokale-entwicklung";
@@ -243,7 +243,14 @@ export function describeSelection(sel: any, labels: Labels = {}): string[] {
 export type Stats = ReturnType<typeof buildStats>;
 
 export function buildStats(rows: Rows, campaigns: Campaign[], days: number, labels: Labels = {}) {
-  const { pvs, evs, confs } = rows;
+  // Roboter, die die Nutzer-Agent-Prüfung umgehen: mehrere Klicks in derselben Sekunde (kein Mensch klickt 3 Links gleichzeitig).
+  const perSecond = new Map<string, number>();
+  for (const e of rows.evs) if (e.type === "click") bump(perSecond, `${e.vid}|${e.at.slice(0, 19)}`);
+  const botVids = new Set([...perSecond.entries()].filter(([, n]) => n >= 3).map(([k]) => k.split("|")[0]));
+  const pvs = rows.pvs.filter((p) => !botVids.has(p.vid));
+  const evs = rows.evs.filter((e) => !botVids.has(e.vid));
+  const confs = rows.confs.filter((c) => !botVids.has(c.vid));
+  const botPageviews = rows.pvs.length - pvs.length;
   const campName = new Map(campaigns.map((c) => [c.slug, c.name]));
 
   // Pro Besucher (= Sitzung): erste Quelle, Aufrufe, Dauer, Klicks
@@ -276,6 +283,9 @@ export function buildStats(rows: Rows, campaigns: Campaign[], days: number, labe
   for (const p of pvs) if (p.path === "/danke") { const s = sessions.get(p.vid); if (s) s.submitted = true; }
 
   const all = [...sessions.values()];
+  // Aktiv: mindestens 3 Sekunden, ein Klick oder ein Scroll. Der Rest ist Sofort-Abbruch oder nicht erkannte Technik.
+  const scrolled = new Set(pvs.filter((p) => p.scroll > 0).map((p) => p.vid));
+  const active = all.filter((s) => s.dur >= 3 || s.clicks > 0 || scrolled.has(s.vid)).length;
   const bounced = all.filter((s) => s.pvs === 1 && s.clicks === 0 && s.dur < 15).length;
 
   // Zeitverlauf (jeder Tag im Zeitraum, auch leere)
@@ -334,7 +344,7 @@ export function buildStats(rows: Rows, campaigns: Campaign[], days: number, labe
   return {
     days,
     totals: {
-      pageviews: pvs.length, sessions: all.length, avgSeconds: avg(all.map((s) => s.dur)), bounceRate: all.length ? Math.round((bounced / all.length) * 100) : 0,
+      pageviews: pvs.length, sessions: all.length, active, bots: botVids.size, botPageviews, avgSeconds: avg(all.map((s) => s.dur)), bounceRate: all.length ? Math.round((bounced / all.length) * 100) : 0,
       confStarted: confs.length, confSubmitted: confs.filter((c) => c.submitted).length, requests: all.filter((s) => s.submitted).length,
     },
     series: [...perDay.entries()].map(([day, v]) => ({ day, ...v })),

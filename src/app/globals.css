@@ -116,7 +116,7 @@ a { color: var(--accent-text); }
 
 /* ---------- Layout ---------- */
 
-.layout { flex: 1; width: 100%; max-width: 1180px; margin: 0 auto; padding: 16px 20px 190px; display: flex; flex-direction: column; gap: 20px; }
+.layout { flex: 1; width: 100%; max-width: 1180px; margin: 0 auto; padding: 10px 20px 190px; display: flex; flex-direction: column; gap: 14px; }
 .aside { order: 0; }
 .stage { order: 1; min-width: 0; }
 
@@ -220,8 +220,9 @@ input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.18); }
 /* Bewusst ruhig: eine Sache pro Einstellung, kaum Dauerbewegung. */
 
 .sketch-card { background: var(--surface); border: 1px solid var(--line); border-radius: 28px; padding: 14px; box-shadow: var(--shadow); overflow: hidden; }
-.sketch { --h: 120px; display: flex; flex-direction: column; gap: 14px; }
-@media (min-width: 980px) { .sketch { --h: 210px; } .sketch-card { padding: 20px; } }
+.sketch { --h: 64px; display: flex; flex-direction: column; gap: 8px; }
+.sketch-card { padding: 10px; border-radius: 22px; }
+@media (min-width: 980px) { .sketch { --h: 210px; gap: 14px; } .sketch-card { padding: 20px; border-radius: 28px; } }
 
 .frames { height: calc(var(--h) + 8px); display: flex; align-items: center; justify-content: center; gap: 14px; background: var(--surface-2); border-radius: 18px; padding: 4px; }
 .frame { position: relative; border-radius: 12px; overflow: hidden; background: #2b2f3a; box-shadow: 0 6px 18px rgba(16, 18, 24, 0.18); animation: frameIn 0.5s var(--ease-out) both; }

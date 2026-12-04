@@ -16,6 +16,8 @@ export type StoredRequest = {
   status: Status;
   contact: Contact;
   selection?: Selection;
+  /** Anfrage ist die Bitte um ein kostenloses Probevideo. */
+  trial?: boolean;
   /** Interne Fassung mit Einkauf, Marge, Gewinn. Nur im Admin sichtbar. */
   quote?: InternalQuote;
   consentAt: string;

@@ -30,14 +30,14 @@ export const seedConfig: Config = {
     { id: "training", label: "Schulungsvideos", info: "Wissen verständlich erklärt.", enabled: true },
   ],
   quantity: {
-    short: { min: 0, max: 100, step: 1, default: 10, presets: [5, 10, 30, 100] },
+    short: { min: 0, max: 100, step: 1, default: 7, presets: [7, 10, 30, 100] },
     long: { min: 0, max: 30, step: 1, default: 2, presets: [1, 2, 5, 10] },
     longMinutes: { min: 5, max: 60, step: 5, default: 10, presets: [5, 10, 20, 30] },
     shortInfo: "So viele Kurzvideos möchtest du pro Monat.",
     longInfo: "So viele Langvideos pro Monat, und wie lang jedes fertige Video ungefähr sein soll.",
   },
   shortEffort: [
-    { id: "simple", label: "einfach", example: "Sauber geschnitten, mit Untertiteln und dezenten Einblendungen. Passt zu Aufnahmen, in denen jemand direkt in die Kamera spricht.", cost: 10, enabled: true },
+    { id: "simple", label: "einfach", example: "Sauber geschnitten, mit Untertiteln und dezenten Einblendungen. Passt zu Aufnahmen, in denen jemand direkt in die Kamera spricht.", cost: 10, marginPct: 28.6, enabled: true },
     { id: "medium", label: "mittel", example: "Mehr Rohmaterial, feinerer Schnitt und eine abgestimmte Farbstimmung. Passt zu einem Tag im Betrieb oder zu einer Produktvorstellung.", cost: 20, enabled: true },
     { id: "complex", label: "aufwendig", example: "Viele Szenen, gezielte Übergänge und Grafiken. Passt zu Kampagnen, bei denen jedes Detail sitzen soll.", cost: 35, enabled: true },
     { id: "premium", label: "sehr aufwendig", example: "Maximale Feinarbeit mit starken Untertiteln, Animationen und Vorschaubild. Passt zu Videos, die dein Aushängeschild werden.", cost: 45, enabled: true },
@@ -136,7 +136,7 @@ export const seedConfig: Config = {
     },
   },
   settings: {
-    minMonthly: { enabled: true, value: 100 },
+    minMonthly: { enabled: true, value: 98 },
     startDiscount: { enabled: true, marginReductionPts: 10, minMarginPct: 20 },
     volumeTiers: {
       enabled: false,
@@ -166,6 +166,12 @@ export const seedConfig: Config = {
     navNext: "Weiter",
     navBack: "Zurück",
     navToRequest: "Zur Anfrage",
+    navToTrial: "Zum Probevideo",
+    trialTitle: "Kostenloses Probevideo anfordern",
+    trialIntro: "Du musst dich jetzt noch nicht entscheiden. Wir schneiden zuerst ein Probevideo aus deinem Material, kostenlos und ohne Verpflichtung. Danach entscheidest du, ob wir zusammenarbeiten.",
+    trialSubmit: "Kostenloses Probevideo anfordern",
+    trialPriceNote: "Der Richtwert gilt erst, wenn wir zusammenarbeiten. Das Probevideo kostet nichts.",
+    thanksTrial: "Danke! Wir melden uns per Chat oder Mail und sagen dir, wie du uns dein Material für das Probevideo schickst.",
     priceFrom: "ab",
     priceUnit: "Euro pro Monat",
     pricePerVideo: "entspricht etwa {amount} Euro pro Video",

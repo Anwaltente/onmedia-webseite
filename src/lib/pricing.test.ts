@@ -45,11 +45,18 @@ test("Startrabatt: Marge minus 10 Punkte, nie unter Mindestmarge, nie über der 
   assert.equal(discountedMargin(15, 10, 20), 15, "liegt die Marge schon unter dem Mindestwert, wird sie nicht angehoben");
 });
 
-test("Startwerte Kurzvideos: 10 Stück einfach ergibt ca. 143 Euro Schnitt", () => {
-  const q = computeQuote(seedConfig, sel({ qtyShort: 10 }));
+test("Startwerte Kurzvideos: die Voreinstellung ergibt genau den Mindestpreis von 98 Euro, ohne einen Klick", () => {
+  const q = computeQuote(seedConfig, defaultSelection(seedConfig));
   const edit = q.lines.find((l) => l.key === "edit-short")!;
-  assert.equal(edit.sell, 143);
-  assert.equal(edit.cost, 100);
+  assert.equal(edit.sell, 98);
+  assert.equal(q.monthlySell, 98);
+  assert.equal(q.belowMin, false);
+  assert.equal(seedConfig.settings.minMonthly.value, 98);
+  assert.equal(toPublicQuote(seedConfig, q).monthly, 98);
+});
+
+test("Ein Video weniger als die Voreinstellung liegt unter dem Mindestpreis", () => {
+  assert.equal(computeQuote(seedConfig, sel({ qtyShort: 6 })).belowMin, true);
 });
 
 test("Mindestzusammenarbeit: darunter kein Preis, nur ein Hinweis", () => {
@@ -58,7 +65,7 @@ test("Mindestzusammenarbeit: darunter kein Preis, nur ein Hinweis", () => {
   const pub = toPublicQuote(seedConfig, q);
   assert.equal(pub.monthly, null);
   assert.equal(pub.perVideo, null);
-  assert.ok(pub.hint && pub.hint.includes("100"));
+  assert.ok(pub.hint && pub.hint.includes("98"));
   assert.deepEqual(pub.lines, []);
 });
 

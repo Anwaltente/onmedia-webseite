@@ -29,6 +29,7 @@ export type PublicConfig = {
   delivery: { standardLabel: string; standardInfo: string; express: { enabled: boolean; label: string; info: string } };
   texts: Config["texts"];
   ui: Record<string, string>;
+  trial: { enabled: boolean; label: string; terms: string };
 };
 
 const lvl = (levels: Level[]): PublicLevel[] => levels.filter((l) => l.enabled).map((l) => ({ id: l.id, label: l.label, example: l.example }));
@@ -67,5 +68,6 @@ export function publicConfig(c: Config): PublicConfig {
     },
     texts: { ...c.texts },
     ui: { ...c.ui },
+    trial: { enabled: c.site.promos.trial.enabled, label: c.site.promos.trial.label, terms: c.site.promos.trial.terms },
   };
 }

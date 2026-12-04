@@ -33,8 +33,10 @@ export default function Tracker() {
     const seen = new Set<string>();
     const io = new IntersectionObserver((es) => es.forEach((en) => {
       const id = en.target.id;
-      if (en.isIntersecting && id && !seen.has(id)) { seen.add(id); send({ t: "ev", pid, k: "sec", path, label: id }); }
-    }), { threshold: 0.4 });
+      // Gesehen: 40 % des Abschnitts oder 40 % der Bildschirmhöhe (hohe Abschnitte erreichen nie 40 % ihrer Fläche).
+      const big = en.intersectionRect.height >= window.innerHeight * 0.4;
+      if (en.isIntersecting && id && !seen.has(id) && (en.intersectionRatio >= 0.4 || big)) { seen.add(id); send({ t: "ev", pid, k: "sec", path, label: id }); }
+    }), { threshold: [0, 0.1, 0.2, 0.4, 0.6, 0.8, 1] });
     document.querySelectorAll("main section[id]").forEach((s) => io.observe(s));
 
     window.addEventListener("scroll", onScroll, { passive: true });

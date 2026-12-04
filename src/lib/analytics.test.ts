@@ -77,3 +77,18 @@ test("Aufnahme und Auswertung im Speicher (ohne Datenbank)", async () => {
   assert.equal(s.conf.recent[0].steps.sort().join(), "kinds,quantity,summary");
   assert.equal(s.conf.recent[0].submitted, true);
 });
+
+test("Roboter mit mehreren Klicks in derselben Sekunde werden getrennt ausgewiesen", () => {
+  const at = "2026-12-03T15:23:10.100Z";
+  const click = (id: number, vid: string, label: string) => ({ id, at, pid: "p1", vid, type: "click" as const, label, path: "/" });
+  const rows = {
+    pvs: [pv({ pid: "p1", vid: "bot", dur: 0 }), pv({ pid: "p2", vid: "human", dur: 20 })],
+    evs: [click(1, "bot", "a"), click(2, "bot", "b"), click(3, "bot", "c"), click(4, "human", "a")],
+    confs: [],
+  };
+  const s = buildStats(rows as any, camp, 7);
+  assert.equal(s.totals.sessions, 1);
+  assert.equal(s.totals.bots, 1);
+  assert.equal(s.totals.botPageviews, 1);
+  assert.equal(s.totals.active, 1);
+});

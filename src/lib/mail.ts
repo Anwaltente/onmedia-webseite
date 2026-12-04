@@ -10,7 +10,7 @@ const eur = (n: number) => `${n.toLocaleString("de-DE", { maximumFractionDigits:
 export function requestMailText(r: StoredRequest): string {
   const c = r.contact;
   const out: string[] = [
-    r.kind === "konfigurator" ? "Neue Anfrage aus dem Konfigurator" : "Neue individuelle Anfrage",
+    r.trial ? "Neue Probevideo-Anfrage aus dem Konfigurator" : r.kind === "konfigurator" ? "Neue Anfrage aus dem Konfigurator" : "Neue individuelle Anfrage",
     "",
     `Name: ${c.name}`,
     `Firma: ${c.company || "nicht angegeben"}`,
@@ -44,7 +44,7 @@ export async function sendRequestMail(r: StoredRequest): Promise<{ sent: boolean
         from,
         to: [to],
         reply_to: r.contact.email,
-        subject: `${r.kind === "konfigurator" ? "Anfrage" : "Individuelle Anfrage"} von ${r.contact.name}${r.contact.company ? `, ${r.contact.company}` : ""}`,
+        subject: `${r.trial ? "Probevideo-Anfrage" : r.kind === "konfigurator" ? "Anfrage" : "Individuelle Anfrage"} von ${r.contact.name}${r.contact.company ? `, ${r.contact.company}` : ""}`,
         text: requestMailText(r),
       }),
     });

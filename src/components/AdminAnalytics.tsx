@@ -5,7 +5,7 @@ import { SITE_URL } from "@/lib/site-url";
 type Row = { label: string; count: number };
 type Stats = {
   days: number;
-  totals: { pageviews: number; sessions: number; avgSeconds: number; bounceRate: number; confStarted: number; confSubmitted: number; requests: number };
+  totals: { pageviews: number; sessions: number; active: number; bots: number; botPageviews: number; avgSeconds: number; bounceRate: number; confStarted: number; confSubmitted: number; requests: number };
   series: { day: string; pageviews: number; sessions: number }[];
   pages: { path: string; views: number; avgSeconds: number; avgScroll: number }[];
   channels: { label: string; campaign: boolean; sessions: number; pageviews: number; avgSeconds: number; confStarted: number; requests: number }[];
@@ -18,7 +18,7 @@ type Stats = {
 type Campaign = { slug: string; name: string; target: string; note: string; created: string };
 
 const STEP_NAMES: Record<string, string> = { kinds: "Auswahl Art", quantity: "Menge", effort: "Aufwand", addons: "Extras", publishing: "Veröffentlichung", consulting: "Beratung", onboarding: "Onboarding", delivery: "Lieferung", summary: "Überblick" };
-const SEC_NAMES: Record<string, string> = { "so-laeuft-es": "So läuft es", leistungen: "Leistungen", referenzen: "Referenzen", probevideo: "Probevideo", preise: "Preise", kundenbereich: "Kundenbereich", faq: "FAQ", kontakt: "Kontakt" };
+const SEC_NAMES: Record<string, string> = { start: "Start", "fuer-wen": "Für wen", "so-laeuft-es": "So läuft es", leistungen: "Leistungen", referenzen: "Referenzen", probevideo: "Probevideo", preise: "Preise", zuverlaessigkeit: "Lieferzeit", kundenbereich: "Kundenbereich", faq: "FAQ", export: "Abschluss" };
 const money = (n: number) => `${n.toLocaleString("de-DE")} €`;
 const dur = (s: number) => (s >= 60 ? `${Math.floor(s / 60)} Min. ${s % 60} Sek.` : `${s} Sek.`);
 const when = (iso: string) => new Date(iso).toLocaleString("de-DE", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Berlin" });
@@ -76,12 +76,13 @@ function Overview({ s }: { s: Stats }) {
   const t = s.totals;
   const max = Math.max(1, ...s.series.map((d) => d.pageviews));
   const tiles: [string, string, string?][] = [
-    ["Besucher (Sitzungen)", String(t.sessions)], ["Seitenaufrufe", String(t.pageviews)], ["Ø Verweildauer", dur(t.avgSeconds), "pro Sitzung, nur aktive Zeit"],
+    ["Besucher (Sitzungen)", String(t.sessions)], ["Davon aktiv", String(t.active), "mind. 3 Sek., Klick oder Scroll"], ["Seitenaufrufe", String(t.pageviews)], ["Ø Verweildauer", dur(t.avgSeconds), "pro Sitzung, nur aktive Zeit"],
     ["Absprungrate", `${t.bounceRate} %`, "ein Aufruf, unter 15 Sek., kein Klick"], ["Konfigurator gestartet", String(t.confStarted)], ["Anfragen", String(t.requests), "Konfigurator oder individuell"],
   ];
   return (
     <>
       <div className="an-tiles">{tiles.map(([l, v, h]) => <div key={l} className="an-tile"><small>{l}</small><strong>{v}</strong>{h && <em>{h}</em>}</div>)}</div>
+      {t.bots > 0 && <p className="hint">Als Roboter erkannt und nicht mitgezählt: {t.bots} Besucher mit {t.botPageviews} Aufrufen (mehrere Klicks in derselben Sekunde).</p>}
       <section className="panel">
         <h2>Verlauf</h2>
         <div className="an-series" role="img" aria-label="Seitenaufrufe pro Tag">

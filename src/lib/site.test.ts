@@ -43,7 +43,7 @@ test("Anonymisierte Referenz verrät den Kunden nicht; unveröffentlichte fehlen
 
 test("Öffentlich nirgends alte Flatrate Preise, keine Einkaufswerte", () => {
   const pub = JSON.stringify({ s: publicSite(base()), c: publicConfig(seedConfig) });
-  for (const old of ["399", "699", "1.399", "Festpreis", "—", "–"]) assert.ok(!pub.includes(old), `gefunden: ${old}`);
+  for (const old of ["399", "699", "1.399", "—", "–"]) assert.ok(!pub.includes(old), `gefunden: ${old}`);
   assert.ok(!/"cost"|marginPct/.test(pub));
 });
 

@@ -1,6 +1,5 @@
 import Logo from "./Logo";
 import ThemeToggle from "./ThemeToggle";
-import Timecode from "./Timecode";
 import type { SiteConfig } from "@/lib/site";
 
 /** Kopf mit Banner (falls aktiv), Navigation und immer sichtbarem Hauptbutton. */
@@ -16,7 +15,6 @@ export function SiteHeader({ site, studio }: { site: SiteConfig; studio?: boolea
       <header className="top">
         <div className="top-inner">
           <a className="brand logo-link" href="/" aria-label="ON-Media, zur Startseite"><Logo /><span>ON-Media</span></a>
-          {studio && <span className="file" aria-hidden="true">{site.labels.headerFile}</span>}
           <nav className="site-nav" aria-label="Hauptnavigation">
             <a href="/#so-laeuft-es">{site.labels.navFlow}</a>
             <a href="/#leistungen">{site.labels.navTracks}</a>
@@ -25,8 +23,7 @@ export function SiteHeader({ site, studio }: { site: SiteConfig; studio?: boolea
             <a href="/kunde">{site.labels.navPortal}</a>
           </nav>
           <span className="spacer" />
-          {studio && <Timecode />}
-          <a className="btn small" href="/konfigurator">{site.hero.primary}</a>
+          <a className="btn small ghost top-cta" href="/konfigurator">{site.hero.primary}</a>
           <ThemeToggle />
         </div>
       </header>

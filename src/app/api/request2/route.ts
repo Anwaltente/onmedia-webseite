@@ -1,14 +1,15 @@
 import { clientIp, publicRateLimit } from "@/lib/auth";
 import { requestHooks } from "@/lib/hooks";
 import { sendRequestMail } from "@/lib/mail";
-import { computeV2, normalizeV2 } from "@/lib/pricing-v2";
+import { loadCfg } from "@/lib/konfigurator.store";
+import { computeV3, normalizeV3 } from "@/lib/pricing-v3";
 import { parseContact, saveRequest } from "@/lib/requests";
 
 export const dynamic = "force-dynamic";
 
 const UTM = ["c", "utm_source", "utm_medium", "utm_campaign"];
 
-/** Konfigurator V2: Probevideo-Anfrage (trial) oder direkte Anfrage. Speichert Konfiguration, Preis und Aufwand intern. */
+/** Konfigurator V3: Probevideo-Anfrage (trial) oder direkte Anfrage. Speichert Konfiguration, Preis und Aufwand intern. */
 export async function POST(req: Request) {
   let body: any;
   try { body = await req.json(); } catch { return Response.json({ error: "Ungültige Anfrage." }, { status: 400 }); }
@@ -20,15 +21,16 @@ export async function POST(req: Request) {
   const parsed = parseContact({ ...body?.contact, message: [body?.contact?.message, profile && `Profil oder Kanal: ${profile}`].filter(Boolean).join("\n\n") });
   if (!parsed.ok) return Response.json({ error: parsed.error }, { status: 400 });
 
-  const sel = normalizeV2(body?.selection);
-  const r = computeV2(sel);
+  const cfg = await loadCfg();
+  const sel = normalizeV3(body?.selection, cfg);
+  const r = computeV3(sel, cfg);
   if (r.internal.empty) return Response.json({ error: "Bitte wähle zuerst aus, was du möchtest." }, { status: 400 });
 
   const params = new URLSearchParams(String(body?.source ?? "").slice(0, 300));
   const quelle = UTM.map((k) => params.get(k) && `${k}=${params.get(k)}`).filter(Boolean).join(", ") || "direkt";
   const saved = await saveRequest({
     kind: "konfigurator", trial: body?.trial === true, contact: parsed.contact, quote: r.internal, consentAt: new Date().toISOString(),
-    v2: { sel, effortMinutesPerVideo: r.eff.perVideo, effortMinutesPerMonat: r.eff.perMonth, stufe: r.eff.level, quelle, profil: profile },
+    v2: { sel, white: sel.white, quelle, profil: profile },
   });
   const mail = await sendRequestMail(saved);
   if (!mail.sent) console.warn("Mail nicht gesendet:", mail.reason);

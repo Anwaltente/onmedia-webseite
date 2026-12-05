@@ -1,0 +1,81 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { choiceDeltas, choiceUnits, computeV3, defaultSelV3, normalizeV3 } from "./pricing-v3";
+import { cleanOverride } from "./konfigurator.store";
+
+const SHORT = ["instagram"];
+const LONG = ["youtube"];
+const sel = (o: object = {}) => normalizeV3({ ...defaultSelV3(), ...o });
+const price = (o: object = {}) => computeV3(sel(o)).internal.monthlySell;
+
+test("V3 Beispiele aus der Spezifikation: Kurz und Lang", () => {
+  assert.equal(price({ platforms: SHORT, qtyShort: 7 }), 98);
+  assert.equal(price({ platforms: SHORT, qtyShort: 10 }), 140);
+  assert.equal(price({ platforms: SHORT, qtyShort: 20 }), 280);
+  assert.equal(price({ platforms: SHORT, qtyShort: 30 }), 399); // 420 minus 21
+  assert.equal(price({ platforms: [...SHORT, ...LONG], qtyShort: 7, qtyLong: 1, longMinutes: 10 }), 148);
+  assert.equal(price({ platforms: LONG, qtyLong: 5, longMinutes: 10 }), 250);
+});
+
+test("V3 Langvideo Grundpreis: 14 plus 4 je Minute ab der zweiten", () => {
+  const base = (m: number) => computeV3(sel({ platforms: LONG, qtyLong: 1, longMinutes: m })).internal.lines.find((l) => l.key === "edit-long")!.sell;
+  assert.equal(base(10), 50);
+  assert.equal(base(30), 130);
+  assert.equal(base(60), 250);
+});
+
+test("V3 Optionen und Express", () => {
+  assert.equal(price({ platforms: SHORT, qtyShort: 7, subs: "anim" }), 154);
+  assert.equal(price({ platforms: SHORT, qtyShort: 10, express: true }), 196);
+  assert.equal(price({ platforms: SHORT, qtyShort: 7, consulting: true }), 173);
+  assert.equal(computeV3(sel({ platforms: SHORT, qtyShort: 5 })).internal.belowMin, true);
+  assert.equal(computeV3(sel({ platforms: SHORT, qtyShort: 5 })).pub.monthly, null);
+});
+
+test("V3 Beispiel: 10 Kurz, mehrere Aufnahmen, Untertitel, Ton, Color, Veröffentlichung = 455", () => {
+  assert.equal(price({ platforms: SHORT, qtyShort: 10, multi: true, subs: "std", tone: true, color: true, publish: true }), 455);
+});
+
+test("V3 Mengenrabatt: halb auf Optionen", () => {
+  assert.equal(price({ platforms: SHORT, qtyShort: 30, subs: "anim" }), 633);
+});
+
+test("V3 Langvideo 30 Min mit mehreren Aufnahmen und Ton = 192", () => {
+  assert.equal(price({ platforms: LONG, qtyLong: 1, longMinutes: 30, multi: true, tone: true }), 192);
+});
+
+test("V3 Erster Monat 10 Prozent, Onboarding gestaffelt, erweitert 100", () => {
+  const r = computeV3(sel({ platforms: SHORT, qtyShort: 7 }));
+  assert.equal(r.pub.firstMonth?.monthly, 88);
+  assert.equal(r.internal.onceSell, 50);
+  assert.equal(computeV3(sel({ platforms: SHORT, qtyShort: 30, subs: "anim" })).internal.onceSell, 100); // 633
+  assert.equal(computeV3(sel({ platforms: SHORT, qtyShort: 100, subs: "anim" })).internal.onceSell, 150);
+  assert.equal(computeV3(sel({ platforms: SHORT, qtyShort: 7, onboardingExt: true })).internal.onceSell, 150);
+});
+
+test("V3 Regeln: Erzählschnitt braucht mehrere Aufnahmen, Untertitel nur Kurz, Thumbnails nur Lang, White Label ohne Preisänderung", () => {
+  assert.equal(sel({ platforms: SHORT, effect: "story" }).effect, "calm");
+  assert.equal(sel({ platforms: SHORT, multi: true, effect: "story" }).effect, "story");
+  assert.equal(sel({ platforms: LONG, subs: "std" }).subs, "none");
+  assert.equal(sel({ platforms: SHORT, thumbs: 2 }).thumbs, 0);
+  assert.equal(sel({ platforms: LONG, thumbs: 2 }).thumbs, 2);
+  assert.equal(price({ platforms: SHORT, white: true }), price({ platforms: SHORT }));
+  assert.equal(computeV3(sel({ platforms: [] })).internal.empty, true);
+});
+
+test("V3 Aufpreise je Auswahl und Admin-Prüfung", () => {
+  const d = choiceDeltas(sel({ platforms: SHORT, qtyShort: 10 }));
+  assert.equal(d["subs:anim"], 80);
+  assert.equal(d.express, 56);
+  assert.equal(typeof cleanOverride({ prices: { shortBase: "15" } }), "object");
+  assert.equal(typeof cleanOverride({ prices: { shortBase: "-1" } }), "string");
+});
+
+test("V3 Preis je Video je Auswahl", () => {
+  const u = choiceUnits(sel({ platforms: [...SHORT, ...LONG], qtyShort: 7, qtyLong: 1, longMinutes: 10 }));
+  assert.deepEqual(u["effect:dynamic"], { short: 6, long: 21 });
+  assert.deepEqual(u.express, { short: 5.6, long: 20 });
+  assert.deepEqual(u.publish, { short: 12.5, long: 12.5 });
+  assert.deepEqual(u["subs:anim"], { short: 8, long: 0 });
+  assert.equal(u["thumb:2"].long, 16);
+});

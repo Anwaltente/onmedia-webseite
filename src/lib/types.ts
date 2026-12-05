@@ -212,4 +212,6 @@ export type PublicQuote = {
   onceTotal: number;
   minTermMonths: number | null;
   callLink: string | null;
+  /** Mengenrabatt in Prozent (0 = keiner), wird dem Kunden gezeigt. */
+  volumeDiscountPct?: number;
 };

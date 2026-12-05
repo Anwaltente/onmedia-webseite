@@ -75,12 +75,11 @@ export const AGB_TEXT = [
   "(5) Die Zahlung erfolgt je nach Vereinbarung per Überweisung, SEPA-Lastschrift oder über einen vom Anbieter eingesetzten Zahlungsdienstleister.",
   "(6) Gerät der Kunde mit einer fälligen Zahlung in Verzug, darf der Anbieter nach den gesetzlichen Vorschriften die Bearbeitung bis zum vollständigen Zahlungseingang einstellen. Die Zahlungspflicht des Kunden bleibt davon unberührt.",
 
-  "## § 10 Mindestlaufzeit und Kündigung",
-  "(1) Sofern in der Bestätigung oder im Angebot nichts anderes steht, gilt eine Mindestlaufzeit von {minTermMonths} Monaten ab Vertragsbeginn.",
-  "(2) Nach der Mindestlaufzeit läuft der Vertrag auf unbestimmte Zeit und verlängert sich jeweils um eine weitere Vertragsperiode, wenn er nicht gekündigt wird.",
-  "(3) Beide Parteien können ordentlich zum Ende der Mindestlaufzeit und danach zum Ende jeder Vertragsperiode kündigen. Die Kündigung muss spätestens sieben Tage vor Ablauf der Mindestlaufzeit oder der laufenden Vertragsperiode in Textform erklärt werden, zum Beispiel per E-Mail oder im Kundenbereich. Geht sie später ein, verlängert sich der Vertrag um eine weitere Vertragsperiode.",
-  "(4) Bis zum Vertragsende eingereichte Aufträge werden im Rahmen des Kontingents noch abgeschlossen. Für nicht genutzte Videos gibt es keine Erstattung.",
-  "(5) Das Recht beider Parteien zur außerordentlichen Kündigung aus wichtigem Grund bleibt unberührt.",
+  "## § 10 Vertragslaufzeit und Kündigung",
+  "(1) Der Vertrag läuft auf unbestimmte Zeit und verlängert sich jeweils um eine weitere Vertragsperiode, wenn er nicht gekündigt wird.",
+  "(2) Beide Parteien können ordentlich zum Ende jeder Vertragsperiode kündigen. Die Kündigung muss spätestens sieben Tage vor Ablauf der laufenden Vertragsperiode in Textform erklärt werden, zum Beispiel per E-Mail oder im Kundenbereich. Geht sie später ein, verlängert sich der Vertrag um eine weitere Vertragsperiode.",
+  "(3) Bis zum Vertragsende eingereichte Aufträge werden im Rahmen des Kontingents noch abgeschlossen. Für nicht genutzte Videos gibt es keine Erstattung.",
+  "(4) Das Recht beider Parteien zur außerordentlichen Kündigung aus wichtigem Grund bleibt unberührt.",
 
   "## § 11 Probevideo",
   "(1) Der Anbieter erstellt auf Anfrage ein kostenloses und unverbindliches Probevideo. Ein Anspruch darauf besteht nicht. Der Anbieter bestimmt den Umfang.",

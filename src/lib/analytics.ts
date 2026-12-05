@@ -222,6 +222,15 @@ const EFFORT: Labels = { simple: "einfach", medium: "mittel", complex: "aufwendi
 export function describeSelection(sel: any, labels: Labels = {}): string[] {
   const L = (id: unknown) => labels[String(id)] ?? EFFORT[String(id)] ?? String(id);
   const out: string[] = [];
+  if (sel && Array.isArray(sel.platforms) && "multi" in sel) { // Konfigurator V3
+    out.push(`Plattformen: ${sel.platforms.join(", ") || "keine"}${sel.white ? ", White Label" : ""}`);
+    out.push(`Menge: ${sel.qtyShort} Kurz, ${sel.qtyLong} Lang à ${sel.longMinutes} Min.`);
+    const x = [sel.multi && "mehrere Aufnahmen", sel.effect !== "calm" && `Wirkung ${sel.effect}`, sel.subs !== "none" && `Untertitel ${sel.subs}`, sel.overlay !== "none" && `Einblendungen ${sel.overlay}`,
+      sel.tone && "Ton", sel.music && "Musik", sel.sfx && "Soundeffekte", sel.color && "Color", sel.thumbs > 0 && `${sel.thumbs} Thumbnails`, sel.publish && "Veröffentlichung",
+      sel.clips && "Kurzclips", sel.express && "Express", sel.consulting && "Beratung", sel.onboardingExt && "Onboarding erweitert"].filter(Boolean);
+    if (x.length) out.push(`Dazu: ${x.join(", ")}`);
+    return out;
+  }
   if (sel?.art) { // Konfigurator V2
     if (sel.art !== "long") out.push(`Kurzvideos: ${sel.qtyShort} pro Monat`);
     if (sel.art !== "short") out.push(`Langvideos: ${sel.qtyLong} pro Monat à ${sel.longMinutes} Min.`);

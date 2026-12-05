@@ -1,20 +1,13 @@
-import { KONFIGURATOR as K } from "./konfigurator.config";
+import { KONFIGURATOR as K, type KCfg } from "./konfigurator.config";
 import { waHref } from "./v2-texts";
-import { visibleOptions } from "./pricing-v2";
 
-/** Was der Browser vom Konfigurator V2 bekommt: Beschriftungen und Struktur, nie Preise, Einkauf, Marge oder Minuten. */
-export function publicCatalog() {
+/** Was der Browser vom Konfigurator bekommt: Struktur und Beschriftungen, Mindestpreis. Preise kommen nur als berechnete Beträge vom Server. */
+export function publicCatalog(c: KCfg = K) {
   return {
-    flags: { baukasten: K.flags.AUFWAND_BAUKASTEN, agenturTrigger: K.flags.AGENTUR_VOLUMEN_TRIGGER },
     agenturVolumenAb: K.agenturVolumenAb,
-    minMonthly: K.minMonthly,
+    minMonthly: c.prices.minMonthly,
     defaults: K.defaults,
     quantity: K.quantity,
-    material: K.material.filter((m) => m.enabled).map(({ id, label, info }) => ({ id, label, info })),
-    options: visibleOptions().map(({ id, group, label, info, more, exclusive }) => ({ id, group, label, info, more: !!more, exclusive: exclusive ?? null })),
-    groups: K.groups,
-    looks: K.looks,
-    nutzung: K.nutzung,
     platforms: K.platforms,
     links: { cal: K.links.cal, whatsapp: waHref(K.links.whatsapp, K.links.whatsappText), whatsappProbe: waHref(K.links.whatsapp, K.links.whatsappProbeText) },
     probe: { deadline: K.probe.PROBE_LIEFERFRIST_TEXT, maxSekunden: K.probe.maxSekunden },

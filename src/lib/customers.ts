@@ -151,7 +151,7 @@ export async function createCustomer(input: CustomerInput & { password: string; 
     passwordHash: hashPassword(input.password),
     mustChange: true,
     startDate: input.startDate ?? today(),
-    minTermMonths: input.minTermMonths ?? 3,
+    minTermMonths: input.minTermMonths ?? 0,
     selection: input.selection,
     nextSelection: null,
     nextFrom: null,

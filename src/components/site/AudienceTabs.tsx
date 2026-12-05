@@ -4,7 +4,7 @@ import type { SiteConfig } from "@/lib/site";
 import AgencyBox, { type AgencyLinks } from "@/components/AgencyBox";
 
 /** Zwei Einstiege als Presets, wie im Schnittprogramm. Die Auswahl ändert nur den Inhalt, nichts springt. */
-export default function AudienceTabs({ items: all, links }: { items: SiteConfig["audience"]["items"]; links: AgencyLinks }) {
+export default function AudienceTabs({ items: all, links, agencyT }: { items: SiteConfig["audience"]["items"]; links: AgencyLinks; agencyT: { text: string; cal: string; whatsapp: string } }) {
   // Reihenfolge: Creator, Unternehmen, Agenturen
   const items = ["creator", "business", "agency"].map((id) => all.find((x) => x.id === id)).filter((x): x is SiteConfig["audience"]["items"][number] => !!x);
   const [i, setI] = useState(0);
@@ -31,7 +31,7 @@ export default function AudienceTabs({ items: all, links }: { items: SiteConfig[
         {cur.text && <p className="aud-text">{cur.text}</p>}
         <p className="tags big">{cur.examples.map((e) => <span key={e}>{e}</span>)}</p>
         <a className="btn" href="/konfigurator">{cur.button}</a>
-        {cur.id === "agency" && <AgencyBox ort="fuer-agenturen" links={links} />}
+        {cur.id === "agency" && <AgencyBox ort="fuer-agenturen" links={links} t={agencyT} />}
       </div>
     </div>
   );

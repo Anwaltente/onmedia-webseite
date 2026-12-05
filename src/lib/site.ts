@@ -1,4 +1,5 @@
 import { AGB_TEXT } from "./agb";
+import { TEXT_DEFS } from "./texts";
 /**
  * Webseiten-Inhalte (alles, was kein Preis ist). Liegt als `site` in der Config, damit Entwurf,
  * Veröffentlichen, Versionen und Vorschau für Webseite und Konfigurator gemeinsam funktionieren.
@@ -86,7 +87,7 @@ const ref = (id: string, title: string, client: string, industry: string, since:
 });
 
 /** [Schlüssel, Gruppe, Name im Admin, Standardtext]. Neue Beschriftung = eine Zeile hier, der Admin zeigt sie automatisch. */
-export const LABEL_DEFS: [string, string, string, string][] = [
+const BASE_LABEL_DEFS: [string, string, string, string][] = [
   ["navFlow", "Navigation", "Menü: Ablauf", "Ablauf"], ["navTracks", "Navigation", "Menü: Leistungen", "Leistungen"],
   ["navRefs", "Navigation", "Menü: Referenzen", "Referenzen"], ["navFaq", "Navigation", "Menü: FAQ", "FAQ"],
   ["headerFile", "Navigation", "Dateiname oben", "ON_MEDIA_PROJEKT.seq"],
@@ -284,6 +285,7 @@ export const LABEL_DEFS: [string, string, string, string][] = [
   ["footTerms", "Fußzeile", "Link: AGB", "AGB"],
   ["footPrice", "Fußzeile", "Link: Preis", "Preis berechnen"], ["footCustom", "Fußzeile", "Link: Individuelle Anfrage", "Individuelle Anfrage"],
 ];
+export const LABEL_DEFS: [string, string, string, string][] = [...BASE_LABEL_DEFS, ...TEXT_DEFS];
 
 export const seedSite: SiteConfig = {
   terms: {
@@ -388,7 +390,7 @@ export const seedSite: SiteConfig = {
     ],
     extraTitle: "Was extra kostet",
     extra: ["Weitere Korrekturschleifen", "Express", "Aufwendige Animationen", "Gebärdensprache auf Anfrage"],
-    note: "Mindestlaufzeit {minTermMonths} Monate, ab {minMonthly} Euro im Monat.",
+    note: "Ab {minMonthly} Euro im Monat.",
   },
   faq: {
     title: "Fragen",
@@ -396,7 +398,7 @@ export const seedSite: SiteConfig = {
       { id: "f1", enabled: true, q: "Wie schnell bekomme ich mein Video?", a: "Starter: Entwurf nach {starterFirstDraftHours} Stunden, fertig nach {starterTotalDays} Werktagen. Größere Pakete: {standardHours} Stunden. Express: {expressHours} Stunden gegen Aufpreis. Langvideos: {longDaysPer10Min} Werktage je 10 Minuten. Die Frist startet, wenn dein Material komplett da ist." },
       { id: "f2", enabled: true, q: "Wie viele Korrekturen sind dabei?", a: "{correctionRounds} Korrekturschleife je Video ist inklusive. Das heißt: Du sammelst alle Änderungswünsche zu einem Entwurf und schickst sie gebündelt. Weitere Schleifen und größere Änderungen am Briefing kosten extra, den Preis nennen wir vorab." },
       { id: "f3", enabled: true, q: "Was kostet das?", a: "Der Konfigurator zeigt dir sofort einen Richtwert. Den genauen Preis stimmen wir danach mit dir ab, per Chat oder Mail, ohne Videocall. Verbindlich ist unsere Bestätigung." },
-      { id: "f4", enabled: true, q: "Gibt es eine Mindestabnahme oder Laufzeit?", a: "Ja: ab {minMonthly} Euro im Monat, mindestens {minTermMonths} Monate. Die Menge für den nächsten Vertragsmonat passt du im Kundenbereich an." },
+      { id: "f4", enabled: true, q: "Gibt es eine Mindestabnahme?", a: "Ja: ab {minMonthly} Euro im Monat. Die Menge für den nächsten Vertragsmonat passt du im Kundenbereich an." },
       { id: "f5", enabled: true, q: "Kann ich ein einzelnes Video bestellen?", a: "Kurzvideos gibt es nur im Paket. Für große Einzelprojekte nutzt du die individuelle Anfrage." },
       { id: "f6", enabled: true, q: "Muss ich selbst filmen?", a: "Ja, den Dreh machen wir nicht. Du bekommst eine Anleitung zum Selbstfilmen." },
       { id: "f7", enabled: true, q: "Welche Formate liefert ihr?", a: "Hochkant für Reels, Shorts und TikTok. Querformat für YouTube und Web." },
@@ -430,7 +432,7 @@ export const seedSite: SiteConfig = {
   pricing: {
     title: "Preise und Rahmen",
     lead: "Du buchst eine feste Videomenge pro Monat. Keine Flatrate. Klare Preise, Zusatzkosten stimmen wir vorab mit dir ab.",
-    facts: ["Einstieg ab {minMonthly} Euro im Monat", "Mindestlaufzeit {minTermMonths} Monate", "Der Preis hängt von der Videomenge ab", "Menge für den nächsten Monat im Kundenbereich änderbar"],
+    facts: ["Einstieg ab {minMonthly} Euro im Monat", "Der Preis hängt von der Videomenge ab", "Menge für den nächsten Monat im Kundenbereich änderbar"],
     tiers: [
       { title: "Einstieg", text: "Für kleinere Videomengen. Du testest die Zusammenarbeit mit wenigen Videos im Monat.", button: "Mit wenigen Videos starten" },
       { title: "Regelmäßig", text: "Für Unternehmen und Creator, die jeden Monat feste Videos veröffentlichen.", button: "Menge wählen" },

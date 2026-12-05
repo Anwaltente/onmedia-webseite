@@ -1,0 +1,24 @@
+# Changelog V2 (Branch `v2`, nur Preview)
+
+Zeitangaben: Datum und Uhrzeit (Berlin) der letzten Bearbeitung der jeweiligen Hauptdatei am 05.12.2026. Alles auf Branch `v2`, nichts in Production.
+
+## Teil A: Ablauf in 4 Schritten
+2026-12-05 13:10. `ConfiguratorV2.tsx`, `/konfigurator`. Schritte Art/Menge/Nutzung, Material und Look, Extras, Ergebnis. Voreinstellung 7 Kurzvideos, Look Clean, 98 Euro. Feste untere Leiste mit Preis und Weiter, "Schritt X von 4". Beratung, Onboarding und Lieferung sind Schalter in der Gruppe "Lieferung und Service" (sie ändern den Preis). Aufpreis "+X Euro" bei jedem Schalter. Alte Version unter `/konfiguratorV1` (noindex).
+
+## Teil B: Aufwand als Baukasten (Schalter AUFWAND_BAUKASTEN)
+2026-12-05 13:02. `konfigurator.config.ts`, `pricing-v2.ts`. Keine Frage nach einfach/mittel/aufwendig mehr, Minuten je Option, Stufe wird berechnet (Schwellen 26 und 48 Minuten, in `konfigurator.config.ts`; zuerst 15 und 30, das trieb Preise stark hoch, siehe docs/VERGLEICH_V2.md). Minuten und Stufe verlassen den Server nicht. Aus (`AUFWAND_BAUKASTEN=false`): feste Stufe einfach, nur Bestandsoptionen.
+
+## Teil C: Langvideos
+2026-12-05 13:10. Standard 1 Langvideo (10 Min) statt 2, Menge per Stepper, Aufpreis vor dem Klick sichtbar.
+
+## Teil D: White Label und Agenturen
+2026-12-05 13:05. "White Label" als Nutzung im Konfigurator, Kasten `AgencyBox` direkt darunter und im Ergebnis, ebenso ab 20 Videos pro Monat (Schalter AGENTUR_VOLUMEN_TRIGGER, Standard an). Agenturen-Reiter auf der Startseite. Ursache der 7 Klicks ohne Auswahl: "White Label" gab es nur als Demo-Schalter im Startseiten-Studio, nicht im Konfigurator.
+
+## Teil E: Ergebnis und Probevideo
+2026-12-05 13:10 und 13:08 (Danke-Seite). Preis, Zusammenfassung in höchstens 4 Zeilen, Satz "Unverbindlich ...", Probevideo-Formular (Name, E-Mail, optional Profil), daneben Direkt anfragen, Gespräch, WhatsApp (bei White Label gleichwertig nebeneinander). `/api/request2` speichert Konfiguration, Preis, Aufwand je Video und Monat, Stufe, Quelle, Profil. Danke-Seite: nächster Schritt mit WhatsApp und Frist aus `PROBE_LIEFERFRIST_TEXT`. Schnellpfad `?pfad=schnell` (auch `?probe=1` und `/individuelle-anfrage?probe=1`).
+
+## Teil F: Startseite mobil
+2026-12-05 13:05. Hero mit Preisanker "ab 98 Euro im Monat", zwei Buttons, feste Leiste mit Probevideo und Preis berechnen, Reihenfolge Hero, Probevideo, So läuft es (3 Schritte), Referenzen (gekürzt), Für wen, Leistungen, Preise, Lieferzeit, FAQ, Abschluss. Tippflächen mindestens 44 px.
+
+## Teil G: Messung
+2026-12-05 13:07. Neue Ereignisse über den vorhandenen Mechanismus (`evt`, Art `evt`): konfigStepView, konfigOptionToggle (serverseitig, mit Minuten), konfigPresetSelect, konfigResultView, probeClick, probeSubmitSuccess/Error, directSubmitSuccess/Error, whatsappClick, calClick, whiteLabelSelect, stickyBarClick. Abschnitte laufen weiter über das bestehende `sec`-Ereignis (neue Abschnitts-IDs `probevideo`, `so-laeuft-es`). Klickliste zeigt alle Klicks ab 1 (`analytics.ts`, `top(clicks, 40)`, keine Schwelle). Ereignistabelle im Admin und im PDF-Bericht. In Preview-Versionen wird nicht gemessen.

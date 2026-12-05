@@ -8,7 +8,7 @@ import { SiteFooter, SiteHeader } from "@/components/site/SiteChrome";
 import FlowShowcase from "@/components/site/FlowShowcase";
 import HeroLoop from "@/components/site/HeroLoop";
 import MiniEstimate from "@/components/site/MiniEstimate";
-import { fromPerVideo } from "@/lib/pricing-v2";
+import { fromPerVideo } from "@/lib/pricing-v3";
 import TrackLink from "@/components/TrackLink";
 import { V2, waHref } from "@/lib/v2-texts";
 import { KONFIGURATOR as K } from "@/lib/konfigurator.config";
@@ -53,7 +53,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
       <section className="hero v2" id="start" key="hero">
         <div className="wrap hero-grid">
           <div className="hero-copy">
-            <h1>{V2.hero.headline(fromPerVideo(K))}<span className="h1-sub">{V2.hero.monthly(K.minMonthly)}</span></h1>
+            <h1>{V2.hero.headline(fromPerVideo(K))}<span className="h1-sub">{V2.hero.monthly(K.prices.minMonthly)}</span></h1>
             <p className="lead">{V2.hero.sub}</p>
             <div className="hero-cta">
               <TrackLink className="btn hero-primary" href="/konfigurator" name="probeClick" data={{ ort: "hero" }}>{V2.hero.probeBtnLong}</TrackLink>
@@ -72,7 +72,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
             {teaser && <a className="ps-img" href="#referenzen" aria-label={`${teaser.client || teaser.title}: zu den Referenzen`}><img src={V2.heroLoop.posterSmall} alt="" width={480} height={720} loading="lazy" decoding="async" /><span><b>{V2.proof.client}</b>{V2.proof.line}</span></a>}
             <ul className="ps-logos" aria-label="Kunden">{V2.proof.logos.map((l) => <li key={l.name}>{l.src ? <img src={l.src} alt={l.name} loading="lazy" /> : l.name}</li>)}</ul>
           </div>
-          <p className="hero-foot">{V2.hero.footnote(K.minMonthly)}</p>
+          <p className="hero-foot">{V2.hero.footnote(K.prices.minMonthly)}</p>
         </div>
       </section>
     ),
@@ -156,7 +156,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
               </div>
             ))}
           </div>
-          <MiniEstimate min={Math.max(1, q.min)} max={q.max} label={site.hero.miniLabel} note={site.hero.miniNote} button={site.hero.miniButton} minMonthly={K.minMonthly} L={L} />
+          <MiniEstimate min={Math.max(1, q.min)} max={q.max} label={site.hero.miniLabel} note={site.hero.miniNote} button={site.hero.miniButton} minMonthly={K.prices.minMonthly} L={L} />
           <p className="fine">{site.pricing.note} <a href="/individuelle-anfrage">{L.pricingCustom}</a></p>
         </div>
       </section>

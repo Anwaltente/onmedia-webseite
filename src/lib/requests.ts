@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import { kv } from "./store";
 import type { InternalQuote, Selection } from "./types";
-import type { SelV2 } from "./pricing-v2";
+import type { SelV3 } from "./pricing-v3";
 
 /** Anfragen speichern, lesen, Status ändern, als CSV ausgeben. */
 
@@ -20,7 +20,7 @@ export type StoredRequest = {
   /** Anfrage ist die Bitte um ein kostenloses Probevideo. */
   trial?: boolean;
   /** Konfigurator V2: Auswahl und interner Aufwand (Minuten und Stufe sieht nur ON-Media). */
-  v2?: { sel: SelV2; effortMinutesPerVideo: number; effortMinutesPerMonat: number; stufe: string; quelle: string; profil: string };
+  v2?: { sel: SelV3; white: boolean; quelle: string; profil: string };
   /** Interne Fassung mit Einkauf, Marge, Gewinn. Nur im Admin sichtbar. */
   quote?: InternalQuote;
   consentAt: string;

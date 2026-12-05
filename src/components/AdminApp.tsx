@@ -136,7 +136,7 @@ function Panel({ onLogout }: { onLogout: () => void }) {
       </div>
       {msg && <p className={`msg ${msg.bad ? "error" : "ok"}`} role="status">{msg.text}</p>}
       <div className="tabs" role="tablist">
-        {([["site", "Webseite"], ["config", "Konfigurator"], ["v2", "Konfigurator V2"], ["sim", "Preis-Simulator"], ["requests", "Anfragen"], ["customers", "Kunden"], ["stats", "Statistik"], ["versions", "Versionen"]] as [Tab, string][]).map(([id, label]) => (
+        {([["site", "Webseite"], ["config", "Konfigurator"], ["v2", "Konfigurator V3"], ["sim", "Preis-Simulator"], ["requests", "Anfragen"], ["customers", "Kunden"], ["stats", "Statistik"], ["versions", "Versionen"]] as [Tab, string][]).map(([id, label]) => (
           <button key={id} role="tab" className="tab" aria-selected={tab === id} onClick={() => setTab(id)}>{label}</button>
         ))}
       </div>

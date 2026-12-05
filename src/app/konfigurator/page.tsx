@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import ConfiguratorV2 from "@/components/ConfiguratorV2";
+import ConfiguratorV3 from "@/components/ConfiguratorV3";
 import { getPublished } from "@/lib/config-store";
 import { loadCfg } from "@/lib/konfigurator.store";
 import { publicCatalog } from "@/lib/konfigurator.public";
-import { defaultSelV2, normalizeV2 } from "@/lib/pricing-v2";
+import { defaultSelV3, normalizeV3 } from "@/lib/pricing-v3";
 import { publicSite } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
@@ -14,16 +14,16 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: seo.title, description: seo.description, alternates: { canonical: "/konfigurator" } };
 }
 
-/** Konfigurator V2. Der Kurzweg (Schritt 1, dann Ergebnis) gilt nur bei White Label. Die alte Version liegt unter /konfiguratorV1. */
+/** Konfigurator V3 (feste Preise, Alltagsfragen, Kurz und Lang aus den Plattformen). Die alte Version liegt unter /konfiguratorV1. */
 export default async function Konfigurator({ searchParams }: { searchParams: Promise<{ n?: string; preview?: string }> }) {
   const { n, preview } = await searchParams;
   if (preview === "1") redirect("/konfiguratorV1?preview=1");
   const c = await getPublished();
   const cfg = await loadCfg();
   const cat = publicCatalog(cfg);
-  const initial = defaultSelV2(cfg);
+  const initial = defaultSelV3(cfg);
   const num = Math.round(Number(n));
-  if (Number.isFinite(num) && num > 0) initial.qtyShort = num;
+  if (Number.isFinite(num) && num > 0) { initial.qtyShort = num; }
   const ui = { next: c.ui.navNext, back: c.ui.navBack, unit: c.ui.priceUnit, from: c.ui.priceFrom, consent: c.texts.consent, disclaimer: c.texts.disclaimer };
-  return <ConfiguratorV2 cat={cat} initial={normalizeV2(initial, cfg)} ui={ui} />;
+  return <ConfiguratorV3 cat={cat} initial={normalizeV3(initial, cfg)} ui={ui} />;
 }

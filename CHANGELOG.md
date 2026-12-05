@@ -36,3 +36,10 @@ Zeitangaben: Datum und Uhrzeit (Berlin) der letzten Bearbeitung der jeweiligen H
 - Richtwert-Rechner vom Hero in den Abschnitt Preise verschoben (nutzt /api/quote2).
 - Timeline unten repariert: Springen und Abspielen scrollen jetzt sofort statt weich.
 - Mindestlaufzeit steht bewusst nicht in der Fußnote (vorher komplett entfernt).
+
+## Konfigurator V3 (2026-12-05, Branch v2)
+- Neue Preislogik nach `Konfigurator_V3_Preislogik.md`: feste Verkaufspreise, keine Einkaufspreise, Margen, Stufen oder Aufwandsminuten. Code in `src/lib/pricing-v3.ts`, Preise in `src/lib/konfigurator.config.ts`, Tests mit allen Beispielen der Datei in `pricing-v3.test.ts`.
+- Neue Schritte: Für wen (White Label ändert den Preis nicht), Wo soll das Video laufen (Plattformen bestimmen Kurz- und Langtopf), Material und Wirkung, Text und Grafik, Ton, Bild, Lieferung und Service, Ergebnis. Alltagsfragen mit Erklärtext, Aufpreis an jeder Antwort.
+- Mengenrabatt (voll auf Grundpreis, halb auf Optionen) und Erstmonatsrabatt 10 Prozent werden im Ergebnis gezeigt. Onboarding Pflicht, gestaffelt nach Monatspreis.
+- Admin-Reiter "Konfigurator V3": alle Preise als Zahlenfelder, mit Zurücksetzen. Das Hinzufügen eigener Optionen entfällt (die Struktur ist jetzt fest).
+- Offen laut Datei: Frage nach der Länge des Rohmaterials, LinkedIn und Facebook als Plattformen.

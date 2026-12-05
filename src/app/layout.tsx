@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
-import { getPublished } from "@/lib/config-store";
 import { SITE_URL } from "@/lib/site-url";
 import Tracker from "@/components/Tracker";
 
@@ -21,18 +20,18 @@ export const viewport: Viewport = {
 };
 
 // Setzt hell oder dunkel vor dem ersten Zeichnen, damit nichts aufblitzt.
-const themeScript = (def: string) => `try{var t=localStorage.getItem('om-theme');if(!t){t=${JSON.stringify(def)};if(t==='system')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}document.documentElement.dataset.theme=t}catch(e){}`;
+// Dunkel ist immer Standard. Hell nur, wenn der Besucher es selbst gewählt hat (Schlüssel om-theme2; der alte om-theme wird bewusst ignoriert).
+const themeScript = `try{if(localStorage.getItem('om-theme2')==='light')document.documentElement.dataset.theme='light'}catch(e){}`;
 
 export const dynamic = "force-dynamic";
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const def = (await getPublished()).site.design.defaultTheme;
   return (
-    <html lang="de" suppressHydrationWarning>
+    <html lang="de" data-theme="dark" suppressHydrationWarning>
       <head>
         <link rel="preload" href="/fonts/Switzer-400.woff" as="font" type="font/woff" crossOrigin="anonymous" />
         <link rel="preload" href="/fonts/Switzer-600.woff" as="font" type="font/woff" crossOrigin="anonymous" />
-        <script dangerouslySetInnerHTML={{ __html: themeScript(def) }} />
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body suppressHydrationWarning>{children}<Tracker /></body>
     </html>

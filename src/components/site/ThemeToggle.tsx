@@ -8,7 +8,7 @@ export default function ThemeToggle() {
   const toggle = () => {
     const next = dark ? "light" : "dark";
     document.documentElement.dataset.theme = next;
-    try { localStorage.setItem("om-theme", next); } catch { /* ohne Speicher, kein Problem */ }
+    try { localStorage.setItem("om-theme2", next); } catch { /* ohne Speicher, kein Problem */ }
     setDark(!dark);
   };
   return (

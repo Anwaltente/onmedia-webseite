@@ -7,7 +7,7 @@ const ROWS: { name: string; what: string; time: string; when: string }[] = [
   { name: "om_kunde", what: "Hält dich im Kundenbereich angemeldet.", time: "24 Stunden", when: "Nur nach deiner Anmeldung im Kundenbereich." },
   { name: "om_cutter", what: "Hält Cutter im Cutter Bereich angemeldet.", time: "24 Stunden", when: "Nur nach der Anmeldung eines Cutters." },
   { name: "om_admin", what: "Hält uns im Admin Bereich angemeldet.", time: "8 Stunden", when: "Nur nach der Anmeldung im Admin Bereich." },
-  { name: "om-theme (lokaler Speicher, kein Cookie)", what: "Merkt sich, ob du die helle oder dunkle Ansicht gewählt hast.", time: "bis du ihn löschst", when: "Nur, wenn du die Ansicht selbst umschaltest." },
+  { name: "om-theme2 (lokaler Speicher, kein Cookie)", what: "Merkt sich, ob du die helle oder dunkle Ansicht gewählt hast.", time: "bis du ihn löschst", when: "Nur, wenn du die Ansicht selbst umschaltest." },
 ];
 
 export default function CookieInfo() {

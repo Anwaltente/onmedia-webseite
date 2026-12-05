@@ -101,7 +101,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
               {site.stats.map((x) => <div key={x.id}><dt>{x.label}</dt><dd>{x.value}</dd>{x.asOf && <small>Stand {x.asOf}</small>}</div>)}
             </dl>
           )}
-          <ReferenceTabs refs={site.references.slice(0, 3)} channels={site.instagram.slice(0, 4)} L={L} />
+          <ReferenceTabs refs={site.references} channels={site.instagram} L={L} />
           {site.testimonials.length > 0 && (
             <div className="quotes">
               {site.proof.testimonialsTitle && <h3>{site.proof.testimonialsTitle}</h3>}

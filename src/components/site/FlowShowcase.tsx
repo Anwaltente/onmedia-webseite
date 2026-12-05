@@ -6,18 +6,20 @@ type Step = { title: string; time: string; text: string; points: string[] };
 /** Ablauf als animierte Strecke: Die Linie füllt sich beim Scrollen, jeder Schritt blendet ein und zeigt eine kleine Szene. */
 export default function FlowShowcase({ steps }: { steps: Step[] }) {
   const refs = useRef<(HTMLLIElement | null)[]>([]);
+  const [armed, setArmed] = useState(false);
   const [on, setOn] = useState<boolean[]>(() => steps.map(() => false));
   useEffect(() => {
+    setArmed(true);
     if (matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) { setOn(steps.map(() => true)); return; }
     const io = new IntersectionObserver((es) => es.forEach((e) => {
       if (e.isIntersecting) { const i = refs.current.indexOf(e.target as HTMLLIElement); if (i >= 0) setOn((o) => o.map((v, k) => v || k === i)); }
-    }), { threshold: 0.35 });
+    }), { threshold: 0, rootMargin: "0px 0px -15% 0px" });
     refs.current.forEach((el) => el && io.observe(el));
     return () => io.disconnect();
   }, [steps]);
   const reached = on.lastIndexOf(true);
   return (
-    <ol className="fs" style={{ ["--n" as string]: steps.length, ["--reach" as string]: reached + 1 }}>
+    <ol className="fs" data-armed={armed} style={{ ["--n" as string]: steps.length, ["--reach" as string]: reached + 1 }}>
       {steps.map((s, i) => (
         <li key={s.title} ref={(el) => { refs.current[i] = el; }} className="fs-step" data-on={on[i]}>
           <span className="fs-dot" aria-hidden="true">{i + 1}</span>

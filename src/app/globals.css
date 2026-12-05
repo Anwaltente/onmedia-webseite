@@ -1287,33 +1287,33 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; }
 .ps-logos img { max-height: 28px; width: auto; }
 .hero-foot { margin: 12px 0 0; font-size: 12.5px; color: var(--mute); }
 /* Ablauf */
-.fs { list-style: none; margin: 24px 0 0; padding: 0 0 0 0; display: grid; gap: 22px; position: relative; }
-.fs::before { content: ""; position: absolute; left: 19px; top: 8px; bottom: 8px; width: 2px; background: var(--line); }
-.fs::after { content: ""; position: absolute; left: 19px; top: 8px; width: 2px; height: calc((100% - 16px) * var(--reach, 0) / var(--n, 3)); background: var(--accent); transition: height .8s ease; }
-.fs-step { position: relative; padding-left: 52px; opacity: 0; transform: translateY(18px); transition: opacity .6s, transform .6s; }
-.fs-step[data-on="true"] { opacity: 1; transform: none; }
-.fs-dot { position: absolute; left: 0; top: 0; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; background: var(--bg); border: 2px solid var(--line); transition: background .4s, border-color .4s, color .4s; }
+.fs { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 14px; position: relative; }
+.fs::before { content: ""; position: absolute; left: 13px; top: 8px; bottom: 8px; width: 2px; background: var(--line); }
+.fs::after { content: ""; position: absolute; left: 13px; top: 8px; width: 2px; height: calc((100% - 16px) * var(--reach, 0) / var(--n, 3)); background: var(--accent); transition: height .8s ease; }
+.fs-step { position: relative; padding-left: 40px; transition: opacity .6s, transform .6s; }
+.fs[data-armed="true"] .fs-step:not([data-on="true"]) { opacity: 0; transform: translateY(18px); }
+.fs-dot { position: absolute; left: 0; top: 0; width: 28px; height: 28px; font-size: 14px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; background: var(--bg); border: 2px solid var(--line); transition: background .4s, border-color .4s, color .4s; }
 .fs-step[data-on="true"] .fs-dot { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
-.fs-card { display: grid; gap: 16px; padding: 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
-@media (min-width: 760px) { .fs-card { grid-template-columns: 220px 1fr; align-items: center; } }
+.fs-card { display: grid; gap: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
+@media (min-width: 760px) { .fs-card { grid-template-columns: 170px 1fr; align-items: center; } }
 .fs-copy small { color: var(--accent); font-weight: 700; letter-spacing: .04em; text-transform: uppercase; font-size: 12px; }
-.fs-copy h3 { margin: 4px 0 8px; font-size: clamp(20px, 5vw, 26px); }
-.fs-copy p { margin: 0 0 10px; } .fs-copy ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; color: var(--mute); }
-.fs-scene { position: relative; height: 130px; border-radius: 12px; background: var(--surface-2); border: 1px dashed var(--line); overflow: hidden; display: grid; place-items: center; }
+.fs-copy h3 { margin: 2px 0 6px; font-size: clamp(18px, 4.4vw, 22px); }
+.fs-copy p { margin: 0 0 8px; font-size: 15px; } .fs-copy ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; color: var(--mute); }
+.fs-scene { position: relative; height: 96px; border-radius: 12px; background: var(--surface-2); border: 1px dashed var(--line); overflow: hidden; display: grid; place-items: center; }
 .fs-file { position: absolute; width: 38px; height: 48px; border-radius: 6px; background: var(--accent-soft); border: 1.5px solid var(--accent); top: -60px; }
 .fs-file.f1 { left: 22%; } .fs-file.f2 { left: 44%; } .fs-file.f3 { left: 66%; }
 .fs-drop { position: absolute; bottom: 14px; left: 14%; right: 14%; height: 26px; border: 2px dashed var(--accent); border-radius: 8px; }
 [data-on="true"] .fs-file { animation: fs-fall 1.6s ease-in infinite; } [data-on="true"] .f2 { animation-delay: .35s; } [data-on="true"] .f3 { animation-delay: .7s; }
-@keyframes fs-fall { 0% { top: -60px; opacity: 0; } 20% { opacity: 1; } 70%, 100% { top: 62px; opacity: 1; } 100% { opacity: 0; } }
-.fs-track { position: absolute; left: 12px; right: 12px; top: 36px; height: 34px; display: flex; gap: 4px; }
+@keyframes fs-fall { 0% { top: -60px; opacity: 0; } 20% { opacity: 1; } 70%, 100% { top: 44px; opacity: 1; } 100% { opacity: 0; } }
+.fs-track { position: absolute; left: 12px; right: 12px; top: 26px; height: 26px; display: flex; gap: 4px; }
 .fs-track i { flex: 1; border-radius: 6px; background: var(--accent-soft); border: 1px solid var(--accent); transform: scaleX(0); transform-origin: left; }
 [data-on="true"] .fs-track i { animation: fs-cut 2.4s ease-out infinite; } [data-on="true"] .c2 { animation-delay: .3s; } [data-on="true"] .c3 { animation-delay: .6s; }
 @keyframes fs-cut { 0% { transform: scaleX(0); } 40%, 85% { transform: scaleX(1); } 100% { transform: scaleX(1); opacity: .4; } }
-.fs-ph { position: absolute; top: 28px; bottom: 44px; width: 2px; background: var(--accent); left: 12px; }
+.fs-ph { position: absolute; top: 20px; bottom: 34px; width: 2px; background: var(--accent); left: 12px; }
 [data-on="true"] .fs-ph { animation: fs-ph 2.4s linear infinite; } @keyframes fs-ph { from { left: 12px; } to { left: calc(100% - 14px); } }
 .fs-badge { position: absolute; bottom: 12px; padding: 4px 12px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-weight: 800; font-size: 14px; }
 .fs-done { width: 62px; height: 62px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: var(--accent-ink); transform: scale(.6); }
 [data-on="true"] .fs-done { animation: fs-pop .7s cubic-bezier(.3,1.6,.5,1) forwards; } @keyframes fs-pop { to { transform: scale(1); } }
 .fs-cal { position: absolute; bottom: 12px; display: flex; gap: 6px; } .fs-cal i { width: 26px; height: 8px; border-radius: 4px; background: var(--line); } .fs-cal i:nth-child(-n+3) { background: var(--accent); }
-@media (prefers-reduced-motion: reduce) { .fs-step, .fs::after { transition: none; } [data-on="true"] .fs-file, [data-on="true"] .fs-track i, [data-on="true"] .fs-ph, [data-on="true"] .fs-done { animation: none; } .fs-track i, .fs-done { transform: none; } .fs-file { top: 40px; } }
+@media (prefers-reduced-motion: reduce) { .fs-step, .fs::after { transition: none; } [data-on="true"] .fs-file, [data-on="true"] .fs-track i, [data-on="true"] .fs-ph, [data-on="true"] .fs-done { animation: none; } .fs-track i, .fs-done { transform: none; } .fs-file { top: 30px; } }
 .mini { margin-top: 22px; max-width: 520px; }

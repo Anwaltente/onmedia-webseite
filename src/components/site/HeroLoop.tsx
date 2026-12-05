@@ -17,9 +17,17 @@ export default function HeroLoop() {
     io.observe(box.current);
     return () => io.disconnect();
   }, [src]);
+  const move = (e: React.PointerEvent) => {
+    const r = box.current!.getBoundingClientRect();
+    setPos(Math.min(100, Math.max(0, ((e.clientX - r.left) / r.width) * 100)));
+  };
   const img = <picture><source media="(max-width: 600px)" srcSet={posterSmall} /><img src={poster} alt="" width={900} height={1350} fetchPriority="low" decoding="async" draggable={false} /></picture>;
   return (
-    <div className="hl" ref={box} style={{ ["--pos" as string]: `${pos}%` }}>
+    <div
+      className="hl" ref={box} style={{ ["--pos" as string]: `${pos}%` }}
+      onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); move(e); }}
+      onPointerMove={(e) => { if (e.currentTarget.hasPointerCapture(e.pointerId)) move(e); }}
+    >
       <div className="hl-layer hl-after">
         {img}
         {src && load ? <video className="hl-video" src={src} poster={poster} muted loop autoPlay playsInline preload="none" aria-hidden="true" /> : null}

@@ -47,7 +47,7 @@ export default function Dock({ items, cta, trial }: { items: Item[]; cta: string
     let raf = 0, last = performance.now();
     const stop = () => setPlaying(false);
     const tick = (now: number) => {
-      scrollBy(0, ((now - last) / 1000) * 150); last = now;
+      scrollBy({ top: ((now - last) / 1000) * 150, behavior: "instant" }); last = now;
       if (innerHeight + scrollY >= document.documentElement.scrollHeight - 2) return stop();
       raf = requestAnimationFrame(tick);
     };
@@ -59,7 +59,7 @@ export default function Dock({ items, cta, trial }: { items: Item[]; cta: string
   const seek = (clientX: number) => {
     const r = track.current!.getBoundingClientRect();
     const f = Math.min(1, Math.max(0, (clientX - r.left) / r.width));
-    scrollTo({ top: f * (document.documentElement.scrollHeight - innerHeight), behavior: "auto" });
+    scrollTo({ top: f * (document.documentElement.scrollHeight - innerHeight), behavior: "instant" });
   };
 
   // Die zwei Buttons erscheinen über der Leiste, aber nur wenn kein anderer Button dieser Art gerade im Bild ist.

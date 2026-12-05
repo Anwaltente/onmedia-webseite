@@ -28,3 +28,11 @@ Zeitangaben: Datum und Uhrzeit (Berlin) der letzten Bearbeitung der jeweiligen H
 - Konfigurator: kein Look und keine Beispielclips mehr. Material steht auf der Seite Schnitt. Jede Kategorie (Schnitt, Text und Grafik, Ton, Bild, Lieferung und Service) hat eine eigene Seite, alle Elemente immer sichtbar, kein "Mehr". Kurzweg (Schritt 1, dann Ergebnis) nur bei White Label. Thumbnail statt Vorschaubild, bei Langvideos 1 bis 3 wählbar. Beschreibung (optional) im Formular.
 - Admin: neuer Reiter "Konfigurator V2" (Elemente ändern, ausblenden, hinzufügen, Preise, Minuten, Stufengrenzen). Gespeichert in der Datenbank unter `konfigurator:v2`, wirkt sofort. Ohne Speichern gelten die Werte aus `konfigurator.config.ts`.
 - Mindestlaufzeit entfernt: Texte, FAQ, Preisfakten, AGB § 10 (neu: Vertragslaufzeit und Kündigung), Konfigurator, Kundenbereich (Standard 0 Monate). Gespeicherte Texte in der Live-Datenbank müssen beim Livegang mit `npm run live-config` angepasst werden.
+
+## V2 Hero und Ablauf (2026-12-05, Branch v2)
+- Hero neu: "ab 14 € pro Video" als Hauptargument, "Oder ab 98 € im Monat" klein darunter; Probevideo als einziger Hauptbutton, Preis berechnen als Zweitbutton; Chips, Vorher/Nachher-Loop (Platzhalter bis zum echten Video in `V2.heroLoop.src`), Mini-Ablauf, Beweisleiste mit Driftbrothers und Kundennamen (Logos als Text, bis Dateien da sind).
+- Navigation: "Preis berechnen" als Outline-Button, Timecode und Dateilabel entfernt.
+- Ablauf animiert (FlowShowcase): Linie füllt sich beim Scrollen, kleine Szenen je Schritt, ausführlichere Texte; respektiert reduzierte Bewegung.
+- Richtwert-Rechner vom Hero in den Abschnitt Preise verschoben (nutzt /api/quote2).
+- Timeline unten repariert: Springen und Abspielen scrollen jetzt sofort statt weich.
+- Mindestlaufzeit steht bewusst nicht in der Fußnote (vorher komplett entfernt).

@@ -164,3 +164,9 @@ export function optionDeltas(sel: SelV2, c: KCfg = K): Record<string, number> {
   }
   return out;
 }
+
+/** "ab X Euro pro Video": Grundpreis eines einfachen Kurzvideos aus der Konfiguration. */
+export function fromPerVideo(c: KCfg = K): number {
+  const b = c.base.short.simple;
+  return roundTo(sellPrice(b.cost, marginFor(b.cost, c.marginTable, b.marginPct)), c.rounding);
+}

@@ -5,7 +5,10 @@ import { publicConfig } from "@/lib/sanitize";
 import { defaultSelection } from "@/lib/seed";
 import { publicSite, type HomeSectionId } from "@/lib/site";
 import { SiteFooter, SiteHeader } from "@/components/site/SiteChrome";
-import FlowStrip from "@/components/site/FlowStrip";
+import FlowShowcase from "@/components/site/FlowShowcase";
+import HeroLoop from "@/components/site/HeroLoop";
+import MiniEstimate from "@/components/site/MiniEstimate";
+import { fromPerVideo } from "@/lib/pricing-v2";
 import TrackLink from "@/components/TrackLink";
 import { V2, waHref } from "@/lib/v2-texts";
 import { KONFIGURATOR as K } from "@/lib/konfigurator.config";
@@ -48,13 +51,28 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
   const sections: Record<HomeSectionId, React.ReactNode> = {
     hero: (
       <section className="hero v2" id="start" key="hero">
-        <div className="wrap">
-          <h1>{V2.hero.headline(K.minMonthly)}</h1>
-          <p className="lead">{site.hero.sub}</p>
-          <div className="cta-row hero-cta">
-            <TrackLink className="btn" href="/konfigurator" name="konfigStart" data={{ ort: "hero" }}>{V2.hero.priceBtn}</TrackLink>
-            <TrackLink className="btn ghost" href="/konfigurator" name="probeClick" data={{ ort: "hero" }}>{V2.hero.probeBtn}</TrackLink>
+        <div className="wrap hero-grid">
+          <div className="hero-copy">
+            <h1>{V2.hero.headline(fromPerVideo(K))}<span className="h1-sub">{V2.hero.monthly(K.minMonthly)}</span></h1>
+            <p className="lead">{V2.hero.sub}</p>
+            <div className="hero-cta">
+              <TrackLink className="btn hero-primary" href="/konfigurator" name="probeClick" data={{ ort: "hero" }}>{V2.hero.probeBtnLong}</TrackLink>
+              <TrackLink className="btn ghost" href="/konfigurator" name="konfigStart" data={{ ort: "hero" }}>{V2.hero.priceBtn}</TrackLink>
+            </div>
+            <p className="hero-norisk">{V2.hero.noRisk}</p>
+            <ul className="hero-chips">{V2.hero.chips.map((c) => <li key={c}>{c}</li>)}</ul>
           </div>
+          <div className="hero-visual">
+            <HeroLoop />
+            <ol className="hero-mini">{V2.hero.mini.map((m, i) => <li key={m}><b>{i + 1}</b>{m}</li>)}</ol>
+          </div>
+        </div>
+        <div className="wrap">
+          <div className="proof-strip">
+            {teaser && <a className="ps-img" href="#referenzen" aria-label={`${teaser.client || teaser.title}: zu den Referenzen`}><img src={V2.heroLoop.posterSmall} alt="" width={480} height={720} loading="lazy" decoding="async" /><span><b>{V2.proof.client}</b>{V2.proof.line}</span></a>}
+            <ul className="ps-logos" aria-label="Kunden">{V2.proof.logos.map((l) => <li key={l.name}>{l.src ? <img src={l.src} alt={l.name} loading="lazy" /> : l.name}</li>)}</ul>
+          </div>
+          <p className="hero-foot">{V2.hero.footnote(K.minMonthly)}</p>
         </div>
       </section>
     ),
@@ -65,7 +83,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
     ),
     flow: (
       <section className="sec flow-sec" id="so-laeuft-es" key="flow">
-        <div className="wrap"><h2>{site.flow.title}</h2><FlowStrip steps={site.flow.steps} more={L.flowMore} /></div>
+        <div className="wrap"><h2>{V2.flow.title}</h2><p className="lead">{V2.flow.lead}</p><FlowShowcase steps={V2.flow.steps} /></div>
       </section>
     ),
     services: (
@@ -115,7 +133,6 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
               <h2>{site.trial.title}</h2>
               <p className="lead">{site.trial.lead}</p>
             </div>
-            {teaser && <a className="tt-img" href="#referenzen" aria-label={`${teaser.client || teaser.title}: zu den Referenzen`}><img src={teaser.thumb} alt={teaser.client || teaser.title} loading="lazy" /><span>{teaser.client || teaser.title}</span></a>}
             <p className="tb-note">{site.promos.trial.terms}</p>
             <div className="tb-foot">
               <TrackLink className="btn" href="/konfigurator" name="probeClick" data={{ ort: "abschnitt" }}>{site.trial.button}</TrackLink>
@@ -139,6 +156,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
               </div>
             ))}
           </div>
+          <MiniEstimate min={Math.max(1, q.min)} max={q.max} label={site.hero.miniLabel} note={site.hero.miniNote} button={site.hero.miniButton} minMonthly={K.minMonthly} L={L} />
           <p className="fine">{site.pricing.note} <a href="/individuelle-anfrage">{L.pricingCustom}</a></p>
         </div>
       </section>

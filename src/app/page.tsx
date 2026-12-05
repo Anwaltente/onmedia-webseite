@@ -7,7 +7,6 @@ import { publicSite, type HomeSectionId } from "@/lib/site";
 import { SiteFooter, SiteHeader } from "@/components/site/SiteChrome";
 import FlowStrip from "@/components/site/FlowStrip";
 import TrackLink from "@/components/TrackLink";
-import VideoEmbed, { ytThumb } from "@/components/site/VideoEmbed";
 import { V2, waHref } from "@/lib/v2-texts";
 import { KONFIGURATOR as K } from "@/lib/konfigurator.config";
 import ServiceTracks from "@/components/site/ServiceTracks";
@@ -38,7 +37,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
   const ORDER: HomeSectionId[] = ["hero", "trial", "flow", "proof", "audience", "services", "pricing", "reliability", "portal", "faq", "cta"];
   const rank = (id: HomeSectionId) => (ORDER.includes(id) ? ORDER.indexOf(id) : ORDER.length);
   const shown = site.sections.filter((x) => (x.id !== "proof" || hasProof) && (x.id !== "trial" || site.promos.trial.enabled)).sort((a, b) => rank(a.id) - rank(b.id));
-  const teaser = site.references.find((r) => r.videoUrl);
+  const teaser = site.references.find((r) => r.id === "driftbrothers" && r.thumb) ?? site.references.find((r) => r.thumb);
   const L = site.labels;
   const DOCK: Record<HomeSectionId, [string, string]> = {
     hero: ["start", L.dockHero], audience: ["fuer-wen", L.dockAudience], flow: ["so-laeuft-es", L.dockFlow], services: ["leistungen", L.dockServices],
@@ -54,7 +53,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
           <p className="lead">{site.hero.sub}</p>
           <div className="cta-row hero-cta">
             <TrackLink className="btn" href="/konfigurator" name="konfigStart" data={{ ort: "hero" }}>{V2.hero.priceBtn}</TrackLink>
-            <TrackLink className="btn ghost" href="/konfigurator?pfad=schnell" name="probeClick" data={{ ort: "hero" }}>{V2.hero.probeBtn}</TrackLink>
+            <TrackLink className="btn ghost" href="/konfigurator" name="probeClick" data={{ ort: "hero" }}>{V2.hero.probeBtn}</TrackLink>
           </div>
         </div>
       </section>
@@ -116,10 +115,10 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
               <h2>{site.trial.title}</h2>
               <p className="lead">{site.trial.lead}</p>
             </div>
-            {teaser && <div className="tt-video"><VideoEmbed url={teaser.videoUrl} title={teaser.title} thumb={teaser.thumb || ytThumb(teaser.videoUrl)} L={L} /></div>}
+            {teaser && <a className="tt-img" href="#referenzen" aria-label={`${teaser.client || teaser.title}: zu den Referenzen`}><img src={teaser.thumb} alt={teaser.client || teaser.title} loading="lazy" /><span>{teaser.client || teaser.title}</span></a>}
             <p className="tb-note">{site.promos.trial.terms}</p>
             <div className="tb-foot">
-              <TrackLink className="btn" href="/konfigurator?pfad=schnell" name="probeClick" data={{ ort: "abschnitt" }}>{site.trial.button}</TrackLink>
+              <TrackLink className="btn" href="/konfigurator" name="probeClick" data={{ ort: "abschnitt" }}>{site.trial.button}</TrackLink>
             </div>
           </div>
         </div>
@@ -179,7 +178,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
     ),
     cta: (
       <section className="sec" id="export" key="cta">
-        <div className="wrap"><ExportPanel title={site.cta.title} primary={site.cta.primary} secondary={site.cta.secondary} secondaryHref={site.promos.trial.enabled ? "/konfigurator?pfad=schnell" : "/individuelle-anfrage"} L={L} contact={{ email: site.contact.email, whatsapp: site.contact.whatsapp, bookingUrl: site.contact.bookingUrl }} /></div>
+        <div className="wrap"><ExportPanel title={site.cta.title} primary={site.cta.primary} secondary={site.cta.secondary} secondaryHref={site.promos.trial.enabled ? "/konfigurator" : "/individuelle-anfrage"} L={L} contact={{ email: site.contact.email, whatsapp: site.contact.whatsapp, bookingUrl: site.contact.bookingUrl }} /></div>
       </section>
     ),
   };

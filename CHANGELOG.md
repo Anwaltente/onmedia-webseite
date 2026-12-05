@@ -22,3 +22,9 @@ Zeitangaben: Datum und Uhrzeit (Berlin) der letzten Bearbeitung der jeweiligen H
 
 ## Teil G: Messung
 2026-12-05 13:07. Neue Ereignisse über den vorhandenen Mechanismus (`evt`, Art `evt`): konfigStepView, konfigOptionToggle (serverseitig, mit Minuten), konfigPresetSelect, konfigResultView, probeClick, probeSubmitSuccess/Error, directSubmitSuccess/Error, whatsappClick, calClick, whiteLabelSelect, stickyBarClick. Abschnitte laufen weiter über das bestehende `sec`-Ereignis (neue Abschnitts-IDs `probevideo`, `so-laeuft-es`). Klickliste zeigt alle Klicks ab 1 (`analytics.ts`, `top(clicks, 40)`, keine Schwelle). Ereignistabelle im Admin und im PDF-Bericht. In Preview-Versionen wird nicht gemessen.
+
+## Überarbeitung 2026-12-05 (nach erstem Test)
+- Startseite: Leiste unten wieder als Timeline (auch am Handy). "Gratis Probevideo" und "Preis berechnen" erscheinen darüber, nur wenn kein anderer dieser Buttons im Bild ist. Oben als Referenz nur das Kundenbild (Red Bull Driftbrothers), Klick scrollt zu den Referenzen. Keine Videos mehr oben.
+- Konfigurator: kein Look und keine Beispielclips mehr. Material steht auf der Seite Schnitt. Jede Kategorie (Schnitt, Text und Grafik, Ton, Bild, Lieferung und Service) hat eine eigene Seite, alle Elemente immer sichtbar, kein "Mehr". Kurzweg (Schritt 1, dann Ergebnis) nur bei White Label. Thumbnail statt Vorschaubild, bei Langvideos 1 bis 3 wählbar. Beschreibung (optional) im Formular.
+- Admin: neuer Reiter "Konfigurator V2" (Elemente ändern, ausblenden, hinzufügen, Preise, Minuten, Stufengrenzen). Gespeichert in der Datenbank unter `konfigurator:v2`, wirkt sofort. Ohne Speichern gelten die Werte aus `konfigurator.config.ts`.
+- Mindestlaufzeit entfernt: Texte, FAQ, Preisfakten, AGB § 10 (neu: Vertragslaufzeit und Kündigung), Konfigurator, Kundenbereich (Standard 0 Monate). Gespeicherte Texte in der Live-Datenbank müssen beim Livegang mit `npm run live-config` angepasst werden.

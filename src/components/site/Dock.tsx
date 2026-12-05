@@ -62,7 +62,25 @@ export default function Dock({ items, cta, trial }: { items: Item[]; cta: string
     scrollTo({ top: f * (document.documentElement.scrollHeight - innerHeight), behavior: "auto" });
   };
 
+  // Die zwei Buttons erscheinen über der Leiste, aber nur wenn kein anderer Button dieser Art gerade im Bild ist.
+  const [ctaVisible, setCtaVisible] = useState(false);
+  useEffect(() => {
+    const els = [...document.querySelectorAll<HTMLElement>(".hero-cta a, .tb-foot a, #export .btn")];
+    const inView = new Set<Element>();
+    const io = new IntersectionObserver((es) => {
+      es.forEach((e) => (e.isIntersecting ? inView.add(e.target) : inView.delete(e.target)));
+      setCtaVisible(inView.size === 0);
+    });
+    els.forEach((e) => io.observe(e));
+    return () => io.disconnect();
+  }, []);
+
   return (
+    <>
+    <div className="dock-ctas" data-show={ctaVisible} aria-hidden={!ctaVisible}>
+      <a className="btn small dock-cta dock-trial" tabIndex={ctaVisible ? 0 : -1} href="/konfigurator" onClick={() => { evt("stickyBarClick", { ziel: "probe" }); evt("probeClick", { ort: "leiste" }); }}>{trial}</a>
+      <a className="btn small ghost dock-cta" tabIndex={ctaVisible ? 0 : -1} href="/konfigurator" onClick={() => evt("stickyBarClick", { ziel: "preis" })}>{cta}</a>
+    </div>
     <div className="dock" role="region" aria-label="Seiten-Timeline">
       <button className="dock-play" aria-pressed={playing} aria-label={playing ? "Anhalten" : "Seite abspielen"} onClick={() => !reducedMotion() && setPlaying((v) => !v)}>
         {playing ? <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor" /></svg> : <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M7 4l13 8-13 8z" fill="currentColor" /></svg>}
@@ -78,8 +96,7 @@ export default function Dock({ items, cta, trial }: { items: Item[]; cta: string
       <nav className="dock-jump" aria-label="Abschnitte">
         {segs.map((s) => <a key={s.id} href={`#${s.id}`} className="sr-only">{s.label}</a>)}
       </nav>
-      <a className="btn small dock-cta dock-trial" href="/konfigurator?pfad=schnell" onClick={() => { evt("stickyBarClick", { ziel: "probe" }); evt("probeClick", { ort: "leiste" }); }}>{trial}</a>
-      <a className="btn small ghost dock-cta" href="/konfigurator" onClick={() => evt("stickyBarClick", { ziel: "preis" })}>{cta}</a>
     </div>
+    </>
   );
 }

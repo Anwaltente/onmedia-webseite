@@ -146,7 +146,7 @@ export const seedConfig: Config = {
       ],
     },
     rounding: "euro",
-    minTerm: { enabled: true, months: 3 },
+    minTerm: { enabled: false, months: 0 },
     videoCall: { enabled: false, thresholdEur: 2000, link: "" },
   },
   marginTable: [

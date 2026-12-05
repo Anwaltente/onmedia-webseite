@@ -47,3 +47,25 @@ test("Öffentlicher Katalog enthält weder Minuten noch Einkauf noch Marge", asy
   const s = JSON.stringify(publicCatalog());
   for (const w of ["minutes", "cost", "marginPct", "fixed", "effort"]) assert.ok(!s.includes(`"${w}"`), w);
 });
+
+test("Thumbnail: Kurzvideo immer eines, Langvideo wählbar 1 bis 3", () => {
+  const price = (p: Partial<ReturnType<typeof defaultSelV2>>) => computeV2(normalizeV2({ ...defaultSelV2(), options: ["thumb"], ...p })).internal.monthlySell;
+  assert.equal(price({ thumbLong: 3 }), price({ thumbLong: 1 }), "bei reinen Kurzvideos egal");
+  const both = (n: number) => price({ art: "both", thumbLong: n });
+  assert.ok(both(2) > both(1) && both(3) > both(2));
+  assert.equal(normalizeV2({ thumbLong: 9 }).thumbLong, 3);
+});
+
+test("Admin-Änderungen: Prüfung und Wirkung auf den Preis", async () => {
+  const { applyOverride, cleanOverride } = await import("./konfigurator.store");
+  const base = { groups: K.groups, options: K.options };
+  assert.equal(typeof cleanOverride({ ...base, options: [{ id: "x", group: "cut", label: "A", perVideo: true }] }), "string", "ohne Preis abgelehnt");
+  assert.equal(typeof cleanOverride({ ...base, options: [{ id: "cut", group: "nix", label: "A", fixed: 1 }] }), "string", "falsche Kategorie");
+  const o = cleanOverride({ ...base, options: [...K.options, { id: "neu_1", group: "cut", label: "Neu", info: "", minutes: 3, fixed: 7, perVideo: true }] });
+  assert.equal(typeof o, "object");
+  const cfg = applyOverride(o as any);
+  const sel = normalizeV2({ ...defaultSelV2(cfg), options: ["neu_1"] }, cfg);
+  assert.deepEqual(sel.options, ["neu_1"]);
+  assert.equal(computeV2(sel, cfg).internal.monthlySell, 98 + 7 * 7);
+  assert.equal(computeV2(normalizeV2({ options: ["neu_1"] })).internal.monthlySell, 98, "Standard kennt die Option nicht");
+});

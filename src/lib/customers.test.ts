@@ -106,7 +106,7 @@ test("Änderungswunsch für den Folgemonat wird erst dann zum Paket", async () =
 });
 
 test("Kündigung: zu früh abgelehnt, danach einmal möglich, Admin kann zurücknehmen", async () => {
-  const early = (await make({ startDate: new Date().toISOString().slice(0, 10) })) as any;
+  const early = (await make({ startDate: new Date().toISOString().slice(0, 10), minTermMonths: 3 })) as any;
   const r1 = await requestCancel(early.customer.id);
   assert.equal(r1.ok, false);
   const old = (await make({ startDate: "2020-01-01" })) as any;

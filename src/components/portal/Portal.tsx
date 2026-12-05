@@ -311,8 +311,8 @@ export function PortalDashboard({ L, cfg, customer: c, period, earliest, mayCanc
             <div className="pt-body">
               <dl className="pt-facts">
                 <div><dt>{L.pStart}</dt><dd>{deDate(c.startDate)}</dd></div>
-                <div><dt>{L.pTermEnd}</dt><dd>{c.minTermMonths} {c.minTermMonths === 1 ? "Monat" : "Monate"}</dd></div>
-                <div><dt>{L.pCancelFrom}</dt><dd>{deDate(earliest)}</dd></div>
+                {c.minTermMonths > 0 && <div><dt>{L.pTermEnd}</dt><dd>{c.minTermMonths} {c.minTermMonths === 1 ? "Monat" : "Monate"}</dd></div>}
+                {c.minTermMonths > 0 && <div><dt>{L.pCancelFrom}</dt><dd>{deDate(earliest)}</dd></div>}
               </dl>
               {cancelled ? (
                 <p className="callout">{f(L.pCancelDone, { date: deDate(c.cancelRequestedOn!) })}</p>

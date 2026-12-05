@@ -1,6 +1,7 @@
 import { clientIp, publicRateLimit } from "@/lib/auth";
 import { requestHooks } from "@/lib/hooks";
 import { sendRequestMail } from "@/lib/mail";
+import { loadCfg } from "@/lib/konfigurator.store";
 import { computeV2, normalizeV2 } from "@/lib/pricing-v2";
 import { parseContact, saveRequest } from "@/lib/requests";
 
@@ -20,8 +21,9 @@ export async function POST(req: Request) {
   const parsed = parseContact({ ...body?.contact, message: [body?.contact?.message, profile && `Profil oder Kanal: ${profile}`].filter(Boolean).join("\n\n") });
   if (!parsed.ok) return Response.json({ error: parsed.error }, { status: 400 });
 
-  const sel = normalizeV2(body?.selection);
-  const r = computeV2(sel);
+  const cfg = await loadCfg();
+  const sel = normalizeV2(body?.selection, cfg);
+  const r = computeV2(sel, cfg);
   if (r.internal.empty) return Response.json({ error: "Bitte wähle zuerst aus, was du möchtest." }, { status: 400 });
 
   const params = new URLSearchParams(String(body?.source ?? "").slice(0, 300));

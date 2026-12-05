@@ -18,8 +18,10 @@ export type OptionDef = {
   cost?: number;
   marginPct?: number;
   fixed?: number;
-  /** Bleibt unter "Mehr", wenn die Gruppe mehr als 4 Schalter hat. */
-  more?: boolean;
+  /** Im Admin ausgeblendet = nicht im Konfigurator. */
+  enabled?: boolean;
+  /** Auswahl 1 bis n je Langvideo (zum Beispiel Thumbnails). Kurzvideos haben immer eines. */
+  longCount?: number;
   /** Gehört zu den Optionen, die der Schalter AUFWAND_BAUKASTEN=aus weiter zeigt (Bestand). */
   legacy?: boolean;
   /** Wirkt pro Video (true) oder einmal pro Monat. */
@@ -70,7 +72,6 @@ export const KONFIGURATOR = {
   rounding: "euro" as "euro" | "half",
   volumeTiers: [{ fromVideos: 30, discountPct: 5 }, { fromVideos: 60, discountPct: 10 }, { fromVideos: 100, discountPct: 15 }],
   startDiscount: { marginReductionPts: 10, minMarginPct: 20 },
-  minTermMonths: 3,
   consulting: { cost: 50, marginPct: 30 },
   express: { cost: 20, marginPct: 40 },
   publishing: { cost: 10, marginPct: 20, minutesPerPlatform: 2 },
@@ -91,14 +92,14 @@ export const KONFIGURATOR = {
     { id: "sub_anim", group: "text", label: "Untertitel Wort für Wort animiert", info: "Passend zu deiner Marke.", minutes: 8, cost: 8, perVideo: true, legacy: true, exclusive: "sub" },
     { id: "title_anim", group: "text", label: "Titel und Grafik Animation", info: "Bewegte Titel und Grafiken.", minutes: 10, cost: 7, perVideo: true, legacy: true },
     { id: "name_tag", group: "text", label: "Namenseinblendung", info: "Name und Funktion im Bild.", minutes: 3, cost: 3, perVideo: true, legacy: true },
-    { id: "logo", group: "text", label: "Logo Intro oder Outro", info: "Dein Logo am Anfang oder Ende.", minutes: 4, fixed: fx(4), perVideo: true, more: true },
+    { id: "logo", group: "text", label: "Logo Intro oder Outro", info: "Dein Logo am Anfang oder Ende.", minutes: 4, fixed: fx(4), perVideo: true },
     { id: "tone_clean", group: "sound", label: "Ton bereinigen", info: "Rauschen und Lautstärke ausgleichen.", minutes: 3, fixed: fx(3), perVideo: true },
     { id: "music", group: "sound", label: "Musik auswählen", info: "Passende Musik für dein Video.", minutes: 3, fixed: fx(3), perVideo: true },
     { id: "sounddesign", group: "sound", label: "Sounddesign", info: "Musik, Effekte und sauberer Ton.", minutes: 10, cost: 5, marginPct: 20, perVideo: true, legacy: true },
     { id: "voiceover", group: "sound", label: "Voiceover schneiden", info: "Gesprochenen Text sauber einpassen.", minutes: 5, fixed: fx(5), perVideo: true },
     { id: "color", group: "image", label: "Farbkorrektur", info: "Einheitliche Farbstimmung.", minutes: 5, cost: 5, marginPct: 20, perVideo: true, legacy: true },
     { id: "look", group: "image", label: "Farblook", info: "Ein eigener Look für alle Videos.", minutes: 8, fixed: fx(8), perVideo: true },
-    { id: "thumb", group: "image", label: "Vorschaubild", info: "Das Bild, bevor jemand dein Video antippt.", minutes: 5, cost: 5, marginPct: 20, perVideo: true, legacy: true },
+    { id: "thumb", group: "image", label: "Thumbnail", info: "Das Bild, bevor jemand dein Video antippt. Bei Langvideos wählst du 1, 2 oder 3 pro Video.", minutes: 5, cost: 5, marginPct: 20, perVideo: true, legacy: true, longCount: 3 },
     { id: "publish", group: "delivery", label: "Veröffentlichung", info: "Wir laden hoch, Titel und Text inklusive.", minutes: 0, cost: 10, marginPct: 20, perVideo: true, legacy: true },
     { id: "express", group: "delivery", label: "Express", info: "Schnellere Lieferung.", minutes: 0, cost: 20, marginPct: 40, perVideo: true, legacy: true },
     { id: "consulting", group: "delivery", label: "Beratung mit KI", info: "Fahrplan, was du wann posten solltest. Monatlich.", minutes: 0, cost: 50, marginPct: 30, perVideo: false, legacy: true, service: "consulting" },
@@ -136,3 +137,5 @@ export const KONFIGURATOR = {
     whatsappProbeText: "Hallo, ich komme von onmedia-edit.de und möchte Material für mein Probevideo schicken.",
   },
 };
+
+export type KCfg = typeof KONFIGURATOR;

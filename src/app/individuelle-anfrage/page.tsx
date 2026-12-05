@@ -18,7 +18,7 @@ export default async function Individuell({ searchParams }: { searchParams: Prom
   const site = publicSite(c);
   const { texts, ui } = c;
   // Das Probevideo ist immer das Ergebnis des Konfigurators, alte Links führen dorthin.
-  if (probe === "1" && site.promos.trial.enabled) redirect("/konfigurator?pfad=schnell");
+  if (probe === "1" && site.promos.trial.enabled) redirect("/konfigurator?probe=1");
   const trial = false;
   return (
     <SitePage site={site}>

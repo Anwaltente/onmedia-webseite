@@ -17,7 +17,7 @@ import { botVisitors, buildStats, listCampaigns, store } from "../src/lib/analyt
 import { getPublished } from "../src/lib/config-store";
 
 const hours = Math.max(1, Number(process.argv[2]) || 24);
-const STEPS: Record<string, string> = { kinds: "1 Art der Videos", quantity: "2 Menge", effort: "3 Aufwand", addons: "4 Extras", publishing: "5 Veröffentlichung", consulting: "6 Beratung", onboarding: "7 Onboarding", delivery: "8 Lieferung", summary: "9 Zusammenfassung", art: "V2 1 Art und Menge", look: "V2 2 Material und Look", extras: "V2 3 Extras", result: "V2 4 Ergebnis" };
+const STEPS: Record<string, string> = { kinds: "1 Art der Videos", quantity: "2 Menge", effort: "3 Aufwand", addons: "4 Extras", publishing: "5 Veröffentlichung", consulting: "6 Beratung", onboarding: "7 Onboarding", delivery: "8 Lieferung", summary: "9 Zusammenfassung" };
 const SECS: Record<string, string> = { start: "Start", "fuer-wen": "Für wen", "so-laeuft-es": "So läuft es", leistungen: "Leistungen", referenzen: "Referenzen", probevideo: "Probevideo", preise: "Preise", zuverlaessigkeit: "Lieferzeit", kundenbereich: "Kundenbereich", faq: "FAQ", export: "Abschluss" };
 
 const esc = (s: unknown) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
@@ -72,8 +72,7 @@ async function main() {
   <div class="cols"><section><h2>Verweildauer pro Besucher</h2>${bars(dwell)}</section><section><h2>Scrolltiefe der Startseite (pro Aufruf)</h2>${bars(scroll)}</section></div>
   <section><h2>Seiten</h2>${table(["Seite", "Aufrufe", "Ø Sek.", "Ø Scroll %"], s.pages.map((p) => [p.path, p.views, p.avgSeconds, p.avgScroll]))}</section>
   <div class="cols"><section><h2>Gesehene Abschnitte der Startseite</h2>${bars(s.sections.map((x) => [SECS[x.label] ?? x.label, x.count] as [string, number]), Math.max(1, t.sessions))}</section>
-  <section><h2>Klicks (alle, ab 1)</h2>${bars(s.clicks.map((x) => [x.label, x.count] as [string, number]))}</section></div>
-  <section><h2>Benannte Ereignisse</h2>${table(["Ereignis", "Anzahl"], s.events.map((x) => [x.label, x.count]))}</section>
+  <section><h2>Klicks</h2>${bars(s.clicks.map((x) => [x.label, x.count] as [string, number]))}</section></div>
   <div class="cols"><section><h2>Geräte</h2>${bars(s.devices.map((x) => [x.label, x.count] as [string, number]))}</section><section><h2>Länder</h2>${bars(s.countries.map((x) => [x.label, x.count] as [string, number]))}</section></div>
   <section><h2>Konfigurator</h2><div class="cols"><div><p><b>Erreichte Schritte</b> (Sitzungen)</p>${bars(s.conf.steps.sort((a, b) => a.id.localeCompare(b.id)).map((x) => [STEPS[x.id] ?? x.id, x.count] as [string, number]).sort((a, b) => a[0].localeCompare(b[0])), Math.max(1, t.confStarted))}</div>
   <div><p><b>Gewählt</b></p>${bars([...s.conf.kinds, ...s.conf.effort, ...s.conf.options].map((x) => [x.label, x.count] as [string, number]))}<p class="note">Ø Preis in der Auswahl: ${s.conf.avgMonthly === null ? "–" : `${s.conf.avgMonthly} Euro pro Monat`}</p></div></div></section>

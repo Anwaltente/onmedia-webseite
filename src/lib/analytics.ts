@@ -165,8 +165,8 @@ export async function record(body: any, vid: string, country: string, host: stri
   } else if (type === "leave" && idOk(body.pid)) {
     await st.leave(body.pid, num(body.dur, 6 * 3600), num(body.scroll, 100));
   } else if (type === "ev" && idOk(body.pid)) {
-    const kind = body.k === "sec" ? "sec" : body.k === "submit" ? "submit" : body.k === "evt" ? "evt" : "click";
-    await st.addEv({ at, pid: body.pid, vid, type: kind, label: clip(body.label, kind === "evt" ? 160 : 80), path: clip(body.path, 120) });
+    const kind = body.k === "sec" ? "sec" : body.k === "submit" ? "submit" : "click";
+    await st.addEv({ at, pid: body.pid, vid, type: kind, label: clip(body.label, 80), path: clip(body.path, 120) });
   } else if (type === "conf" && idOk(body.cid)) {
     const sel = body.sel && typeof body.sel === "object" ? body.sel : {};
     if (JSON.stringify(sel).length > 4000) return;
@@ -222,14 +222,6 @@ const EFFORT: Labels = { simple: "einfach", medium: "mittel", complex: "aufwendi
 export function describeSelection(sel: any, labels: Labels = {}): string[] {
   const L = (id: unknown) => labels[String(id)] ?? EFFORT[String(id)] ?? String(id);
   const out: string[] = [];
-  if (sel?.art) { // Konfigurator V2
-    if (sel.art !== "long") out.push(`Kurzvideos: ${sel.qtyShort} pro Monat`);
-    if (sel.art !== "short") out.push(`Langvideos: ${sel.qtyLong} pro Monat à ${sel.longMinutes} Min.`);
-    out.push(`Material ${sel.material}, Look ${sel.look}`);
-    if (Array.isArray(sel.types) && sel.types.length) out.push(`Nutzung: ${sel.types.join(", ")}`);
-    if (Array.isArray(sel.options) && sel.options.length) out.push(`Dazu: ${sel.options.join(", ")}${sel.platforms?.length ? ` (${sel.platforms.join(", ")})` : ""}`);
-    return out;
-  }
   if (sel?.kinds?.short) out.push(`Kurzvideos: ${sel.qtyShort} pro Monat, Aufwand ${L(sel.effortShort)}`);
   if (sel?.kinds?.long) out.push(`Langvideos: ${sel.qtyLong} pro Monat à ${sel.longMinutes} Min., Aufwand ${L(sel.effortLong)}`);
   if (Array.isArray(sel?.types) && sel.types.length) out.push(`Art: ${sel.types.map(L).join(", ")}`);
@@ -246,13 +238,6 @@ export function describeSelection(sel: any, labels: Labels = {}): string[] {
   if (sel?.express) opts.push("Express");
   if (opts.length) out.push(`Dazu: ${opts.join(", ")}`);
   return out;
-}
-
-/** Benannte Ereignisse: Label "name|ort=hero|preis=98". Gezählt wird nach Name und erstem Merkmal (ohne Zahlen). */
-export function eventKey(label: string): string {
-  const [name, ...kv] = label.split("|");
-  const pick = ["ort", "ziel", "option", "schritt", "look"].map((k) => kv.find((x) => x.startsWith(k + "="))).find(Boolean);
-  return pick ? `${name} · ${pick.split("=")[1]}` : name;
 }
 
 export type Stats = ReturnType<typeof buildStats>;
@@ -330,11 +315,9 @@ export function buildStats(rows: Rows, campaigns: Campaign[], days: number, labe
   for (const c of campaigns) if (!channels.has(c.name)) channels.set(c.name, { label: c.name, campaign: true, sessions: 0, pageviews: 0, dur: [], conf: 0, submitted: 0 });
 
   const clicks = new Map<string, number>();
-  const named = new Map<string, number>();
   const sections = new Map<string, Set<string>>();
   for (const e of evs) {
     if (e.type === "click") bump(clicks, e.label);
-    if (e.type === "evt") bump(named, eventKey(e.label));
     if (e.type === "sec") { const s = sections.get(e.label) ?? new Set(); s.add(e.vid); sections.set(e.label, s); }
   }
   const dev = new Map<string, number>(); const country = new Map<string, number>();
@@ -371,8 +354,7 @@ export function buildStats(rows: Rows, campaigns: Campaign[], days: number, labe
     series: [...perDay.entries()].map(([day, v]) => ({ day, ...v })),
     pages: [...pages.entries()].sort((a, b) => b[1].views - a[1].views).slice(0, 15).map(([path, x]) => ({ path, views: x.views, avgSeconds: avg(x.dur), avgScroll: avg(x.scroll) })),
     channels: [...channels.values()].sort((a, b) => b.sessions - a.sessions).map((c) => ({ label: c.label, campaign: c.campaign, sessions: c.sessions, pageviews: c.pageviews, avgSeconds: avg(c.dur), confStarted: c.conf, requests: c.submitted })),
-    clicks: top(clicks, 40),
-    events: top(named, 60),
+    clicks: top(clicks, 12),
     sections: [...sections.entries()].map(([label, s]) => ({ label, count: s.size })).sort((a, b) => b.count - a.count),
     devices: top(dev), countries: top(country, 8),
     conf: {

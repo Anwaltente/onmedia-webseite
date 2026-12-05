@@ -1,7 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { reducedMotion, useScrollProgress } from "./useScroll";
-import { evt } from "@/lib/track";
 
 type Item = { id: string; label: string };
 type Seg = Item & { left: number; width: number };
@@ -10,7 +9,7 @@ type Seg = Item & { left: number; width: number };
  * Mini-Sequenz am unteren Rand: Jede Sektion ist ein Clip, der Playhead zeigt, wo du auf der Seite bist.
  * Klick oder Ziehen springt, Play scrollt von allein. Rechts bleibt der Hauptbutton immer erreichbar.
  */
-export default function Dock({ items, cta, trial }: { items: Item[]; cta: string; trial: string }) {
+export default function Dock({ items, cta }: { items: Item[]; cta: string }) {
   const p = useScrollProgress();
   const [segs, setSegs] = useState<Seg[]>([]);
   const [active, setActive] = useState(items[0]?.id);
@@ -78,8 +77,7 @@ export default function Dock({ items, cta, trial }: { items: Item[]; cta: string
       <nav className="dock-jump" aria-label="Abschnitte">
         {segs.map((s) => <a key={s.id} href={`#${s.id}`} className="sr-only">{s.label}</a>)}
       </nav>
-      <a className="btn small dock-cta dock-trial" href="/konfigurator?pfad=schnell" onClick={() => { evt("stickyBarClick", { ziel: "probe" }); evt("probeClick", { ort: "leiste" }); }}>{trial}</a>
-      <a className="btn small ghost dock-cta" href="/konfigurator" onClick={() => evt("stickyBarClick", { ziel: "preis" })}>{cta}</a>
+      <a className="btn small dock-cta" href="/konfigurator">{cta}</a>
     </div>
   );
 }

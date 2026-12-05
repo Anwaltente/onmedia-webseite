@@ -8,15 +8,3 @@ export function send(data: Record<string, unknown>): void {
 }
 
 export const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(9)), (b) => b.toString(36).padStart(2, "0")).join("").slice(0, 16);
-
-let pid = "";
-/** Der Tracker meldet hier die Kennung des aktuellen Seitenaufrufs. */
-export const setPid = (p: string) => { pid = p; };
-export const getPid = () => pid;
-
-/** Benanntes Ereignis, z. B. evt("probeClick", { ort: "hero" }). Nutzt den vorhandenen Mechanismus, keine neuen Cookies. */
-export function evt(name: string, data: Record<string, string | number | boolean | null> = {}): void {
-  if (!pid) return;
-  const label = [name, ...Object.entries(data).map(([k, v]) => `${k}=${String(v).slice(0, 30)}`)].join("|");
-  send({ t: "ev", pid, k: "evt", path: location.pathname, label });
-}

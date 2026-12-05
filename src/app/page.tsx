@@ -5,11 +5,9 @@ import { publicConfig } from "@/lib/sanitize";
 import { defaultSelection } from "@/lib/seed";
 import { publicSite, type HomeSectionId } from "@/lib/site";
 import { SiteFooter, SiteHeader } from "@/components/site/SiteChrome";
-import FlowStrip from "@/components/site/FlowStrip";
-import TrackLink from "@/components/TrackLink";
-import VideoEmbed, { ytThumb } from "@/components/site/VideoEmbed";
-import { V2, waHref } from "@/lib/v2-texts";
-import { KONFIGURATOR as K } from "@/lib/konfigurator.config";
+import MiniEstimate from "@/components/site/MiniEstimate";
+import HeroStudio from "@/components/site/HeroStudio";
+import FlowTimeline from "@/components/site/FlowTimeline";
 import ServiceTracks from "@/components/site/ServiceTracks";
 import ReferenceTabs from "@/components/site/ReferenceTabs";
 import DeliveryBars from "@/components/site/DeliveryBars";
@@ -35,10 +33,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
   const q = pub.quantity.short;
 
   const hasProof = site.references.length + site.instagram.length + site.testimonials.length + site.stats.length > 0;
-  const ORDER: HomeSectionId[] = ["hero", "trial", "flow", "proof", "audience", "services", "pricing", "reliability", "portal", "faq", "cta"];
-  const rank = (id: HomeSectionId) => (ORDER.includes(id) ? ORDER.indexOf(id) : ORDER.length);
-  const shown = site.sections.filter((x) => (x.id !== "proof" || hasProof) && (x.id !== "trial" || site.promos.trial.enabled)).sort((a, b) => rank(a.id) - rank(b.id));
-  const teaser = site.references.find((r) => r.videoUrl);
+  const shown = site.sections.filter((x) => (x.id !== "proof" || hasProof) && (x.id !== "trial" || site.promos.trial.enabled));
   const L = site.labels;
   const DOCK: Record<HomeSectionId, [string, string]> = {
     hero: ["start", L.dockHero], audience: ["fuer-wen", L.dockAudience], flow: ["so-laeuft-es", L.dockFlow], services: ["leistungen", L.dockServices],
@@ -48,25 +43,34 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
 
   const sections: Record<HomeSectionId, React.ReactNode> = {
     hero: (
-      <section className="hero v2" id="start" key="hero">
+      <section className="hero" id="start" key="hero">
         <div className="wrap">
-          <h1>{V2.hero.headline(K.minMonthly)}</h1>
+          <h1>{site.hero.title}</h1>
           <p className="lead">{site.hero.sub}</p>
-          <div className="cta-row hero-cta">
-            <TrackLink className="btn" href="/konfigurator" name="konfigStart" data={{ ort: "hero" }}>{V2.hero.priceBtn}</TrackLink>
-            <TrackLink className="btn ghost" href="/konfigurator?pfad=schnell" name="probeClick" data={{ ort: "hero" }}>{V2.hero.probeBtn}</TrackLink>
+          <ul className="chips" aria-label="Kurz gesagt">
+            <li>{L.heroChip1}</li><li>{L.heroChip2}</li><li>{L.heroChip3}</li>
+          </ul>
+          <div className="hero-grid">
+            <HeroStudio L={L} />
+            <div className="hero-side">
+              <MiniEstimate initial={initial} min={q.min} max={q.max} label={site.hero.miniLabel} note={site.hero.miniNote} button={site.hero.miniButton} minMonthly={config.settings.minMonthly.value} L={L} />
+              {site.promos.trial.enabled
+                ? <a className="trial" href="/konfigurator?probe=1"><div><b>{site.promos.trial.label}</b><small>{site.promos.trial.terms}</small></div><span>{site.hero.trialCta} →</span></a>
+                : <a className="trial" href="/individuelle-anfrage"><b>{site.hero.custom}</b><span>→</span></a>}
+            </div>
           </div>
         </div>
       </section>
     ),
     audience: (
       <section className="sec" id="fuer-wen" key="audience">
-        <div className="wrap"><h2>{site.audience.title}</h2><AudienceTabs items={site.audience.items} links={{ cal: K.links.cal, whatsapp: waHref(K.links.whatsapp, K.links.whatsappText) }} /></div>
+        <div className="wrap"><h2>{site.audience.title}</h2><AudienceTabs items={site.audience.items} /></div>
       </section>
     ),
     flow: (
       <section className="sec flow-sec" id="so-laeuft-es" key="flow">
-        <div className="wrap"><h2>{site.flow.title}</h2><FlowStrip steps={site.flow.steps} more={L.flowMore} /></div>
+        <div className="wrap"><h2>{site.flow.title}</h2></div>
+        <div className="wrap"><FlowTimeline steps={site.flow.steps} hours={t.starterFirstDraftHours} L={L} /></div>
       </section>
     ),
     services: (
@@ -83,7 +87,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
               {site.stats.map((x) => <div key={x.id}><dt>{x.label}</dt><dd>{x.value}</dd>{x.asOf && <small>Stand {x.asOf}</small>}</div>)}
             </dl>
           )}
-          <ReferenceTabs refs={site.references.slice(0, 3)} channels={site.instagram.slice(0, 4)} L={L} />
+          <ReferenceTabs refs={site.references} channels={site.instagram} L={L} />
           {site.testimonials.length > 0 && (
             <div className="quotes">
               {site.proof.testimonialsTitle && <h3>{site.proof.testimonialsTitle}</h3>}
@@ -111,15 +115,15 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
     trial: site.promos.trial.enabled ? (
       <section className="sec" id="probevideo" key="trial">
         <div className="wrap">
-          <div className="nle-panel trial-band trial-teaser">
+          <div className="nle-panel trial-band">
             <div className="tb-head">
               <h2>{site.trial.title}</h2>
               <p className="lead">{site.trial.lead}</p>
             </div>
-            {teaser && <div className="tt-video"><VideoEmbed url={teaser.videoUrl} title={teaser.title} thumb={teaser.thumb || ytThumb(teaser.videoUrl)} L={L} /></div>}
             <p className="tb-note">{site.promos.trial.terms}</p>
+            <ol className="tb-steps">{site.trial.steps.map((x, i) => <li key={x}><b>{i + 1}</b><span>{x}</span></li>)}</ol>
             <div className="tb-foot">
-              <TrackLink className="btn" href="/konfigurator?pfad=schnell" name="probeClick" data={{ ort: "abschnitt" }}>{site.trial.button}</TrackLink>
+              <a className="btn" href="/konfigurator?probe=1">{site.trial.button}</a>
             </div>
           </div>
         </div>
@@ -179,7 +183,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
     ),
     cta: (
       <section className="sec" id="export" key="cta">
-        <div className="wrap"><ExportPanel title={site.cta.title} primary={site.cta.primary} secondary={site.cta.secondary} secondaryHref={site.promos.trial.enabled ? "/konfigurator?pfad=schnell" : "/individuelle-anfrage"} L={L} contact={{ email: site.contact.email, whatsapp: site.contact.whatsapp, bookingUrl: site.contact.bookingUrl }} /></div>
+        <div className="wrap"><ExportPanel title={site.cta.title} primary={site.cta.primary} secondary={site.cta.secondary} secondaryHref={site.promos.trial.enabled ? "/konfigurator?probe=1" : "/individuelle-anfrage"} L={L} contact={{ email: site.contact.email, whatsapp: site.contact.whatsapp, bookingUrl: site.contact.bookingUrl }} /></div>
       </section>
     ),
   };
@@ -204,7 +208,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
       <SiteHeader site={site} studio />
       <main>{shown.map((s) => sections[s.id])}</main>
       <SiteFooter site={site} dock />
-      <Dock items={shown.map((s) => ({ id: DOCK[s.id][0], label: DOCK[s.id][1] }))} cta={V2.hero.priceBtn} trial={V2.hero.probeBtn} />
+      <Dock items={shown.map((s) => ({ id: DOCK[s.id][0], label: DOCK[s.id][1] }))} cta={site.hero.primary} />
     </div>
   );
 }

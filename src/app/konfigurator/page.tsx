@@ -6,7 +6,7 @@ import { loadCfg } from "@/lib/konfigurator.store";
 import { publicCatalog } from "@/lib/konfigurator.public";
 import { defaultSelV3, normalizeV3 } from "@/lib/pricing-v3";
 import { publicSite } from "@/lib/site";
-import { configuratorTexts } from "@/lib/texts";
+import { configuratorTexts, tx } from "@/lib/texts";
 
 export const dynamic = "force-dynamic";
 
@@ -26,5 +26,8 @@ export default async function Konfigurator({ searchParams }: { searchParams: Pro
   const num = Math.round(Number(n));
   if (Number.isFinite(num) && num > 0) { initial.qtyShort = num; }
   const ui = { next: c.ui.navNext, back: c.ui.navBack, unit: c.ui.priceUnit, from: c.ui.priceFrom, consent: c.texts.consent, disclaimer: c.texts.disclaimer };
-  return <ConfiguratorV3 t={configuratorTexts(c.site.labels)} cat={cat} initial={normalizeV3(initial, cfg)} ui={ui} />;
+  const pct = cfg.prices.firstMonthPct;
+  const frist = tx(c.site.labels, "h_offer_frist");
+  const offer = pct > 0 ? { text: tx(c.site.labels, "h_offer", { pct: String(pct).replace(".", ","), frist }), frist } : null;
+  return <ConfiguratorV3 t={configuratorTexts(c.site.labels)} offer={offer} cat={cat} initial={normalizeV3(initial, cfg)} ui={ui} />;
 }

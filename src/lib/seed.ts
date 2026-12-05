@@ -127,7 +127,7 @@ export const seedConfig: Config = {
   },
   delivery: {
     standardLabel: "Normale Lieferzeit",
-    standardInfo: "Starterpaket: erster Entwurf nach {starterFirstDraftHours} Stunden, fertig nach {starterTotalDays} Werktagen. Größeres Paket: {standardHours} Stunden. Langvideos: {longDaysPer10Min} Werktage je 10 Minuten.",
+    standardInfo: "Erster Entwurf nach {starterFirstDraftHours} Stunden, fertig nach {starterTotalDays} Werktagen. Größere Menge: {standardHours} Stunden. Langvideos: {longDaysPer10Min} Werktage je 10 Minuten.",
     express: {
       enabled: true,
       label: "Express in {expressHours} Stunden",

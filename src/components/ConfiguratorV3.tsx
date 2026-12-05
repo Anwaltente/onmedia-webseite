@@ -16,6 +16,8 @@ type Props = {
   /** Texte aus dem Admin (Schlüssel siehe texts.ts). */
   t: Record<string, string>;
   cat: Catalog;
+  /** Erstmonatsrabatt: ganzer Satz für Schritt 2 und die Frist für den Ergebnisschritt. Leer = kein Rabatt. */
+  offer: { text: string; frist: string } | null;
   initial: SelV3;
   /** Beschriftungen aus der Konfiguration (Weiter, Zurück, Preiseinheit, Pflichtfelder). */
   ui: { next: string; back: string; unit: string; from: string; consent: string; disclaimer: string };
@@ -32,7 +34,7 @@ const TITLE_KEYS: Record<StepKey, [string, string]> = {
 };
 type T = (key: string) => string;
 
-export default function ConfiguratorV3({ cat, initial, ui, t: texts }: Props) {
+export default function ConfiguratorV3({ cat, initial, ui, offer, t: texts }: Props) {
   const t: T = (k) => texts[k] ?? TEXT_DEFAULTS[k] ?? "";
   const [sel, setSel] = useState<SelV3>(initial);
   const [stepIdx, setStepIdx] = useState(0);
@@ -124,6 +126,7 @@ export default function ConfiguratorV3({ cat, initial, ui, t: texts }: Props) {
           <div className="step" key={step}>
             <h1 className="step-title" ref={headingRef} tabIndex={-1}>{title}</h1>
             {intro && <p className="step-intro">{intro}</p>}
+            {step === "where" && offer && <p className="callout offer">{offer.text}</p>}
             {step === "who" && <WhoStep {...ctx} />}
             {step === "where" && <WhereStep {...ctx} agency={showAgency && !sel.white} agencyLinks={agencyLinks} agencyT={agencyT} />}
             {step === "cut" && <CutStep {...ctx} />}
@@ -131,7 +134,7 @@ export default function ConfiguratorV3({ cat, initial, ui, t: texts }: Props) {
             {step === "sound" && <SoundStep {...ctx} />}
             {step === "image" && <ImageStep {...ctx} />}
             {step === "delivery" && <DeliveryStep {...ctx} />}
-            {step === "result" && <ResultStep t={t} agencyT={agencyT} cat={cat} sel={sel} quote={quote} ui={ui} agency={showAgency} agencyLinks={agencyLinks} cid={cid} />}
+            {step === "result" && <ResultStep offer={offer} t={t} agencyT={agencyT} cat={cat} sel={sel} quote={quote} ui={ui} agency={showAgency} agencyLinks={agencyLinks} cid={cid} />}
             <div className="nav nav-desktop">
               {idx > 0 && <button type="button" className="btn ghost" onClick={() => go(idx - 1)}>{ui.back}</button>}
               {!isLast && <button type="button" className="btn" disabled={!canNext} onClick={() => go(idx + 1)}>{ui.next}</button>}
@@ -175,6 +178,7 @@ function PriceView({ t, quote, loading, ui, min, compact }: { t: T; quote: Publi
         <span className={compact ? "unit" : undefined}>{ui.unit}</span>
       </div>
       {!compact && quote.perVideo !== null && <p className="price-sub">{fmt(quote.perVideo)} Euro pro Video</p>}
+      {!compact && quote.firstMonth && <p className="price-first">Erster Monat: {fmt(quote.firstMonth.monthly)} Euro</p>}
       {!compact && (quote.volumeDiscountPct ?? 0) > 0 && <p className="price-sub">Mengenrabatt {quote.volumeDiscountPct} % ist eingerechnet</p>}
       {!compact && <p className="price-hint">{ui.disclaimer}</p>}
     </div>
@@ -186,11 +190,12 @@ function PriceView({ t, quote, loading, ui, min, compact }: { t: T; quote: Publi
 type Ctx = { t: T; cat: Catalog; sel: SelV3; deltas: Deltas; units: Units; change: (name: string, on: boolean, p: Partial<SelV3>) => void; patch: (p: Partial<SelV3>) => void; shortOn: boolean; longOn: boolean };
 
 /** Eine Antwortzeile: Name, Erklärtext und Preis. radio = eine Auswahl, switch = an oder aus. */
-function Row({ dabei, role, on, title, info, price, sub, disabled, onClick }: { dabei: string; role: "radio" | "switch"; on: boolean; title: string; info?: string; price: string; sub?: string; disabled?: boolean; onClick: () => void }) {
+type PLine = { amt: string; unit: string };
+function Row({ dabei, role, on, title, info, price, lines, sub, disabled, onClick }: { dabei: string; role: "radio" | "switch"; on: boolean; title: string; info?: string; price: string; lines?: PLine[]; sub?: string; disabled?: boolean; onClick: () => void }) {
   return (
     <button type="button" role={role} aria-checked={on} aria-disabled={disabled || undefined} className="sw-row" onClick={() => !disabled && onClick()} style={disabled ? { opacity: 0.5 } : undefined}>
       <span className="sw-text"><b>{title}</b>{info && <small>{info}</small>}</span>
-      <span className="plus">{on ? <em className="dabei">{dabei}</em> : <>{price && <strong>{price}</strong>}{sub && <small>{sub}</small>}</>}</span>
+      <span className="plus">{on ? <em className="dabei">{dabei}</em> : <>{lines && lines.length > 0 ? <span className="pl">{lines.map((l) => <span key={l.unit} className="pl-row"><strong>{l.amt}</strong><small>pro {l.unit}</small></span>)}</span> : price && <strong>{price}</strong>}{sub && <small>{sub}</small>}</>}</span>
     </button>
   );
 }
@@ -201,16 +206,16 @@ const signed = (v: number) => (v < 0 ? `−${num(-v)}` : `+${num(v)}`);
  * Preis einer Antwort: groß der Preis je Video (bei Auswahlgruppen im Vergleich zur gewählten Antwort, also auch als Ersparnis mit Minus),
  * klein darunter der Unterschied im Monat. Der Gesamtpreis oben bleibt unberührt.
  */
-function priceOf(ctx: Ctx, key: string, ref?: string): { price: string; sub?: string } {
+function priceOf(ctx: Ctx, key: string, ref?: string): { price: string; lines?: PLine[]; sub?: string } {
   const { units, deltas, shortOn, longOn } = ctx;
   const u = key ? units[key] : { short: 0, long: 0 }, r = ref ? units[ref] : undefined;
   if (!u) return { price: "" };
-  const parts: string[] = [];
-  const one = (v: number, base: number | undefined, name: string) => { const d = Math.round((v - (base ?? 0)) * 100) / 100; if (d !== 0) parts.push(`${signed(d)} € pro ${name}`); };
+  const parts: string[] = [], lines: PLine[] = [];
+  const one = (v: number, base: number | undefined, name: string) => { const d = Math.round((v - (base ?? 0)) * 100) / 100; if (d !== 0) { parts.push(`${signed(d)} € pro ${name}`); lines.push({ amt: `${signed(d)} €`, unit: name }); } };
   if (shortOn) one(u.short, r?.short, longOn ? "Kurzvideo" : "Video");
   if (longOn) one(u.long, r?.long, longOn && shortOn ? "Langvideo" : "Video");
   const month = Math.round((deltas[key] ?? 0) - (ref ? deltas[ref] ?? 0 : 0));
-  return { price: parts.length ? parts.join(", ") : "ohne Aufpreis", sub: month !== 0 ? `${signed(month)} € im Monat` : undefined };
+  return { price: parts.length ? parts.join(", ") : "ohne Aufpreis", lines: shortOn && longOn ? lines : undefined, sub: month !== 0 ? `${signed(month)} € im Monat` : undefined };
 }
 function Q({ title, info, children }: { title: string; info?: string; children: React.ReactNode }) {
   return <div className="grp"><h2>{title}</h2>{info && <p className="group-info">{info}</p>}<div className="sw-list" role="group" aria-label={title}>{children}</div></div>;
@@ -356,7 +361,7 @@ function DeliveryStep(ctx: Ctx) {
 
 /* ---------------------------------------------------------------- Ergebnis */
 
-function ResultStep({ t, agencyT, cat, sel, quote, ui, agency, agencyLinks, cid }: { t: T; agencyT: { text: string; cal: string; whatsapp: string }; cat: Catalog; sel: SelV3; quote: PublicQuote | null; ui: Props["ui"]; agency: boolean; agencyLinks: Links; cid: string }) {
+function ResultStep({ offer, t, agencyT, cat, sel, quote, ui, agency, agencyLinks, cid }: { offer: Props["offer"]; t: T; agencyT: { text: string; cal: string; whatsapp: string }; cat: Catalog; sel: SelV3; quote: PublicQuote | null; ui: Props["ui"]; agency: boolean; agencyLinks: Links; cid: string }) {
   const whiteLabel = sel.white;
   const [form, setForm] = useState({ name: "", company: "", email: "", phone: "", message: "", profile: "", consent: false, website: "" });
   const [direct, setDirect] = useState(false);
@@ -426,7 +431,7 @@ function ResultStep({ t, agencyT, cat, sel, quote, ui, agency, agencyLinks, cid 
       <div className="summary-total">{ui.from} {fmt(total === null ? 0 : Math.round(total))} {ui.unit.split(" ")[0]}</div>
       <p className="group-info" style={{ margin: 0 }}>{ui.unit.replace(/^Euro /, "")}, netto{quote.perVideo !== null ? `, ${fmt(quote.perVideo)} Euro pro Video` : ""}</p>
       {disc > 0 && <p className="callout">Mengenrabatt: {disc} % auf den Schnitt, die Hälfte auf die Extras. Er ist im Preis schon eingerechnet.</p>}
-      {quote.firstMonth && <p className="callout">Im ersten Monat zahlst du {fmt(quote.firstMonth.monthly)} Euro statt {fmt(quote.monthly)} Euro.</p>}
+      {quote.firstMonth && <p className="callout">Im ersten Monat zahlst du {fmt(quote.firstMonth.monthly)} Euro statt {fmt(quote.monthly)} Euro{offer ? `, wenn du dich ${offer.frist} entscheidest` : ""}.</p>}
       <p className="price-hint" style={{ fontSize: 15 }}>{whiteLabel ? t("k_wl_price") : ui.disclaimer}</p>
       <ul className="res-lines">
         {quote.lines.map((l) => <li key={l.key}>{l.label}{l.detail ? ` (${l.detail})` : ""}: {fmt(l.amount)} Euro</li>)}

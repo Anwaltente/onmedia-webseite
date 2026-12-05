@@ -1364,3 +1364,16 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; }
   .rs2-frame { flex-basis: 150px; width: 150px; }
   .rs2-thumb { aspect-ratio: 4 / 3; }
 }
+
+/* Aufpreis bei Kurz und Lang: je Format eine Zeile, Betrag rechtsbündig, Format klein daneben */
+.sw-row .plus .pl { display: grid; gap: 3px; justify-items: end; }
+.sw-row .plus .pl-row { display: grid; grid-template-columns: auto auto; align-items: baseline; justify-content: end; column-gap: 8px; white-space: nowrap; }
+.sw-row .plus .pl-row strong { font-size: clamp(17px, 4.6vw, 21px); line-height: 1.15; font-weight: 800; color: var(--accent); text-align: right; }
+.sw-row .plus .pl-row small { display: inline; min-width: 5.6em; text-align: left; font-size: 13px; color: var(--mute); font-weight: 500; }
+.sw-row .sw-text { min-width: 0; flex: 1 1 auto; }
+.sw-row .plus { max-width: none; flex: none; }
+
+/* Erstmonatsrabatt: Hero, Schritt 2, Preiskarte */
+.hero-offer { margin: 14px 0 0; padding: 10px 14px; border-radius: 12px; background: var(--accent-soft); border: 1px solid var(--accent); font-size: 15px; font-weight: 600; line-height: 1.4; max-width: 46ch; }
+.callout.offer { margin: 0 0 18px; font-weight: 600; border: 1px solid var(--accent); }
+.price-first { margin: 6px 0 0; font-size: 15px; font-weight: 700; color: var(--accent); }

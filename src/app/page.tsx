@@ -12,7 +12,7 @@ import { fromPerVideo } from "@/lib/pricing-v3";
 import TrackLink from "@/components/TrackLink";
 import { V2, waHref } from "@/lib/v2-texts";
 import { tx } from "@/lib/texts";
-import { KONFIGURATOR as K } from "@/lib/konfigurator.config";
+import { loadCfg } from "@/lib/konfigurator.store";
 import ServiceTracks from "@/components/site/ServiceTracks";
 import ReferenceTabs from "@/components/site/ReferenceTabs";
 import DeliveryBars from "@/components/site/DeliveryBars";
@@ -36,13 +36,15 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
   const pub = publicConfig(config);
   const initial = defaultSelection(config);
   const q = pub.quantity.short;
+  const K = await loadCfg();
+  const L = site.labels;
+  const offer = K.prices.firstMonthPct > 0 ? tx(L, "h_offer", { pct: String(K.prices.firstMonthPct).replace(".", ","), frist: tx(L, "h_offer_frist") }) : "";
 
   const hasProof = site.references.length + site.instagram.length + site.testimonials.length + site.stats.length > 0;
   const ORDER: HomeSectionId[] = ["hero", "trial", "flow", "proof", "audience", "services", "pricing", "reliability", "portal", "faq", "cta"];
   const rank = (id: HomeSectionId) => (ORDER.includes(id) ? ORDER.indexOf(id) : ORDER.length);
   const shown = site.sections.filter((x) => (x.id !== "proof" || hasProof) && (x.id !== "trial" || site.promos.trial.enabled)).sort((a, b) => rank(a.id) - rank(b.id));
   const teaser = site.references.find((r) => r.id === "driftbrothers" && r.thumb) ?? site.references.find((r) => r.thumb);
-  const L = site.labels;
   const DOCK: Record<HomeSectionId, [string, string]> = {
     hero: ["start", L.dockHero], audience: ["fuer-wen", L.dockAudience], flow: ["so-laeuft-es", L.dockFlow], services: ["leistungen", L.dockServices],
     proof: ["referenzen", L.dockProof], reliability: ["zuverlaessigkeit", L.dockReliability], portal: ["kundenbereich", L.dockPortal], trial: ["probevideo", L.dockTrial], pricing: ["preise", L.dockPricing], faq: ["faq", L.dockFaq], cta: ["export", L.dockCta],
@@ -61,6 +63,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
               <TrackLink className="btn ghost" href="/konfigurator" name="konfigStart" data={{ ort: "hero" }}>{tx(L, "h_price")}</TrackLink>
             </div>
             <p className="hero-norisk">{tx(L, "h_norisk")}</p>
+            {offer && <p className="hero-offer">{offer}</p>}
             <ul className="hero-chips">{["h_chip1", "h_chip2", "h_chip3"].map((k) => <li key={k}>{tx(L, k)}</li>)}</ul>
           </div>
           <div className="hero-visual">
@@ -148,15 +151,6 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
           <h2>{site.pricing.title}</h2>
           <p className="lead">{site.pricing.lead}</p>
           <ul className="chips big">{site.pricing.facts.map((x) => <li key={x}>{x}</li>)}</ul>
-          <div className="tiers">
-            {site.pricing.tiers.map((x, i) => (
-              <div key={x.title} className="nle-panel tier">
-                <h3>{x.title}</h3>
-                <p>{x.text}</p>
-                <a className={i === 1 ? "btn" : "btn ghost"} href={i === 0 ? `/konfigurator?n=${Math.max(1, q.min)}` : i === 2 ? `/konfigurator?n=${q.max}` : "/konfigurator"}>{x.button}</a>
-              </div>
-            ))}
-          </div>
           <MiniEstimate min={Math.max(1, q.min)} max={q.max} label={site.hero.miniLabel} note={site.hero.miniNote} button={site.hero.miniButton} minMonthly={K.prices.minMonthly} L={L} />
           <p className="fine">{site.pricing.note} <a href="/individuelle-anfrage">{L.pricingCustom}</a></p>
         </div>

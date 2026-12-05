@@ -15,7 +15,7 @@ export const V2 = {
     footnote: (preis: number) => `Einstieg ab ${eur(preis)} € im Monat. Der Konfigurator zeigt einen Richtwert.`,
   },
   /** Loop im Hero: src leer = Platzhalter (Standbild mit Play). Echtes Video hier eintragen, stumm, 5 bis 8 Sekunden, Vorher links, Nachher rechts. */
-  heroLoop: { src: "", poster: "/referenzen/driftbrothers.webp", posterSmall: "/referenzen/driftbrothers-480.webp", before: "Rohmaterial", after: "Fertig geschnitten" },
+  heroLoop: { src: "", poster: "/referenzen/driftbrothers.webp", posterSmall: "/referenzen/driftbrothers-480.webp", before: "Rohmaterial", after: "Fertig geschnitten", caption: ["Material schicken.", "Video", "bekommen."] as const },
   proof: {
     line: "Über 200.000 Follower und 1 Million Aufrufe jeden Monat",
     client: "Red Bull Driftbrothers",

@@ -2,6 +2,8 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Zugriff im Heimnetz (anderer Rechner): sonst lädt der Dev-Server dort kein JavaScript.
+  allowedDevOrigins: ["192.168.*.*", "*.local"],
     // Alte Adressen der bisherigen Seite bleiben erreichbar.
   async redirects() {
     return [

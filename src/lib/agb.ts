@@ -15,7 +15,7 @@ export const AGB_TEXT = [
 
   "## § 2 Angebot und Vertragsschluss",
   "(1) Der Konfigurator auf der Website berechnet einen unverbindlichen Richtwert. Er ist kein Angebot und kein Vertragsschluss.",
-  "(2) Der Vertrag kommt zustande, wenn der Anbieter Paket und Preis in Textform (E-Mail, Chat oder Kundenbereich) bestätigt. Mit der Bestätigung werden Paket, Preis, Vertragsbeginn und, falls vereinbart, die Mindestlaufzeit festgelegt.",
+  "(2) Der Vertrag kommt zustande, wenn der Anbieter Paket und Preis in Textform (E-Mail, Chat oder Kundenbereich) bestätigt. Mit der Bestätigung werden Paket, Preis und Vertragsbeginn festgelegt. Es gibt keine Mindestlaufzeit.",
   "(3) Vertragsbeginn ist der Tag, den der Anbieter in der Bestätigung oder im Kundenbereich nennt. Von diesem Tag an läuft die erste Vertragsperiode. Eine Vertragsperiode dauert einen Monat. Beginnt der Vertrag zum Beispiel am 30.11., beginnen die weiteren Perioden am 30.12., 30.01. und so weiter. Gibt es den Tag in einem Monat nicht, endet die Periode am letzten Tag dieses Monats.",
   "(4) Die Vertragsperiode ist der Abrechnungszeitraum und der Zeitraum, für den das Videokontingent gilt.",
 
@@ -39,7 +39,7 @@ export const AGB_TEXT = [
   "(6) Der Kunde hält seine Zugangsdaten geheim und gibt sie nur an berechtigte Mitarbeiter weiter. Er informiert den Anbieter unverzüglich, wenn er einen Missbrauch vermutet. Handlungen unter seinen Zugangsdaten gehen zu seinen Lasten, soweit er die Nutzung zu vertreten hat.",
   "(7) Eine ununterbrochene Verfügbarkeit des Kundenbereichs ist nicht geschuldet, etwa bei Wartung oder Störungen von Drittanbietern. In solchen Fällen bleibt die Zusammenarbeit per E-Mail oder Chat möglich.",
   "(8) Eingereichte Aufträge und Dokumente werden grundsätzlich bis zu 24 Monate nach Fertigstellung gespeichert und danach gelöscht. Der Kunde sichert eigene Kopien selbst.",
-  "(9) Der Kunde kann im Kundenbereich die Menge für eine kommende Vertragsperiode ändern. Der Änderungswunsch wird vorgemerkt. Der Anbieter bestätigt ihn, passt ihn an oder lehnt ihn ab. Eine bestätigte Änderung gilt ab Beginn der nächsten Vertragsperiode, wenn sie bis zu der im Kundenbereich angezeigten Frist vor deren Beginn eingeht. Geht sie später ein, gilt sie erst ab der darauffolgenden Periode. Eine Änderung wirkt nie rückwirkend. Die Mindestpreise und Mindestlaufzeit bleiben unberührt.",
+  "(9) Der Kunde kann im Kundenbereich die Menge für eine kommende Vertragsperiode ändern. Der Änderungswunsch wird vorgemerkt. Der Anbieter bestätigt ihn, passt ihn an oder lehnt ihn ab. Eine bestätigte Änderung gilt ab Beginn der nächsten Vertragsperiode, wenn sie bis zu der im Kundenbereich angezeigten Frist vor deren Beginn eingeht. Geht sie später ein, gilt sie erst ab der darauffolgenden Periode. Eine Änderung wirkt nie rückwirkend. Die Mindestpreise bleiben unberührt.",
 
   "## § 5 Lieferzeiten",
   "(1) Für den ersten Entwurf und die Fertigstellung gelten die Zeiten, die bei Vertragsschluss auf der Website oder im Angebot für das gebuchte Paket genannt sind. Derzeit: Starterpaket Entwurf nach {starterFirstDraftHours} Stunden und fertig nach {starterTotalDays} Werktagen, größere Pakete {standardHours} Stunden, Express {expressHours} Stunden gegen Aufpreis, Langvideos {longDaysPer10Min} Werktage je 10 Minuten Videolänge.",

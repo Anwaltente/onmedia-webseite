@@ -53,7 +53,7 @@ export const KONFIGURATOR = {
 
   // Aufwand: Minuten je Kurzvideo. Der Kunde sieht nie Minuten oder Stufen.
   effortMinutes: { base: 10 },
-  levelThresholds: { simpleMax: 15, mediumMax: 30 },
+  levelThresholds: { simpleMax: 26, mediumMax: 48 },
   /** Langvideo-Faktor: Preis Langvideo 10 Minuten einfach (60) geteilt durch Preis Kurzvideo einfach (14). */
   langFaktor: 60 / 14,
   satzProMinute: SATZ_PRO_MINUTE,

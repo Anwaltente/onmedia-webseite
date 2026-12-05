@@ -24,7 +24,8 @@ test("V2: Satz ist 1 Euro je Minute, Look wird aus den Schaltern abgeleitet", ()
 });
 
 test("V2: Stufe aus Minuten, Mindestpreis, Schalter ohne Aufpreis-Doppelwahl bei Untertiteln", () => {
-  assert.equal(effortMinutes(sel({ material: "clips" })).level, "medium");
+  assert.equal(effortMinutes(sel({ material: "clips" })).level, "simple"); // 18 Minuten, Schwelle 26
+  assert.equal(effortMinutes(sel({ material: "interview", options: ["story_cut", "sounddesign"] })).level, "medium"); // 47 Minuten
   assert.equal(computeV2(sel({ qtyShort: 6 })).internal.belowMin, true);
   assert.deepEqual(sel({ options: ["sub_std", "sub_anim"] }).options, ["sub_std"]);
   assert.deepEqual(sel({ options: ["gibtsnicht"] }).options, []);

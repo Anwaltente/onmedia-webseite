@@ -6,7 +6,7 @@ Zeitangaben: Datum und Uhrzeit (Berlin) der letzten Bearbeitung der jeweiligen H
 2026-12-05 13:10. `ConfiguratorV2.tsx`, `/konfigurator`. Schritte Art/Menge/Nutzung, Material und Look, Extras, Ergebnis. Voreinstellung 7 Kurzvideos, Look Clean, 98 Euro. Feste untere Leiste mit Preis und Weiter, "Schritt X von 4". Beratung, Onboarding und Lieferung sind Schalter in der Gruppe "Lieferung und Service" (sie ändern den Preis). Aufpreis "+X Euro" bei jedem Schalter. Alte Version unter `/konfiguratorV1` (noindex).
 
 ## Teil B: Aufwand als Baukasten (Schalter AUFWAND_BAUKASTEN)
-2026-12-05 13:02. `konfigurator.config.ts`, `pricing-v2.ts`. Keine Frage nach einfach/mittel/aufwendig mehr, Minuten je Option, Stufe wird berechnet (bis 15 einfach, bis 30 mittel, darüber aufwendig). Minuten und Stufe verlassen den Server nicht. Aus (`AUFWAND_BAUKASTEN=false`): feste Stufe einfach, nur Bestandsoptionen.
+2026-12-05 13:02. `konfigurator.config.ts`, `pricing-v2.ts`. Keine Frage nach einfach/mittel/aufwendig mehr, Minuten je Option, Stufe wird berechnet (Schwellen 26 und 48 Minuten, in `konfigurator.config.ts`; zuerst 15 und 30, das trieb Preise stark hoch, siehe docs/VERGLEICH_V2.md). Minuten und Stufe verlassen den Server nicht. Aus (`AUFWAND_BAUKASTEN=false`): feste Stufe einfach, nur Bestandsoptionen.
 
 ## Teil C: Langvideos
 2026-12-05 13:10. Standard 1 Langvideo (10 Min) statt 2, Menge per Stepper, Aufpreis vor dem Klick sichtbar.

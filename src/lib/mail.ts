@@ -25,8 +25,9 @@ export function requestMailText(r: StoredRequest): string {
     out.push(`Pro Monat: ${eur(r.quote.monthlySell)}, im ersten Monat: ${eur(r.quote.monthlySellFirstMonth)}`);
     out.push(`Einmalig: ${eur(r.quote.onceSell)}`);
     out.push(`Intern: Einkauf pro Monat ${eur(r.quote.monthlyCost)}, Gewinn pro Monat ${eur(r.quote.monthlyProfit)}`);
-    out.push("", "Auswahl:", JSON.stringify(r.selection, null, 2));
+    out.push("", "Auswahl:", JSON.stringify(r.selection ?? r.v2?.sel, null, 2));
   }
+  if (r.v2) out.push("", `Aufwand intern: ${r.v2.effortMinutesPerVideo} Min. je Kurzvideo, ${r.v2.effortMinutesPerMonat} Min. pro Monat, berechnete Stufe ${r.v2.stufe}`, `Quelle: ${r.v2.quelle}`, `Profil oder Kanal: ${r.v2.profil || "nicht angegeben"}`);
   out.push("", `Eingang: ${r.createdAt}`, `ID: ${r.id}`);
   return out.join("\n");
 }

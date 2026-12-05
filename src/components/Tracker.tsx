@@ -1,7 +1,7 @@
 "use client";
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
-import { newId, send } from "@/lib/track";
+import { newId, send, setPid } from "@/lib/track";
 
 const SKIP = /^\/(admin|cutter|kunde|zugang)(\/|$)/;
 
@@ -11,6 +11,7 @@ export default function Tracker() {
   useEffect(() => {
     if (SKIP.test(path) || navigator.doNotTrack === "1") return;
     const pid = newId();
+    setPid(pid);
     let active = 0;
     let scroll = 0;
     send({ t: "pv", pid, path, ref: document.referrer, q: location.search, w: window.innerWidth });

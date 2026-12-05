@@ -9,7 +9,7 @@ type Stats = {
   series: { day: string; pageviews: number; sessions: number }[];
   pages: { path: string; views: number; avgSeconds: number; avgScroll: number }[];
   channels: { label: string; campaign: boolean; sessions: number; pageviews: number; avgSeconds: number; confStarted: number; requests: number }[];
-  clicks: Row[]; sections: Row[]; devices: Row[]; countries: Row[];
+  clicks: Row[]; events: Row[]; sections: Row[]; devices: Row[]; countries: Row[];
   conf: {
     steps: { id: string; count: number }[]; kinds: Row[]; effort: Row[]; options: Row[]; avgMonthly: number | null;
     recent: { cid: string; at: string; upd: string; channel: string; step: string; steps: string[]; monthly: number | null; submitted: boolean; seconds: number; summary: string[] }[];
@@ -108,6 +108,7 @@ function Overview({ s }: { s: Stats }) {
       </section>
       <div className="grid" style={{ alignItems: "start" }}>
         <section className="panel"><h2>Geklickt</h2><Bars rows={s.clicks} /></section>
+        {s.events?.length > 0 && <section className="panel"><h2>Benannte Ereignisse</h2><Bars rows={s.events} /></section>}
         <section className="panel"><h2>Abschnitte der Startseite gesehen</h2><Bars rows={s.sections.map((r) => ({ ...r, label: SEC_NAMES[r.label] ?? r.label }))} total={Math.max(1, t.sessions)} /></section>
         <section className="panel"><h2>Geräte</h2><Bars rows={s.devices} /><h3>Länder</h3><Bars rows={s.countries} /></section>
       </div>

@@ -278,6 +278,7 @@ export const LABEL_DEFS: [string, string, string, string][] = [
   ["aPwNote", "Kundenbereich: Konto", "Hinweis Passwort", "Dein Passwort kann nur noch ON-Media ändern. Schreib uns, wenn du ein neues brauchst."],
   ["footCookies", "Fußzeile", "Link: Cookies", "Cookies"],
   ["dockPricing", "Zeitleiste unten", "Preise", "PREISE"], ["dockTrial", "Zeitleiste unten", "Probevideo", "PROBE"],
+  ["flowMore", "Ablauf", "Aufklapper unter den drei Schritten", "Details ansehen"],
   ["pricingCustom", "Preise und Rahmen", "Link: Individuelle Anfrage", "Größeres Projekt? Individuelle Anfrage"],
   ["relCorrTitle", "Lieferzeit", "Überschrift: Korrekturen", "Korrekturen"],
   ["footTerms", "Fußzeile", "Link: AGB", "AGB"],

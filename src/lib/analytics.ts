@@ -119,7 +119,7 @@ class NeonStore implements Store {
 }
 
 const g = globalThis as unknown as { __an?: Store };
-function store(): Store {
+export function store(): Store {
   if (!g.__an) g.__an = process.env.DATABASE_URL ? new NeonStore(process.env.DATABASE_URL) : new MemoryStore();
   return g.__an;
 }
@@ -242,11 +242,15 @@ export function describeSelection(sel: any, labels: Labels = {}): string[] {
 
 export type Stats = ReturnType<typeof buildStats>;
 
-export function buildStats(rows: Rows, campaigns: Campaign[], days: number, labels: Labels = {}) {
-  // Roboter, die die Nutzer-Agent-Prüfung umgehen: mehrere Klicks in derselben Sekunde (kein Mensch klickt 3 Links gleichzeitig).
+/** Roboter, die die Nutzer-Agent-Prüfung umgehen: mehrere Klicks in derselben Sekunde (kein Mensch klickt 3 Links gleichzeitig). */
+export function botVisitors(evs: Ev[]): Set<string> {
   const perSecond = new Map<string, number>();
-  for (const e of rows.evs) if (e.type === "click") bump(perSecond, `${e.vid}|${e.at.slice(0, 19)}`);
-  const botVids = new Set([...perSecond.entries()].filter(([, n]) => n >= 3).map(([k]) => k.split("|")[0]));
+  for (const e of evs) if (e.type === "click") bump(perSecond, `${e.vid}|${e.at.slice(0, 19)}`);
+  return new Set([...perSecond.entries()].filter(([, n]) => n >= 3).map(([k]) => k.split("|")[0]));
+}
+
+export function buildStats(rows: Rows, campaigns: Campaign[], days: number, labels: Labels = {}) {
+  const botVids = botVisitors(rows.evs);
   const pvs = rows.pvs.filter((p) => !botVids.has(p.vid));
   const evs = rows.evs.filter((e) => !botVids.has(e.vid));
   const confs = rows.confs.filter((c) => !botVids.has(c.vid));

@@ -6,6 +6,32 @@ Eine Next.js Seite für ON-Media: Startseite, Konfigurator (`/konfigurator`), in
 
 Bild Upload braucht Vercel Blob (Marketplace, setzt `BLOB_READ_WRITE_TOKEN`). Ohne Blob gehen Bild Links.
 
+## Auf einem anderen Rechner weiterarbeiten
+
+Alles liegt in GitHub, nichts hängt an einem bestimmten Rechner. Ein neuer Rechner braucht Git, Node 22 oder neuer, und für Live-Daten das Vercel-Konto.
+
+```bash
+git clone https://github.com/Anwaltente/onmedia-webseite.git
+cd onmedia-webseite
+npm ci
+cp .env.example .env.local     # ohne DATABASE_URL: lokal läuft alles mit einer Datei (.data/)
+npm run dev
+```
+
+Für Berichte und Live-Änderungen (nur diese Skripte greifen auf die echte Datenbank zu, `npm run dev` nie):
+
+```bash
+npm i -g vercel && vercel login && vercel link
+vercel env pull .env.production.local --environment=production
+npm run report                                    # PDF der letzten 24 Stunden in Berichte/
+npm run live-config -- get settings.minMonthly    # Live-Wert lesen
+npm run live-config -- set settings.minMonthly.value 98 --apply
+```
+
+* Änderungswünsche gibst du Claude Code in diesem Ordner. `CLAUDE.md` erklärt ihm Stil, Ablauf und Stand. Commit und Push reichen, Vercel veröffentlicht automatisch.
+* Der Bericht braucht Google Chrome oder Chromium (anderer Pfad: `CHROME_PATH`).
+* Wiederherstellen: Code mit `git revert`, Texte und Preise im Admin unter Versionen.
+
 ## Konfigurator
 
 Der Besucher stellt zusammen, was er glaubt zu brauchen, sieht in jedem Schritt einen Richtwert und schickt am Ende eine Anfrage. Den genauen Preis legst du im Gespräch fest. Einkaufswerte und Margen verlassen nie den Server.

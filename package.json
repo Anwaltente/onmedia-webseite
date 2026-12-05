@@ -9,7 +9,9 @@
     "test": "node --import tsx --test src/lib/*.test.ts",
     "typecheck": "tsc --noEmit",
     "hash-password": "tsx scripts/hash-password.ts",
-    "seed-demo": "tsx scripts/seed-demo.ts"
+    "seed-demo": "tsx scripts/seed-demo.ts",
+    "live-config": "tsx scripts/live-config.ts",
+    "report": "tsx scripts/report.ts"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.0.0",

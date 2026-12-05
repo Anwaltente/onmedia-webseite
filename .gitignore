@@ -2,10 +2,12 @@ node_modules
 .next
 .data
 .env
-.env.local
+.env*.local
 *.tsbuildinfo
 next-env.d.ts
-.claude/
+.claude/*
+!.claude/launch.json
+Berichte/
 .impeccable/config.local.json
 .impeccable/hook.cache.json
 .DS_Store

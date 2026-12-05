@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { choiceDeltas, computeV3, defaultSelV3, normalizeV3 } from "./pricing-v3";
+import { choiceDeltas, choiceUnits, computeV3, defaultSelV3, normalizeV3 } from "./pricing-v3";
 import { cleanOverride } from "./konfigurator.store";
 
 const SHORT = ["instagram"];
@@ -69,4 +69,13 @@ test("V3 Aufpreise je Auswahl und Admin-Prüfung", () => {
   assert.equal(d.express, 56);
   assert.equal(typeof cleanOverride({ prices: { shortBase: "15" } }), "object");
   assert.equal(typeof cleanOverride({ prices: { shortBase: "-1" } }), "string");
+});
+
+test("V3 Preis je Video je Auswahl", () => {
+  const u = choiceUnits(sel({ platforms: [...SHORT, ...LONG], qtyShort: 7, qtyLong: 1, longMinutes: 10 }));
+  assert.deepEqual(u["effect:dynamic"], { short: 6, long: 21 });
+  assert.deepEqual(u.express, { short: 5.6, long: 20 });
+  assert.deepEqual(u.publish, { short: 12.5, long: 12.5 });
+  assert.deepEqual(u["subs:anim"], { short: 8, long: 0 });
+  assert.equal(u["thumb:2"].long, 16);
 });

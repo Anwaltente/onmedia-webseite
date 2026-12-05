@@ -43,3 +43,4 @@ Zeitangaben: Datum und Uhrzeit (Berlin) der letzten Bearbeitung der jeweiligen H
 - Mengenrabatt (voll auf Grundpreis, halb auf Optionen) und Erstmonatsrabatt 10 Prozent werden im Ergebnis gezeigt. Onboarding Pflicht, gestaffelt nach Monatspreis.
 - Admin-Reiter "Konfigurator V3": alle Preise als Zahlenfelder, mit Zurücksetzen. Das Hinzufügen eigener Optionen entfällt (die Struktur ist jetzt fest).
 - Offen laut Datei: Frage nach der Länge des Rohmaterials, LinkedIn und Facebook als Plattformen.
+- Konfigurator: Preis je Video groß in Orange an jeder Antwort (bei Auswahlgruppen im Vergleich zur gewählten Antwort, auch als Ersparnis mit Minus), der Unterschied im Monat klein darunter. Gesamtpreis unverändert.

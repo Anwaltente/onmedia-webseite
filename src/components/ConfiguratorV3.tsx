@@ -20,6 +20,7 @@ type Props = {
 type StepKey = "who" | "where" | "cut" | "text" | "sound" | "image" | "delivery" | "result";
 const STEPS: StepKey[] = ["who", "where", "cut", "text", "sound", "image", "delivery", "result"];
 type Deltas = Record<string, number>;
+type Units = Record<string, { short: number; long: number }>;
 type Links = { cal: string; whatsapp: string };
 
 const TITLES: Record<StepKey, [string, string]> = {
@@ -38,6 +39,7 @@ export default function ConfiguratorV3({ cat, initial, ui }: Props) {
   const [stepIdx, setStepIdx] = useState(0);
   const [quote, setQuote] = useState<PublicQuote | null>(null);
   const [deltas, setDeltas] = useState<Deltas>({});
+  const [units, setUnits] = useState<Units>({});
   const [loading, setLoading] = useState(false);
   const [cid] = useState(newId);
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -65,7 +67,7 @@ export default function ConfiguratorV3({ cat, initial, ui }: Props) {
           method: "POST", headers: { "Content-Type": "application/json" }, signal: ctrl.signal,
           body: JSON.stringify({ selection: sel, toggle: toggle ? { ...toggle, pid: getPid() } : undefined }),
         });
-        if (res.ok) { const d = await res.json(); setQuote(d.quote); setDeltas(d.deltas); }
+        if (res.ok) { const d = await res.json(); setQuote(d.quote); setDeltas(d.deltas); setUnits(d.units ?? {}); }
       } catch { /* letzter Preis bleibt stehen */ }
       finally { if (!ctrl.signal.aborted) setLoading(false); }
     }, 140);
@@ -104,7 +106,7 @@ export default function ConfiguratorV3({ cat, initial, ui }: Props) {
   const agencyLinks: Links = { cal: cat.links.cal, whatsapp: cat.links.whatsapp };
   const priceNode = (compact: boolean) => <PriceView quote={quote} loading={loading} ui={ui} min={cat.minMonthly} compact={compact} />;
   const [title, intro] = TITLES[step];
-  const ctx = { cat, sel, deltas, change, patch, shortOn, longOn };
+  const ctx = { cat, sel, deltas, units, change, patch, shortOn, longOn };
 
   return (
     <div className="shell cv2">
@@ -181,19 +183,35 @@ function PriceView({ quote, loading, ui, min, compact }: { quote: PublicQuote | 
 
 /* ---------------------------------------------------------------- Bausteine */
 
-type Ctx = { cat: Catalog; sel: SelV3; deltas: Deltas; change: (name: string, on: boolean, p: Partial<SelV3>) => void; patch: (p: Partial<SelV3>) => void; shortOn: boolean; longOn: boolean };
+type Ctx = { cat: Catalog; sel: SelV3; deltas: Deltas; units: Units; change: (name: string, on: boolean, p: Partial<SelV3>) => void; patch: (p: Partial<SelV3>) => void; shortOn: boolean; longOn: boolean };
 
-/** Eine Antwortzeile: Name, Erklärtext und Aufpreis. radio = eine Auswahl, switch = an oder aus. */
-function Row({ role, on, title, info, price, disabled, onClick }: { role: "radio" | "switch"; on: boolean; title: string; info?: string; price: string; disabled?: boolean; onClick: () => void }) {
+/** Eine Antwortzeile: Name, Erklärtext und Preis. radio = eine Auswahl, switch = an oder aus. */
+function Row({ role, on, title, info, price, sub, disabled, onClick }: { role: "radio" | "switch"; on: boolean; title: string; info?: string; price: string; sub?: string; disabled?: boolean; onClick: () => void }) {
   return (
     <button type="button" role={role} aria-checked={on} aria-disabled={disabled || undefined} className="sw-row" onClick={() => !disabled && onClick()} style={disabled ? { opacity: 0.5 } : undefined}>
       <span className="sw-text"><b>{title}</b>{info && <small>{info}</small>}</span>
-      <span className="plus">{on ? "dabei" : price}</span>
+      <span className="plus">{on ? <em className="dabei">dabei</em> : <>{price && <strong>{price}</strong>}{sub && <small>{sub}</small>}</>}</span>
     </button>
   );
 }
-const plus = (d: number | undefined) => (d === undefined ? "" : d > 0 ? `+${eur(d)} €` : "ohne Aufpreis");
+const num = (v: number) => v.toLocaleString("de-DE", { maximumFractionDigits: 2 });
+const signed = (v: number) => (v < 0 ? `−${num(-v)}` : `+${num(v)}`);
 
+/**
+ * Preis einer Antwort: groß der Preis je Video (bei Auswahlgruppen im Vergleich zur gewählten Antwort, also auch als Ersparnis mit Minus),
+ * klein darunter der Unterschied im Monat. Der Gesamtpreis oben bleibt unberührt.
+ */
+function priceOf(ctx: Ctx, key: string, ref?: string): { price: string; sub?: string } {
+  const { units, deltas, shortOn, longOn } = ctx;
+  const u = key ? units[key] : { short: 0, long: 0 }, r = ref ? units[ref] : undefined;
+  if (!u) return { price: "" };
+  const parts: string[] = [];
+  const one = (v: number, base: number | undefined, name: string) => { const d = Math.round((v - (base ?? 0)) * 100) / 100; if (d !== 0) parts.push(`${signed(d)} € pro ${name}`); };
+  if (shortOn) one(u.short, r?.short, longOn ? "Kurzvideo" : "Video");
+  if (longOn) one(u.long, r?.long, longOn && shortOn ? "Langvideo" : "Video");
+  const month = Math.round((deltas[key] ?? 0) - (ref ? deltas[ref] ?? 0 : 0));
+  return { price: parts.length ? parts.join(", ") : "ohne Aufpreis", sub: month !== 0 ? `${signed(month)} € im Monat` : undefined };
+}
 function Q({ title, info, children }: { title: string; info?: string; children: React.ReactNode }) {
   return <div className="grp"><h2>{title}</h2>{info && <p className="group-info">{info}</p>}<div className="sw-list" role="group" aria-label={title}>{children}</div></div>;
 }
@@ -246,44 +264,51 @@ function WhereStep({ cat, sel, patch, shortOn, longOn, agency, agencyLinks }: Ct
   );
 }
 
-function CutStep({ sel, deltas, change }: Ctx) {
+function CutStep(ctx: Ctx) {
+  const { sel, change } = ctx;
+  const rm = sel.multi ? "multi" : undefined;
+  const re = sel.effect === "dynamic" ? "effect:dynamic" : sel.effect === "story" ? "effect:story" : undefined;
   return (
     <>
       <Q title="Wie viele Aufnahmen schickst du uns pro Video?" info="Ein Gespräch oder Podcast mit mehreren Personen zählt auch als mehrere Aufnahmen.">
-        <Row role="radio" on={!sel.multi} title="Eine Aufnahme" info="Zum Beispiel jemand spricht in die Kamera." price="ohne Aufpreis" onClick={() => change("multi", false, { multi: false })} />
-        <Row role="radio" on={sel.multi} title="Mehrere Aufnahmen" info="Mehrere Clips oder Kameras, die wir zusammensetzen." price={plus(deltas.multi)} onClick={() => change("multi", true, { multi: true })} />
+        <Row role="radio" on={!sel.multi} title="Eine Aufnahme" info="Zum Beispiel jemand spricht in die Kamera." {...priceOf(ctx, "", rm)} onClick={() => change("multi", false, { multi: false })} />
+        <Row role="radio" on={sel.multi} title="Mehrere Aufnahmen" info="Mehrere Clips oder Kameras, die wir zusammensetzen." {...priceOf(ctx, "multi", rm)} onClick={() => change("multi", true, { multi: true })} />
       </Q>
       <Q title="Wie soll dein Video wirken?">
-        <Row role="radio" on={sel.effect === "calm"} title="Ruhig und sachlich" info="Sauber geschnitten, ohne viel Tempo." price="ohne Aufpreis" onClick={() => change("effect:calm", true, { effect: "calm" })} />
-        <Row role="radio" on={sel.effect === "dynamic"} title="Schnell und energiegeladen" info="Schnelle Schnitte und Zooms, die das Tempo hochhalten." price={plus(deltas["effect:dynamic"])} onClick={() => change("effect:dynamic", true, { effect: "dynamic" })} />
-        <Row role="radio" on={sel.effect === "story"} disabled={!sel.multi} title="Er soll eine Geschichte erzählen" info={sel.multi ? "Schnitt mit Spannungsbogen, Tempo und Übergängen." : "Dafür brauchen wir mehrere Aufnahmen. Wähle oben „Mehrere Aufnahmen“."} price={sel.multi ? plus(deltas["effect:story"]) : ""} onClick={() => change("effect:story", true, { effect: "story" })} />
+        <Row role="radio" on={sel.effect === "calm"} title="Ruhig und sachlich" info="Sauber geschnitten, ohne viel Tempo." {...priceOf(ctx, "", re)} onClick={() => change("effect:calm", true, { effect: "calm" })} />
+        <Row role="radio" on={sel.effect === "dynamic"} title="Schnell und energiegeladen" info="Schnelle Schnitte und Zooms, die das Tempo hochhalten." {...priceOf(ctx, "effect:dynamic", re)} onClick={() => change("effect:dynamic", true, { effect: "dynamic" })} />
+        <Row role="radio" on={sel.effect === "story"} disabled={!sel.multi} title="Er soll eine Geschichte erzählen" info={sel.multi ? "Schnitt mit Spannungsbogen, Tempo und Übergängen." : "Dafür brauchen wir mehrere Aufnahmen. Wähle oben „Mehrere Aufnahmen“."} {...(sel.multi ? priceOf(ctx, "effect:story", re) : { price: "" })} onClick={() => change("effect:story", true, { effect: "story" })} />
       </Q>
     </>
   );
 }
 
-function TextStep({ sel, deltas, change, shortOn }: Ctx) {
+function TextStep(ctx: Ctx) {
+  const { sel, change, shortOn } = ctx;
+  const rs = sel.subs === "std" ? "subs:std" : sel.subs === "anim" ? "subs:anim" : undefined;
+  const ro = sel.overlay === "simple" ? "overlay:simple" : sel.overlay === "anim" ? "overlay:anim" : undefined;
   return (
     <>
       {shortOn && (
         <Q title="Sollen Untertitel ins Video?" info="Die meisten schauen Kurzvideos ohne Ton. Untertitel halten sie dran.">
-          <Row role="radio" on={sel.subs === "none"} title="Ohne Untertitel" price="ohne Aufpreis" onClick={() => change("subs:none", true, { subs: "none" })} />
-          <Row role="radio" on={sel.subs === "std"} title="Standard" info="Sauberer Text in ruhiger Schrift." price={plus(deltas["subs:std"])} onClick={() => change("subs:std", true, { subs: "std" })} />
-          <Row role="radio" on={sel.subs === "anim"} title="Animiert" info="Die Wörter leuchten einzeln auf, wie von Instagram und TikTok bekannt." price={plus(deltas["subs:anim"])} onClick={() => change("subs:anim", true, { subs: "anim" })} />
+          <Row role="radio" on={sel.subs === "none"} title="Ohne Untertitel" {...priceOf(ctx, "", rs)} onClick={() => change("subs:none", true, { subs: "none" })} />
+          <Row role="radio" on={sel.subs === "std"} title="Standard" info="Sauberer Text in ruhiger Schrift." {...priceOf(ctx, "subs:std", rs)} onClick={() => change("subs:std", true, { subs: "std" })} />
+          <Row role="radio" on={sel.subs === "anim"} title="Animiert" info="Die Wörter leuchten einzeln auf, wie von Instagram und TikTok bekannt." {...priceOf(ctx, "subs:anim", rs)} onClick={() => change("subs:anim", true, { subs: "anim" })} />
         </Q>
       )}
       <Q title="Sollen Einblendungen ins Video?" info="Dazu gehören Namen und Funktion, dein Logo am Anfang oder Ende und Titel.">
-        <Row role="radio" on={sel.overlay === "none"} title="Ohne Einblendungen" price="ohne Aufpreis" onClick={() => change("overlay:none", true, { overlay: "none" })} />
-        <Row role="radio" on={sel.overlay === "simple"} title="Einfach" info="Schlicht eingeblendet." price={plus(deltas["overlay:simple"])} onClick={() => change("overlay:simple", true, { overlay: "simple" })} />
-        <Row role="radio" on={sel.overlay === "anim"} title="Animiert" info="Bewegt und passend zu deiner Marke." price={plus(deltas["overlay:anim"])} onClick={() => change("overlay:anim", true, { overlay: "anim" })} />
+        <Row role="radio" on={sel.overlay === "none"} title="Ohne Einblendungen" {...priceOf(ctx, "", ro)} onClick={() => change("overlay:none", true, { overlay: "none" })} />
+        <Row role="radio" on={sel.overlay === "simple"} title="Einfach" info="Schlicht eingeblendet." {...priceOf(ctx, "overlay:simple", ro)} onClick={() => change("overlay:simple", true, { overlay: "simple" })} />
+        <Row role="radio" on={sel.overlay === "anim"} title="Animiert" info="Bewegt und passend zu deiner Marke." {...priceOf(ctx, "overlay:anim", ro)} onClick={() => change("overlay:anim", true, { overlay: "anim" })} />
       </Q>
     </>
   );
 }
 
-function SoundStep({ sel, deltas, change }: Ctx) {
+function SoundStep(ctx: Ctx) {
+  const { sel, change } = ctx;
   const sw = (key: "tone" | "music" | "sfx", title: string, info: string) => (
-    <Row role="switch" on={sel[key]} title={title} info={info} price={plus(deltas[key])} onClick={() => change(key, !sel[key], { [key]: !sel[key] })} />
+    <Row role="switch" on={sel[key]} title={title} info={info} {...priceOf(ctx, key)} onClick={() => change(key, !sel[key], { [key]: !sel[key] })} />
   );
   return (
     <div className="sw-list" style={{ marginTop: 6 }}>
@@ -294,11 +319,12 @@ function SoundStep({ sel, deltas, change }: Ctx) {
   );
 }
 
-function ImageStep({ sel, deltas, change, longOn }: Ctx) {
+function ImageStep(ctx: Ctx) {
+  const { sel, change, longOn, units } = ctx;
   return (
     <>
       <div className="sw-list" style={{ marginTop: 6 }}>
-        <Row role="switch" on={sel.color} title="Color Correction oder Color Grading" info="Wir gleichen Helligkeit und Farben an und geben dem Video einen einheitlichen Look." price={plus(deltas.color)} onClick={() => change("color", !sel.color, { color: !sel.color })} />
+        <Row role="switch" on={sel.color} title="Color Correction oder Color Grading" info="Wir gleichen Helligkeit und Farben an und geben dem Video einen einheitlichen Look." {...priceOf(ctx, "color")} onClick={() => change("color", !sel.color, { color: !sel.color })} />
       </div>
       {longOn && (
         <div className="grp">
@@ -306,7 +332,7 @@ function ImageStep({ sel, deltas, change, longOn }: Ctx) {
           <p className="group-info">Das Thumbnail ist das Bild, bevor jemand dein Video antippt. Pro Langvideo kannst du 1, 2 oder 3 wählen.</p>
           <div className="chips">
             <Chip label="Keins" on={sel.thumbs === 0} onClick={() => change("thumb", false, { thumbs: 0 })} />
-            {[1, 2, 3].map((n) => <Chip key={n} label={`${n} (${plus(deltas[`thumb:${n}`])})`} on={sel.thumbs === n} onClick={() => change("thumb", true, { thumbs: n })} />)}
+            {[1, 2, 3].map((n) => <Chip key={n} label={`${n} (${num(units[`thumb:${n}`]?.long ?? 0)} € pro Video)`} on={sel.thumbs === n} onClick={() => change("thumb", true, { thumbs: n })} />)}
           </div>
         </div>
       )}
@@ -314,17 +340,18 @@ function ImageStep({ sel, deltas, change, longOn }: Ctx) {
   );
 }
 
-function DeliveryStep({ sel, deltas, change, longOn }: Ctx) {
-  const sw = (key: "publish" | "clips" | "express" | "consulting", title: string, info: string) => (
-    <Row role="switch" on={sel[key]} title={title} info={info} price={plus(deltas[key])} onClick={() => change(key, !sel[key], { [key]: !sel[key] })} />
+function DeliveryStep(ctx: Ctx) {
+  const { sel, deltas, change, longOn } = ctx;
+  const sw = (key: "publish" | "clips" | "express", title: string, info: string) => (
+    <Row role="switch" on={sel[key]} title={title} info={info} {...priceOf(ctx, key)} onClick={() => change(key, !sel[key], { [key]: !sel[key] })} />
   );
   return (
     <div className="sw-list" style={{ marginTop: 6 }}>
       {sw("publish", "Sollen wir es für dich hochladen?", "Wir laden dein Video hoch, mit Titel und Text. Der Preis gilt je Video, egal auf wie vielen Plattformen.")}
       {longOn && sw("clips", "Sollen wir aus deinem Video zusätzlich kurze Ausschnitte für Instagram oder TikTok machen?", "Wir schneiden die stärksten Momente als kurze Hochkant-Clips heraus. Ab 10 Euro pro Video, die genaue Anzahl klären wir im Gespräch.")}
       {sw("express", "Brauchst du das Video besonders schnell?", "Wir ziehen dein Video vor. Der Aufschlag gilt nur auf den Grundpreis.")}
-      {sw("consulting", "Möchtest du, dass wir dich regelmäßig beraten, welche Videos und Themen bei dir funktionieren?", "Ein fester Betrag pro Monat.")}
-      <Row role="switch" on={sel.onboardingExt} title="Erweitertes Onboarding" info="Wir gehen am Anfang gemeinsam deine Wünsche und deinen Stil durch und du bekommst eine Anleitung fürs richtige Filmen. Einmalig." price={`+${eur(deltas.onboardingExt ?? 0)} € einmalig`} onClick={() => change("onboardingExt", !sel.onboardingExt, { onboardingExt: !sel.onboardingExt })} />
+      <Row role="switch" on={sel.consulting} title="Möchtest du, dass wir dich regelmäßig beraten, welche Videos und Themen bei dir funktionieren?" info="Ein fester Betrag pro Monat." price={`+${num(deltas.consulting ?? 0)} € im Monat`} onClick={() => change("consulting", !sel.consulting, { consulting: !sel.consulting })} />
+      <Row role="switch" on={sel.onboardingExt} title="Erweitertes Onboarding" info="Wir gehen am Anfang gemeinsam deine Wünsche und deinen Stil durch und du bekommst eine Anleitung fürs richtige Filmen. Einmalig." price={`+${num(deltas.onboardingExt ?? 0)} € einmalig`} onClick={() => change("onboardingExt", !sel.onboardingExt, { onboardingExt: !sel.onboardingExt })} />
     </div>
   );
 }

@@ -171,3 +171,17 @@ export function choiceDeltas(sel: SelV3, c: KCfg = K): Record<string, number> {
 
 /** "ab X Euro pro Video": Grundpreis eines Kurzvideos. */
 export const fromPerVideo = (c: KCfg = K): number => c.prices.shortBase;
+
+/**
+ * Preis je Video für jede Auswahl (ohne Mengenrabatt, ohne Mindestpreis): gerechnet mit 10 Videos, geteilt durch 10.
+ * short = je Kurzvideo, long = je Langvideo in der gewählten Länge. Beratung ist ein fester Monatsbetrag und hat keinen Preis je Video.
+ */
+export function choiceUnits(sel: SelV3, c: KCfg = K): Record<string, { short: number; long: number }> {
+  const shortId = c.platforms.find((p) => p.kind === "short")!.id;
+  const longId = c.platforms.find((p) => p.kind === "long")!.id;
+  const s = choiceDeltas({ ...sel, platforms: [shortId], qtyShort: 10, qtyLong: 0 }, c);
+  const l = choiceDeltas({ ...sel, platforms: [longId], qtyShort: 0, qtyLong: 10 }, c);
+  const out: Record<string, { short: number; long: number }> = {};
+  for (const k of Object.keys(CHOICES)) out[k] = { short: Math.round(s[k] * 10) / 100, long: Math.round(l[k] * 10) / 100 };
+  return out;
+}

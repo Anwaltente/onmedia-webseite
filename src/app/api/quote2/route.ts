@@ -1,5 +1,5 @@
 import { loadCfg } from "@/lib/konfigurator.store";
-import { choiceDeltas, computeV3, normalizeV3 } from "@/lib/pricing-v3";
+import { choiceDeltas, choiceUnits, computeV3, normalizeV3 } from "@/lib/pricing-v3";
 import { trackServer } from "@/lib/track-server";
 
 export const dynamic = "force-dynamic";
@@ -16,5 +16,5 @@ export async function POST(req: Request) {
     const label = ["konfigOptionToggle", `option=${tg.option.slice(0, 30)}`, `on=${tg.on === true}`, `vorher=${Math.round(Number(tg.before) || 0)}`, `nachher=${Math.round(r.internal.monthlySell)}`].join("|");
     try { await trackServer(req, { t: "ev", pid: tg.pid, k: "evt", path: "/konfigurator", label }); } catch { /* Messung darf nie stören */ }
   }
-  return Response.json({ sel, quote: r.pub, deltas: choiceDeltas(sel, cfg) }, { headers: { "Cache-Control": "no-store" } });
+  return Response.json({ sel, quote: r.pub, deltas: choiceDeltas(sel, cfg), units: choiceUnits(sel, cfg) }, { headers: { "Cache-Control": "no-store" } });
 }

@@ -1325,3 +1325,8 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; }
 .sc-steps { display: flex; gap: 6px; } .sc-steps i { width: 26px; height: 5px; border-radius: 3px; background: var(--accent); }
 @media (prefers-reduced-motion: reduce) { .fs-step, .fs::after { transition: none; } [data-on="true"] .sc-file i::after, [data-on="true"] .sc-row i, [data-on="true"] .sc-ph, [data-on="true"] .sc-frame { animation: none; } .sc-file i::after, .sc-row i { transform: none; } .sc-frame { transform: none; opacity: 1; } .sc-ph { display: none; } }
 .mini { margin-top: 22px; max-width: 520px; }
+/* V3: Preis je Video groß in Orange, Monatsunterschied klein darunter */
+.sw-row .plus { display: grid; gap: 2px; justify-items: end; min-width: 96px; max-width: 46%; text-align: right; }
+.sw-row .plus strong { font-size: clamp(17px, 4.6vw, 21px); line-height: 1.15; font-weight: 800; color: var(--accent); letter-spacing: -0.01em; }
+.sw-row .plus small { font-size: 12.5px; color: var(--mute); font-weight: 500; }
+.sw-row .plus .dabei { font-style: normal; font-weight: 600; font-size: 15px; color: var(--mute); }

@@ -11,6 +11,7 @@ import MiniEstimate from "@/components/site/MiniEstimate";
 import { fromPerVideo } from "@/lib/pricing-v3";
 import TrackLink from "@/components/TrackLink";
 import { V2, waHref } from "@/lib/v2-texts";
+import { tx } from "@/lib/texts";
 import { KONFIGURATOR as K } from "@/lib/konfigurator.config";
 import ServiceTracks from "@/components/site/ServiceTracks";
 import ReferenceTabs from "@/components/site/ReferenceTabs";
@@ -53,37 +54,37 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
       <section className="hero v2" id="start" key="hero">
         <div className="wrap hero-grid">
           <div className="hero-copy">
-            <h1>{V2.hero.headline(fromPerVideo(K))}<span className="h1-sub">{V2.hero.monthly(K.prices.minMonthly)}</span></h1>
-            <p className="lead">{V2.hero.sub}</p>
+            <h1>{tx(L, "h_headline", { perVideo: fromPerVideo(K).toLocaleString("de-DE") })}<span className="h1-sub">{tx(L, "h_monthly", { min: K.prices.minMonthly })}</span></h1>
+            <p className="lead">{tx(L, "h_sub")}</p>
             <div className="hero-cta">
-              <TrackLink className="btn hero-primary" href="/konfigurator" name="probeClick" data={{ ort: "hero" }}>{V2.hero.probeBtnLong}</TrackLink>
-              <TrackLink className="btn ghost" href="/konfigurator" name="konfigStart" data={{ ort: "hero" }}>{V2.hero.priceBtn}</TrackLink>
+              <TrackLink className="btn hero-primary" href="/konfigurator" name="probeClick" data={{ ort: "hero" }}>{tx(L, "h_probe")}</TrackLink>
+              <TrackLink className="btn ghost" href="/konfigurator" name="konfigStart" data={{ ort: "hero" }}>{tx(L, "h_price")}</TrackLink>
             </div>
-            <p className="hero-norisk">{V2.hero.noRisk}</p>
-            <ul className="hero-chips">{V2.hero.chips.map((c) => <li key={c}>{c}</li>)}</ul>
+            <p className="hero-norisk">{tx(L, "h_norisk")}</p>
+            <ul className="hero-chips">{["h_chip1", "h_chip2", "h_chip3"].map((k) => <li key={k}>{tx(L, k)}</li>)}</ul>
           </div>
           <div className="hero-visual">
-            <HeroLoop />
-            <ol className="hero-mini">{V2.hero.mini.map((m, i) => <li key={m}><b>{i + 1}</b>{m}</li>)}</ol>
+            <HeroLoop t={{ before: tx(L, "l_before"), after: tx(L, "l_after"), cap: [tx(L, "l_cap1"), tx(L, "l_cap2"), tx(L, "l_cap3")] }} />
+            <ol className="hero-mini">{["h_mini1", "h_mini2", "h_mini3"].map((k, i) => <li key={k}><b>{i + 1}</b>{tx(L, k)}</li>)}</ol>
           </div>
         </div>
         <div className="wrap">
           <div className="proof-strip">
-            {teaser && <a className="ps-img" href="#referenzen" aria-label={`${teaser.client || teaser.title}: zu den Referenzen`}><img src={V2.heroLoop.posterSmall} alt="" width={480} height={720} loading="lazy" decoding="async" /><span><b>{V2.proof.client}</b>{V2.proof.line}</span></a>}
-            <ul className="ps-logos" aria-label="Kunden">{V2.proof.logos.map((l) => <li key={l.name}>{l.src ? <img src={l.src} alt={l.name} loading="lazy" /> : l.name}</li>)}</ul>
+            {teaser && <a className="ps-img" href="#referenzen" aria-label={`${teaser.client || teaser.title}: zu den Referenzen`}><img src={V2.heroLoop.posterSmall} alt="" width={480} height={720} loading="lazy" decoding="async" /><span><b>{tx(L, "p_client")}</b>{tx(L, "p_line")}</span></a>}
+            <ul className="ps-logos" aria-label="Kunden">{["p_logo1", "p_logo2", "p_logo3", "p_logo4"].map((k) => <li key={k}>{tx(L, k)}</li>)}</ul>
           </div>
-          <p className="hero-foot">{V2.hero.footnote(K.prices.minMonthly)}</p>
+          <p className="hero-foot">{tx(L, "h_foot", { min: K.prices.minMonthly })}</p>
         </div>
       </section>
     ),
     audience: (
       <section className="sec" id="fuer-wen" key="audience">
-        <div className="wrap"><h2>{site.audience.title}</h2><AudienceTabs items={site.audience.items} links={{ cal: K.links.cal, whatsapp: waHref(K.links.whatsapp, K.links.whatsappText) }} /></div>
+        <div className="wrap"><h2>{site.audience.title}</h2><AudienceTabs agencyT={{ text: tx(L, "a_text"), cal: tx(L, "a_cal"), whatsapp: tx(L, "a_wa") }} items={site.audience.items} links={{ cal: K.links.cal, whatsapp: waHref(K.links.whatsapp, K.links.whatsappText) }} /></div>
       </section>
     ),
     flow: (
       <section className="sec flow-sec" id="so-laeuft-es" key="flow">
-        <div className="wrap"><h2>{V2.flow.title}</h2><p className="lead">{V2.flow.lead}</p><FlowShowcase steps={V2.flow.steps} /></div>
+        <div className="wrap"><h2>{tx(L, "f_title")}</h2><p className="lead">{tx(L, "f_lead")}</p><FlowShowcase steps={[1, 2, 3].map((n) => ({ title: tx(L, `f_s${n}_title`), time: tx(L, `f_s${n}_time`), text: tx(L, `f_s${n}_text`), points: [1, 2, 3].map((m) => tx(L, `f_s${n}_p${m}`)) }))} /></div>
       </section>
     ),
     services: (
@@ -221,7 +222,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
       <SiteHeader site={site} studio />
       <main>{shown.map((s) => sections[s.id])}</main>
       <SiteFooter site={site} dock />
-      <Dock items={shown.map((s) => ({ id: DOCK[s.id][0], label: DOCK[s.id][1] }))} cta={V2.hero.priceBtn} trial={V2.hero.probeBtn} />
+      <Dock items={shown.map((s) => ({ id: DOCK[s.id][0], label: DOCK[s.id][1] }))} cta={tx(L, "h_price")} trial={tx(L, "h_probeShort")} />
     </div>
   );
 }

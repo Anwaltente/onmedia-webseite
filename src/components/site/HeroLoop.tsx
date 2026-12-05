@@ -6,8 +6,9 @@ import { V2 } from "@/lib/v2-texts";
  * Vorher/Nachher zum Schieben, Start in der Mitte. Links Rohmaterial, rechts fertig geschnitten.
  * Mit heroLoop.src (stummes Video, 5 bis 8 Sekunden) läuft dasselbe Bild als Loop unter dem Regler; ohne Datei steht das Standbild.
  */
-export default function HeroLoop() {
-  const { src, poster, posterSmall, before, after } = V2.heroLoop;
+export default function HeroLoop({ t }: { t: { before: string; after: string; cap: [string, string, string] } }) {
+  const { src, poster, posterSmall } = V2.heroLoop;
+  const { before, after } = t;
   const box = useRef<HTMLDivElement>(null);
   const [load, setLoad] = useState(false);
   const [pos, setPos] = useState(50);
@@ -31,7 +32,7 @@ export default function HeroLoop() {
       <div className="hl-layer hl-after">
         {img}
         {src && load ? <video className="hl-video" src={src} poster={poster} muted loop autoPlay playsInline preload="none" aria-hidden="true" /> : null}
-        <span className="hl-sub" aria-hidden="true">{V2.heroLoop.caption[0]} <em>{V2.heroLoop.caption[1]}</em> {V2.heroLoop.caption[2]}</span>
+        <span className="hl-sub" aria-hidden="true">{t.cap[0]} <em>{t.cap[1]}</em> {t.cap[2]}</span>
         <span className="hl-tag hl-tag-on">{after}</span>
       </div>
       <div className="hl-layer hl-before" aria-hidden="true">{img}<span className="hl-tag">{before}</span></div>

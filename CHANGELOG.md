@@ -44,3 +44,6 @@ Zeitangaben: Datum und Uhrzeit (Berlin) der letzten Bearbeitung der jeweiligen H
 - Admin-Reiter "Konfigurator V3": alle Preise als Zahlenfelder, mit Zurücksetzen. Das Hinzufügen eigener Optionen entfällt (die Struktur ist jetzt fest).
 - Offen laut Datei: Frage nach der Länge des Rohmaterials, LinkedIn und Facebook als Plattformen.
 - Konfigurator: Preis je Video groß in Orange an jeder Antwort (bei Auswahlgruppen im Vergleich zur gewählten Antwort, auch als Ersparnis mit Minus), der Unterschied im Monat klein darunter. Gesamtpreis unverändert.
+
+## Teil: Alle Texte im Admin bearbeitbar
+Startseite, Hero, Ablauf, Agentur-Kasten, Konfigurator V3 (alle 8 Schritte) und Danke-Seite lesen ihre Texte aus den Beschriftungen (`src/lib/texts.ts`, im Admin unter den Beschriftungen gruppiert). Neue Texte werden beim Laden automatisch ergänzt, bestehende Live-Werte, Referenzen (Bilder, Links) und Preise werden nie überschrieben.

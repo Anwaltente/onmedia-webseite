@@ -1,4 +1,5 @@
 import { AGB_TEXT } from "./agb";
+import { TEXT_DEFS } from "./texts";
 /**
  * Webseiten-Inhalte (alles, was kein Preis ist). Liegt als `site` in der Config, damit Entwurf,
  * Veröffentlichen, Versionen und Vorschau für Webseite und Konfigurator gemeinsam funktionieren.
@@ -86,7 +87,7 @@ const ref = (id: string, title: string, client: string, industry: string, since:
 });
 
 /** [Schlüssel, Gruppe, Name im Admin, Standardtext]. Neue Beschriftung = eine Zeile hier, der Admin zeigt sie automatisch. */
-export const LABEL_DEFS: [string, string, string, string][] = [
+const BASE_LABEL_DEFS: [string, string, string, string][] = [
   ["navFlow", "Navigation", "Menü: Ablauf", "Ablauf"], ["navTracks", "Navigation", "Menü: Leistungen", "Leistungen"],
   ["navRefs", "Navigation", "Menü: Referenzen", "Referenzen"], ["navFaq", "Navigation", "Menü: FAQ", "FAQ"],
   ["headerFile", "Navigation", "Dateiname oben", "ON_MEDIA_PROJEKT.seq"],
@@ -284,6 +285,7 @@ export const LABEL_DEFS: [string, string, string, string][] = [
   ["footTerms", "Fußzeile", "Link: AGB", "AGB"],
   ["footPrice", "Fußzeile", "Link: Preis", "Preis berechnen"], ["footCustom", "Fußzeile", "Link: Individuelle Anfrage", "Individuelle Anfrage"],
 ];
+export const LABEL_DEFS: [string, string, string, string][] = [...BASE_LABEL_DEFS, ...TEXT_DEFS];
 
 export const seedSite: SiteConfig = {
   terms: {

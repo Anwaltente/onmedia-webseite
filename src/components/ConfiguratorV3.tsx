@@ -222,7 +222,7 @@ function Row({ dabei, role, on, title, info, price, lines, sub, disabled, onClic
     </button>
   );
 }
-const num = (v: number) => v.toLocaleString("de-DE", { maximumFractionDigits: 2 });
+const num = (v: number) => Math.round(v).toLocaleString("de-DE", { maximumFractionDigits: 0 });
 const signed = (v: number) => (v < 0 ? `−${num(-v)}` : `+${num(v)}`);
 
 /**
@@ -234,7 +234,7 @@ function priceOf(ctx: Ctx, key: string, ref?: string): { price: string; lines?: 
   const u = key ? units[key] : { short: 0, long: 0 }, r = ref ? units[ref] : undefined;
   if (!u) return { price: "" };
   const parts: string[] = [], lines: PLine[] = [];
-  const one = (v: number, base: number | undefined, name: string) => { const d = Math.round((v - (base ?? 0)) * 100) / 100; if (d !== 0) { parts.push(`${signed(d)} € pro ${name}`); lines.push({ amt: `${signed(d)} €`, unit: name }); } };
+  const one = (v: number, base: number | undefined, name: string) => { const raw = v - (base ?? 0), d = Math.abs(raw) < 0.005 ? 0 : Math.sign(raw) * Math.max(1, Math.round(Math.abs(raw))); if (d !== 0) { parts.push(`${signed(d)} € pro ${name}`); lines.push({ amt: `${signed(d)} €`, unit: name }); } };
   if (shortOn) one(u.short, r?.short, longOn ? "Kurzvideo" : "Video");
   if (longOn) one(u.long, r?.long, longOn && shortOn ? "Langvideo" : "Video");
   const month = Math.round((deltas[key] ?? 0) - (ref ? deltas[ref] ?? 0 : 0));
@@ -286,13 +286,12 @@ function WhereStep({ t, cat, sel, patch, shortOn, longOn, agency, agencyLinks, a
       {group("short", t("k_short_t"), t("k_short_i"))}
       {group("long", t("k_long_t"), t("k_long_i"))}
       {!shortOn && !longOn && <p className="group-info">{t("k_pick")}</p>}
-      {(shortOn || longOn) && <h2 className="qty-h">{t("k_qty_t")}</h2>}
-      {(shortOn || longOn) && sel.billing === "bedarf" && <p className="group-info">{t("k_qty_est")}</p>}
-      {shortOn && <NumberSlider label={t("k_qshort")} value={sel.qtyShort} min={q.short.min} max={q.short.max} step={1} presets={q.short.presets} unit=" Stück" onChange={(v) => patch({ qtyShort: v })} />}
+      {(shortOn || longOn) && sel.billing !== "bedarf" && <h2 className="qty-h">{t("k_qty_t")}</h2>}
+      {shortOn && sel.billing !== "bedarf" && <NumberSlider label={t("k_qshort")} value={sel.qtyShort} min={q.short.min} max={q.short.max} step={1} presets={q.short.presets} unit=" Stück" onChange={(v) => patch({ qtyShort: v })} />}
       {longOn && (
         <div className="grp">
           <h2>{t("k_long_t")}</h2>
-          <Stepper label={t("k_qlong")} value={sel.qtyLong} min={q.long.min} max={q.long.max} onChange={(v) => patch({ qtyLong: v })} />
+          {sel.billing !== "bedarf" && <Stepper label={t("k_qlong")} value={sel.qtyLong} min={q.long.min} max={q.long.max} onChange={(v) => patch({ qtyLong: v })} />}
           <NumberSlider label={t("k_qlen")} value={sel.longMinutes} min={q.longMinutes.min} max={q.longMinutes.max} step={q.longMinutes.step} presets={q.longMinutes.presets} unit=" Min" onChange={(v) => patch({ longMinutes: v })} />
         </div>
       )}

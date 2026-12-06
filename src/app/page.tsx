@@ -38,6 +38,12 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
   const q = pub.quantity.short;
   const K = await loadCfg();
   const L = site.labels;
+  // Zahlen aus den Preisen in Texte einsetzen, damit Seite und Admin nicht auseinanderlaufen
+  const nums: Record<string, string> = { einfachN: String(K.defaults.qtyShort), bedarfMin: String(K.prices.bedarfMinBilling), bedarfMax: String(K.prices.bedarfMaxPerDelivery), einrichtungAb: String(K.prices.onboardingLow) };
+  const fillNums = (s: string) => Object.entries(nums).reduce((a, [k, v]) => a.split(`{${k}}`).join(v), s);
+  site.faq.items = site.faq.items.map((x) => ({ ...x, q: fillNums(x.q), a: fillNums(x.a) }));
+  site.pricing = { ...site.pricing, facts: site.pricing.facts.map(fillNums), note: fillNums(site.pricing.note) };
+  site.reliability = { ...site.reliability, included: site.reliability.included.map(fillNums), note: fillNums(site.reliability.note) };
   const offer = K.prices.firstMonthPct > 0 ? tx(L, "h_offer", { pct: String(K.prices.firstMonthPct).replace(".", ","), frist: tx(L, "h_offer_frist") }) : "";
 
   const hasProof = site.references.length + site.instagram.length + site.testimonials.length + site.stats.length > 0;
@@ -58,6 +64,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
           <div className="hero-copy">
             <h1>{tx(L, "h_headline", { perVideo: fromPerVideo(K).toLocaleString("de-DE") })}<span className="h1-sub">{tx(L, "h_monthly", { min: K.prices.minMonthly })}</span></h1>
             <p className="lead">{tx(L, "h_sub")}</p>
+            <p className="hero-cond">{tx(L, "h_cond", { n: K.defaults.qtyShort })}</p>
             <div className="hero-cta">
               <TrackLink className="btn hero-primary" href="/konfigurator" name="probeClick" data={{ ort: "hero" }}>{tx(L, "h_probe")}</TrackLink>
               <TrackLink className="btn ghost" href="/konfigurator" name="konfigStart" data={{ ort: "hero" }}>{tx(L, "h_price")}</TrackLink>

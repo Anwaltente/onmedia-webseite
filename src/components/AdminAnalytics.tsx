@@ -12,6 +12,7 @@ type Stats = {
   clicks: Row[]; events: Row[]; sections: Row[]; devices: Row[]; countries: Row[];
   conf: {
     steps: { id: string; count: number }[]; kinds: Row[]; effort: Row[]; options: Row[]; avgMonthly: number | null;
+    billing: { toggles: number; switchers: number; monat: { started: number; submitted: number }; bedarf: { started: number; submitted: number }; leftAfterSwitch: { switched: number; left: number }; estimateAvg: number | null; estimates: Row[] };
     recent: { cid: string; at: string; upd: string; channel: string; step: string; steps: string[]; monthly: number | null; submitted: boolean; seconds: number; summary: string[] }[];
   };
 };
@@ -131,6 +132,17 @@ function Conf({ s }: { s: Stats }) {
         <section className="panel"><h2>Wie weit kommen Besucher?</h2><Bars rows={steps} total={Math.max(1, s.totals.confStarted)} /></section>
         <section className="panel"><h2>Was wird gewählt?</h2><h3>Art</h3><Bars rows={c.kinds} /><h3>Aufwand</h3><Bars rows={c.effort} /><h3>Extras</h3><Bars rows={c.options} /></section>
       </div>
+      <section className="panel">
+        <h2>Abrechnung: Monatsmenge oder Nach Bedarf</h2>
+        <div className="an-tiles">
+          <div className="an-tile"><small>Monatsmenge</small><strong>{c.billing.monat.started}</strong><em>{c.billing.monat.submitted} abgeschickt</em></div>
+          <div className="an-tile"><small>Nach Bedarf</small><strong>{c.billing.bedarf.started}</strong><em>{c.billing.bedarf.submitted} abgeschickt</em></div>
+          <div className="an-tile"><small>Umschalter benutzt</small><strong>{c.billing.toggles}</strong><em>{c.billing.switchers} Besucher wählten Nach Bedarf</em></div>
+          <div className="an-tile"><small>Nach Wechsel ohne Anfrage</small><strong>{c.billing.leftAfterSwitch.left}</strong><em>von {c.billing.leftAfterSwitch.switched}</em></div>
+          <div className="an-tile"><small>Ø geschätzte Menge</small><strong>{c.billing.estimateAvg ?? "–"}</strong><em>Videos bei Nach Bedarf</em></div>
+        </div>
+        <h3>Geschätzte Menge bei Nach Bedarf</h3><Bars rows={c.billing.estimates} />
+      </section>
       <section className="panel">
         <h2>Einzelne Sitzungen</h2>
         <p className="hint">Neueste zuerst. Jede Zeile ist ein Aufruf des Konfigurators, auch wenn nichts abgeschickt wurde.</p>

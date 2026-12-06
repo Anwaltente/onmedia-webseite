@@ -24,6 +24,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     name: str(b.name), company: str(b.company), email: str(b.email), phone: str(b.phone), notes: str(b.notes),
     startDate: str(b.startDate), cancelRequestedOn: b.cancelRequestedOn === null ? "" : str(b.cancelRequestedOn),
     minTermMonths: Number.isInteger(b.minTermMonths) ? b.minTermMonths : undefined,
+    billing: b.billing === "bedarf" || b.billing === "monat" ? b.billing : undefined,
     selection: b.selection ? normalizeSelection(await getPublished(), b.selection) : undefined,
     submission: bool(b.submission), queueLimit: Number.isInteger(b.queueLimit) ? b.queueLimit : undefined, allowExpress: bool(b.allowExpress),
     emailOnDone: bool(b.emailOnDone), autoApplyChanges: bool(b.autoApplyChanges), tiles: b.tiles && typeof b.tiles === "object" ? b.tiles : undefined,

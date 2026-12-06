@@ -1287,6 +1287,7 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; }
 .ps-img span { display: grid; gap: 2px; font-size: 15px; line-height: 1.3; } .ps-img b { font-size: 16px; }
 .ps-logos { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 22px; justify-content: center; align-items: center; opacity: .6; filter: grayscale(1); font-weight: 700; font-size: 15px; letter-spacing: .02em; }
 .ps-logos img { max-height: 28px; width: auto; }
+.hero-cond { margin: 8px 0 0; font-size: 13px; color: var(--mute); }
 .hero-foot { margin: 12px 0 0; font-size: 12.5px; color: var(--mute); }
 /* Ablauf */
 .fs { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 14px; position: relative; }
@@ -1377,3 +1378,11 @@ footer a { display: inline-flex; align-items: center; min-height: 44px; }
 .hero-offer { margin: 14px 0 0; padding: 10px 14px; border-radius: 12px; background: var(--accent-soft); border: 1px solid var(--accent); font-size: 15px; font-weight: 600; line-height: 1.4; max-width: 46ch; }
 .callout.offer { margin: 0 0 18px; font-weight: 600; border: 1px solid var(--accent); }
 .price-first { margin: 6px 0 0; font-size: 15px; font-weight: 700; color: var(--accent); }
+
+/* Nach Bedarf */
+.price-main.second { margin-top: 2px; }
+.price-main.second .price-num { font-size: 0.72em; }
+h2.qty-h { margin: 22px 0 6px; font-size: clamp(18px, 4.6vw, 22px); }
+.mini-bill { display: flex; gap: 8px; margin: 0 0 14px; flex-wrap: wrap; }
+.mini-bill button { min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1.5px solid var(--line); background: transparent; font-weight: 600; font-size: 15px; color: inherit; cursor: pointer; }
+.mini-bill button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }

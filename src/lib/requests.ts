@@ -20,7 +20,7 @@ export type StoredRequest = {
   /** Anfrage ist die Bitte um ein kostenloses Probevideo. */
   trial?: boolean;
   /** Konfigurator V2: Auswahl und interner Aufwand (Minuten und Stufe sieht nur ON-Media). */
-  v2?: { sel: SelV3; white: boolean; quelle: string; profil: string };
+  v2?: { sel: SelV3; white: boolean; quelle: string; profil: string; billing?: "monat" | "bedarf"; perVideo?: number | null; estimate?: number | null; markupPct?: number | null };
   /** Interne Fassung mit Einkauf, Marge, Gewinn. Nur im Admin sichtbar. */
   quote?: InternalQuote;
   consentAt: string;
@@ -66,7 +66,7 @@ const safe = (v: unknown) => {
 };
 
 export function toCsv(rows: StoredRequest[]): string {
-  const head = ["ID", "Eingang", "Art", "Status", "Name", "Firma", "Mail", "Telefon", "Nachricht", "Videos", "Richtwert pro Monat", "Einmalig", "Einkauf pro Monat", "Gewinn pro Monat", "Notiz", "Auswahl"];
+  const head = ["ID", "Eingang", "Art", "Status", "Name", "Firma", "Mail", "Telefon", "Nachricht", "Abrechnung", "Preis pro Video", "Geschätzte Menge", "Aufschlag Nach Bedarf", "Videos", "Richtwert pro Monat", "Einmalig", "Einkauf pro Monat", "Gewinn pro Monat", "Notiz", "Auswahl"];
   const lines = rows.map((r) =>
     [
       r.id,
@@ -78,6 +78,10 @@ export function toCsv(rows: StoredRequest[]): string {
       r.contact.email,
       r.contact.phone,
       r.contact.message,
+      r.v2?.billing === "bedarf" ? "Nach Bedarf" : r.v2 ? "Monatsmenge" : "",
+      r.v2?.perVideo ?? "",
+      r.v2?.estimate ?? "",
+      r.v2?.markupPct ?? "",
       r.quote?.videos ?? "",
       r.quote?.monthlySell ?? "",
       r.quote?.onceSell ?? "",

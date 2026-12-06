@@ -6,6 +6,7 @@ export function publicCatalog(c: KCfg = K) {
   return {
     agenturVolumenAb: K.agenturVolumenAb,
     minMonthly: c.prices.minMonthly,
+    bedarf: { markupPct: c.prices.bedarfMarkupPct, minBilling: c.prices.bedarfMinBilling, maxPerDelivery: c.prices.bedarfMaxPerDelivery },
     defaults: K.defaults,
     quantity: K.quantity,
     platforms: K.platforms,

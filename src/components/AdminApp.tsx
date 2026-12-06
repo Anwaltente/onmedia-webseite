@@ -16,6 +16,7 @@ type Req = {
   id: string; kind: string; createdAt: string; status: string;
   contact: { name: string; company: string; email: string; phone: string; message: string };
   selection?: Selection; quote?: InternalQuote; note?: string; trial?: boolean;
+  v2?: { billing?: "monat" | "bedarf"; perVideo?: number | null; estimate?: number | null; markupPct?: number | null };
 };
 
 const STATUSES = ["neu", "in Arbeit", "angenommen", "abgelehnt"];
@@ -724,15 +725,15 @@ function Requests() {
       {rows.length === 0 && <p>Noch keine Anfragen.</p>}
       <div className="scroll">
         <table>
-          <thead><tr><th>Eingang</th><th>Art</th><th>Kontakt</th><th className="money">Richtwert pro Monat</th><th>Status</th><th></th></tr></thead>
+          <thead><tr><th>Eingang</th><th>Art</th><th>Kontakt</th><th className="money">Richtwert pro Monat (bei Nach Bedarf: Beispielmonat)</th><th>Status</th><th></th></tr></thead>
           <tbody>
             {rows.map((r) => (
               <Fragment key={r.id}>
                 <tr>
                   <td>{new Date(r.createdAt).toLocaleString("de-DE")}</td>
-                  <td><span className="pill">{r.trial ? "Probevideo" : r.kind}</span></td>
+                  <td><span className="pill">{r.trial ? "Probevideo" : r.kind}</span>{r.v2?.billing && <><br /><span className="pill" style={r.v2.billing === "bedarf" ? { background: "var(--accent)", color: "var(--accent-ink)" } : undefined}>{r.v2.billing === "bedarf" ? "Nach Bedarf" : "Monatsmenge"}</span></>}</td>
                   <td><b>{r.contact.name}</b>{r.contact.company ? `, ${r.contact.company}` : ""}<br /><a href={`mailto:${r.contact.email}`}>{r.contact.email}</a>{r.contact.phone ? <><br />{r.contact.phone}</> : null}</td>
-                  <td className="money">{r.quote ? eur(r.quote.monthlySell) : ""}</td>
+                  <td className="money">{r.quote ? eur(r.quote.monthlySell) : ""}{r.v2?.billing === "bedarf" && r.v2.perVideo != null ? <><br /><small>{eur(r.v2.perVideo)} pro Video, Schätzung {r.v2.estimate} Videos, Aufschlag {r.v2.markupPct} %</small></> : null}</td>
                   <td><select value={r.status} aria-label="Status" onChange={(e) => status(r.id, e.target.value)}>{STATUSES.map((s) => <option key={s}>{s}</option>)}</select></td>
                   <td><button className="mini" onClick={() => setOpen(open === r.id ? null : r.id)} aria-expanded={open === r.id}>{open === r.id ? "Zu" : "Mehr"}</button></td>
                 </tr>

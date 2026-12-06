@@ -24,6 +24,8 @@ export type Customer = {
   /** Vertragsbeginn, JJJJ-MM-TT */
   startDate: string;
   minTermMonths: number;
+  /** Abrechnung: feste Monatsmenge (Standard) oder Nach Bedarf (kein Kontingent, Zähler nur als Übersicht). */
+  billing?: "monat" | "bedarf";
   /** Gebuchtes Paket im laufenden Monat. */
   selection: Selection;
   /** Änderungswunsch für den Folgemonat und ab wann er gilt. */
@@ -125,13 +127,14 @@ export async function findByEmail(email: string): Promise<Customer | null> {
   return all.find((c) => c.email.toLowerCase() === e) ?? null;
 }
 
-export type CustomerInput = Partial<Pick<Customer, "name" | "company" | "email" | "phone" | "startDate" | "minTermMonths" | "notes" | "selection" | "cancelRequestedOn" | "submission" | "queueLimit" | "allowExpress" | "tiles" | "emailOnDone" | "autoApplyChanges" | "docsGrant">>;
+export type CustomerInput = Partial<Pick<Customer, "name" | "company" | "email" | "phone" | "startDate" | "minTermMonths" | "billing" | "notes" | "selection" | "cancelRequestedOn" | "submission" | "queueLimit" | "allowExpress" | "tiles" | "emailOnDone" | "autoApplyChanges" | "docsGrant">>;
 
 function check(input: CustomerInput): string | null {
   if (input.name !== undefined && !input.name.trim()) return "Bitte einen Namen angeben.";
   if (input.email !== undefined && !EMAIL.test(input.email.trim())) return "Die E-Mail-Adresse ist ungültig.";
   if (input.startDate !== undefined && !DATE.test(input.startDate)) return "Das Startdatum muss JJJJ-MM-TT sein.";
   if (input.minTermMonths !== undefined && !(Number.isInteger(input.minTermMonths) && input.minTermMonths >= 0 && input.minTermMonths <= 36)) return "Die Mindestlaufzeit liegt zwischen 0 und 36 Monaten.";
+  if (input.billing !== undefined && input.billing !== "monat" && input.billing !== "bedarf") return "Die Abrechnung ist ungültig.";
   if (input.cancelRequestedOn != null && input.cancelRequestedOn !== "" && !DATE.test(input.cancelRequestedOn)) return "Das Kündigungsdatum muss JJJJ-MM-TT sein.";
   return null;
 }
@@ -152,6 +155,7 @@ export async function createCustomer(input: CustomerInput & { password: string; 
     mustChange: true,
     startDate: input.startDate ?? today(),
     minTermMonths: input.minTermMonths ?? 0,
+    billing: input.billing ?? "monat",
     selection: input.selection,
     nextSelection: null,
     nextFrom: null,
@@ -180,6 +184,7 @@ export async function updateCustomer(id: string, input: CustomerInput): Promise<
   if (input.phone !== undefined) c.phone = input.phone.trim();
   if (input.startDate !== undefined) c.startDate = input.startDate;
   if (input.minTermMonths !== undefined) c.minTermMonths = input.minTermMonths;
+  if (input.billing !== undefined) c.billing = input.billing;
   if (input.notes !== undefined) c.notes = input.notes.trim();
   if (input.selection !== undefined) c.selection = input.selection;
   if (input.cancelRequestedOn !== undefined) c.cancelRequestedOn = input.cancelRequestedOn || null;

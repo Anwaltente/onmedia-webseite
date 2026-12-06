@@ -8,7 +8,11 @@ export type Effect = "calm" | "dynamic" | "story";
 export type Subs = "none" | "std" | "anim";
 export type Overlay = "none" | "simple" | "anim";
 
+export type Billing = "monat" | "bedarf";
+
 export type SelV3 = {
+  /** Abrechnung: feste Monatsmenge oder Nach Bedarf (Preis pro Video, Menge nur geschätzt). */
+  billing: Billing;
   /** White Label: "für meine Kunden". Ändert den Preis nicht. */
   white: boolean;
   platforms: string[];
@@ -34,7 +38,7 @@ export type SelV3 = {
 };
 
 export const defaultSelV3 = (c: KCfg = K): SelV3 => ({
-  white: false, platforms: [...c.defaults.platforms], qtyShort: c.defaults.qtyShort, qtyLong: c.defaults.qtyLong, longMinutes: c.defaults.longMinutes,
+  billing: "monat", white: false, platforms: [...c.defaults.platforms], qtyShort: c.defaults.qtyShort, qtyLong: c.defaults.qtyLong, longMinutes: c.defaults.longMinutes,
   multi: false, effect: "calm", subs: "none", overlay: "none", tone: false, music: false, sfx: false, color: false, thumbs: 0,
   publish: false, clips: false, express: false, consulting: false, onboardingExt: false,
 });
@@ -58,6 +62,7 @@ export function normalizeV3(raw: unknown, c: KCfg = K): SelV3 {
   const multi = flag(r.multi);
   const effect = oneOf<Effect>(r.effect, ["calm", "dynamic", "story"], "calm");
   return {
+    billing: oneOf<Billing>(r.billing, ["monat", "bedarf"], "monat"),
     white: flag(r.white), platforms,
     qtyShort: clamp(r.qtyShort, q.short.min, q.short.max, c.defaults.qtyShort),
     qtyLong: clamp(r.qtyLong, q.long.min, q.long.max, c.defaults.qtyLong),
@@ -83,12 +88,14 @@ export function computeV3(sel: SelV3, c: KCfg = K) {
   const L = sel.longMinutes;
   const videos = qS + qL;
   const lf = (P.longFactor * L) / 10; // Faktor für Optionen bei Langvideos
-  const tier = [...c.volumeTiers].filter((t) => videos >= t.fromVideos).sort((a, b) => b.fromVideos - a.fromVideos)[0];
+  const bedarf = sel.billing === "bedarf";
+  const markup = bedarf ? 1 + P.bedarfMarkupPct / 100 : 1;
+  const tier = bedarf ? undefined : [...c.volumeTiers].filter((t) => videos >= t.fromVideos).sort((a, b) => b.fromVideos - a.fromVideos)[0];
   const pct = tier?.discountPct ?? 0;
   const factor = (v: Vol) => (v === "full" ? (100 - pct) / 100 : v === "half" ? (100 - pct / 2) / 100 : 1);
   const raws: Raw[] = [];
   const add = (key: string, label: string, detail: string | undefined, amount: number, vol: Vol, once = false) => {
-    if (amount > 0 || once) raws.push({ key, label, detail, once, sell: roundTo(amount * factor(vol), c.rounding) });
+    if (amount > 0 || once) raws.push({ key, label, detail, once, sell: roundTo(amount * factor(vol) * (key === "consulting" ? 1 : markup), c.rounding) });
   };
 
   const baseShort = qS * P.shortBase;
@@ -115,7 +122,7 @@ export function computeV3(sel: SelV3, c: KCfg = K) {
   const empty = videos === 0;
   const monthly = empty ? [] : raws;
   const monthlySell = monthly.reduce((s, r) => s + r.sell, 0);
-  const belowMin = !empty && monthlySell < P.minMonthly;
+  const belowMin = !empty && !bedarf && monthlySell < P.minMonthly;
   const onboardFee = monthlySell < P.onboardingLowBelow ? P.onboardingLow : monthlySell <= P.onboardingMidUpTo ? P.onboardingMid : P.onboardingHigh;
   const once: Raw[] = [{ key: "onboarding", label: "Onboarding", detail: "einmalig", once: true, sell: onboardFee }];
   if (sel.onboardingExt) once.push({ key: "onboarding-ext", label: "Onboarding erweitert", detail: "einmalig", once: true, sell: P.onboardingExtended });
@@ -128,11 +135,20 @@ export function computeV3(sel: SelV3, c: KCfg = K) {
     onceSell: once.reduce((s, r) => s + r.sell, 0), onceCost: 0, belowMin, minMonthly: P.minMonthly, volumeDiscountPct: pct,
   };
   const hide = empty || belowMin;
+  // Nach Bedarf: Preis je Video ohne die feste Beratung; bei Kurz und Lang getrennt je Format.
+  const consultingSell = monthly.find((r) => r.key === "consulting")?.sell ?? 0;
+  const solo = (k: "short" | "long") => {
+    const m = computeV3({ ...sel, consulting: false, qtyShort: k === "short" ? sel.qtyShort : 0, qtyLong: k === "long" ? sel.qtyLong : 0 }, c).internal.monthlySell;
+    return roundTo(m / (k === "short" ? qS : qL), c.rounding);
+  };
+  const perShort = bedarf && qS > 0 && qL > 0 ? solo("short") : null;
+  const perLong = bedarf && qS > 0 && qL > 0 ? solo("long") : null;
   const cust = (r: Raw) => ({ key: r.key, label: r.label, detail: r.detail, amount: r.sell });
   const pub: PublicQuote = hide
-    ? { empty, belowMin, hint: null, monthly: null, perVideo: null, videos, firstMonth: null, lines: [], once: [], onceTotal: 0, minTermMonths: null, callLink: null, volumeDiscountPct: pct }
+    ? { billing: sel.billing, empty, belowMin, hint: null, monthly: null, perVideo: null, videos, firstMonth: null, lines: [], once: [], onceTotal: 0, minTermMonths: null, callLink: null, volumeDiscountPct: pct }
     : {
-        empty: false, belowMin: false, hint: null, monthly: monthlySell, perVideo: roundTo(monthlySell / videos, c.rounding), videos,
+        billing: sel.billing, perShort, perLong,
+        empty: false, belowMin: false, hint: null, monthly: monthlySell, perVideo: roundTo((bedarf ? monthlySell - consultingSell : monthlySell) / videos, c.rounding), videos,
         firstMonth: first < monthlySell ? { monthly: first, saving: monthlySell - first } : null,
         lines: monthly.map(cust), once: once.map(cust), onceTotal: internal.onceSell, minTermMonths: null, callLink: null, volumeDiscountPct: pct,
       };

@@ -159,6 +159,7 @@ type DocRow = { id: string; title: string; description: string; version: number 
 export function PortalDashboard({ L, cfg, customer: c, period, earliest, mayCancel, plan, planSel, change, settings, terms }: Props) {
   const router = useRouter();
   const t = c.tiles;
+  const bedarf = c.billing === "bedarf";
   const tabs = ([["overview", L.nvOverview, t.overview], ["videos", L.nvVideos, t.board || c.submission], ["docs", L.nvDocs, t.documents], ["plan", L.nvPlan, t.config], ["account", L.nvAccount, true]] as [Tab, string, boolean][]).filter((x) => x[2]);
   const [tab, setTab] = useState<Tab>(tabs[0][0]);
   const [edit, setEdit] = useState(false);
@@ -221,11 +222,21 @@ export function PortalDashboard({ L, cfg, customer: c, period, earliest, mayCanc
       {tab === "overview" && (
         <div className="pt-grid">
           <section className="nle-panel pt-card">
-            <Title>{L.pMonthTitle} · {deDate(period.start)} bis {deDate(period.end)}</Title>
+            <Title>{bedarf ? L.pMonthBedarf : L.pMonthTitle} · {deDate(period.start)} bis {deDate(period.end)}</Title>
             <div className="pt-body">
-              {planSel.kinds.short || cur.short > 0 ? <Bar label={L.pShort} done={cur.short} booked={planSel.kinds.short ? planSel.qtyShort : 0} L={L} /> : null}
-              {planSel.kinds.long || cur.long > 0 ? <Bar label={L.pLong} done={cur.long} booked={planSel.kinds.long ? planSel.qtyLong : 0} L={L} /> : null}
-              {overBooked && extraPrice != null && <p className="callout">{f(L.pExtraNote, { amount: fmt(extraPrice) })}</p>}
+              {bedarf ? (
+                // Nach Bedarf: kein Kontingent, der Zähler ist nur eine Übersicht für die Abrechnung
+                <>
+                  <div className="pt-bar"><div className="pt-bar-head"><b>{L.pShort}</b><span><b>{cur.short}</b> {L.pBedarfCount}</span></div></div>
+                  <div className="pt-bar"><div className="pt-bar-head"><b>{L.pLong}</b><span><b>{cur.long}</b> {L.pBedarfCount}</span></div></div>
+                </>
+              ) : (
+                <>
+                  {planSel.kinds.short || cur.short > 0 ? <Bar label={L.pShort} done={cur.short} booked={planSel.kinds.short ? planSel.qtyShort : 0} L={L} /> : null}
+                  {planSel.kinds.long || cur.long > 0 ? <Bar label={L.pLong} done={cur.long} booked={planSel.kinds.long ? planSel.qtyLong : 0} L={L} /> : null}
+                </>
+              )}
+              {!bedarf && overBooked && extraPrice != null && <p className="callout">{f(L.pExtraNote, { amount: fmt(extraPrice) })}</p>}
               {c.submission && queue && <p className="fine">{f(L.pSlots, { used: queue.used, limit: queue.limit })}</p>}
               {past.length > 0 && (
                 <div className="pt-history">
@@ -285,6 +296,12 @@ export function PortalDashboard({ L, cfg, customer: c, period, earliest, mayCanc
 
       {tab === "plan" && (
         <div className="pt-grid">
+          {bedarf ? (
+            <section className="nle-panel pt-card pt-wide">
+              <Title>{L.pNextTitle}</Title>
+              <div className="pt-body"><p>{L.pBedarfNote}</p></div>
+            </section>
+          ) : (
           <section className="nle-panel pt-card pt-wide">
             <Title>{L.pNextTitle}</Title>
             <div className="pt-body">
@@ -306,6 +323,7 @@ export function PortalDashboard({ L, cfg, customer: c, period, earliest, mayCanc
               {edit && <PlanEditor L={L} cfg={cfg} initial={change?.sel ?? planSel} onClose={() => setEdit(false)} />}
             </div>
           </section>
+          )}
           <section className="nle-panel pt-card pt-wide">
             <Title>{L.pContractTitle}</Title>
             <div className="pt-body">

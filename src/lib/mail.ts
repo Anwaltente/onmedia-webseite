@@ -11,6 +11,7 @@ export function requestMailText(r: StoredRequest): string {
   const c = r.contact;
   const out: string[] = [
     r.trial ? "Neue Probevideo-Anfrage aus dem Konfigurator" : r.kind === "konfigurator" ? "Neue Anfrage aus dem Konfigurator" : "Neue individuelle Anfrage",
+    ...(r.v2?.billing === "bedarf" ? ["ABRECHNUNG: NACH BEDARF (Preis pro Video, kein festes Kontingent)"] : r.v2 ? ["Abrechnung: Monatsmenge"] : []),
     "",
     `Name: ${c.name}`,
     `Firma: ${c.company || "nicht angegeben"}`,
@@ -20,9 +21,11 @@ export function requestMailText(r: StoredRequest): string {
     `Nachricht: ${c.message || "keine"}`,
   ];
   if (r.quote && r.kind === "konfigurator") {
-    out.push("", "Richtwert (netto, zzgl. MwSt.)");
-    for (const l of r.quote.lines) out.push(`${l.once ? "einmalig" : "monatlich"}: ${l.label}${l.detail ? ` (${l.detail})` : ""}: ${eur(l.sell)}`);
-    out.push(`Pro Monat: ${eur(r.quote.monthlySell)}, im ersten Monat: ${eur(r.quote.monthlySellFirstMonth)}`);
+    const bedarf = r.v2?.billing === "bedarf";
+    out.push("", bedarf ? "Richtwert Nach Bedarf (netto, zzgl. MwSt.)" : "Richtwert (netto, zzgl. MwSt.)");
+    if (bedarf) out.push(`Preis pro Video: ${r.v2?.perVideo != null ? eur(r.v2.perVideo) : "siehe Auswahl"}, geschätzte Menge: ${r.v2?.estimate ?? "?"} Videos, Aufschlag Nach Bedarf: ${r.v2?.markupPct ?? "?"} %`);
+    for (const l of r.quote.lines) out.push(`${l.once ? "einmalig" : bedarf ? "Beispielmonat" : "monatlich"}: ${l.label}${l.detail ? ` (${l.detail})` : ""}: ${eur(l.sell)}`);
+    out.push(`${bedarf ? "Beispielmonat (geschätzt)" : "Pro Monat"}: ${eur(r.quote.monthlySell)}, im ersten Monat: ${eur(r.quote.monthlySellFirstMonth)}`);
     out.push(`Einmalig: ${eur(r.quote.onceSell)}`);
     if (r.quote.monthlyCost > 0) out.push(`Intern: Einkauf pro Monat ${eur(r.quote.monthlyCost)}, Gewinn pro Monat ${eur(r.quote.monthlyProfit)}`);
     out.push("", "Auswahl:", JSON.stringify(r.selection ?? r.v2?.sel, null, 2));
@@ -45,7 +48,7 @@ export async function sendRequestMail(r: StoredRequest): Promise<{ sent: boolean
         from,
         to: [to],
         reply_to: r.contact.email,
-        subject: `${r.trial ? "Probevideo-Anfrage" : r.kind === "konfigurator" ? "Anfrage" : "Individuelle Anfrage"} von ${r.contact.name}${r.contact.company ? `, ${r.contact.company}` : ""}`,
+        subject: `${r.v2?.billing === "bedarf" ? "[Nach Bedarf] " : ""}${r.trial ? "Probevideo-Anfrage" : r.kind === "konfigurator" ? "Anfrage" : "Individuelle Anfrage"} von ${r.contact.name}${r.contact.company ? `, ${r.contact.company}` : ""}`,
         text: requestMailText(r),
       }),
     });

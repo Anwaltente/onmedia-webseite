@@ -10,7 +10,7 @@ import { addMonths, dayBefore, nextPeriodStart, periodStart } from "@/lib/contra
 /** Kunden im Admin: suchen, anlegen, +1 Video, Passwort setzen, Paket und Vertrag bearbeiten. */
 
 type AdminCustomer = Omit<Customer, "passwordHash">;
-type Form = { name: string; company: string; email: string; phone: string; startDate: string; minTermMonths: number; notes: string };
+type Form = { name: string; company: string; email: string; phone: string; startDate: string; minTermMonths: number; billing: "monat" | "bedarf"; notes: string };
 
 const ALPHABET = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const genPassword = () => Array.from(crypto.getRandomValues(new Uint32Array(12)), (n) => ALPHABET[n % ALPHABET.length]).join("");
@@ -33,6 +33,7 @@ function Fields({ v, set }: { v: Form; set: (f: Form) => void }) {
       <Field label="Telefon">{inp("phone", "tel")}</Field>
       <Field label="Vertragsbeginn (JJJJ-MM-TT)">{inp("startDate")}</Field>
       <Field label="Mindestlaufzeit (Monate)">{inp("minTermMonths", "number")}</Field>
+      <Field label="Abrechnung"><select value={v.billing} onChange={(e) => set({ ...v, billing: e.target.value as Form["billing"] })}><option value="monat">Monatsmenge (festes Kontingent)</option><option value="bedarf">Nach Bedarf (pro Video, kein Kontingent)</option></select></Field>
       <Field label="Interne Notiz (der Kunde sieht sie nie)"><textarea value={v.notes} onChange={(e) => set({ ...v, notes: e.target.value })} /></Field>
     </div>
   );
@@ -76,7 +77,7 @@ export default function CustomersAdmin({ cfg }: { cfg: Config }) {
 }
 
 function CreateForm({ cfg, pub, onDone, onError }: { cfg: Config; pub: ReturnType<typeof publicConfig>; onDone: (c: AdminCustomer) => void; onError: (t: string) => void }) {
-  const [v, setV] = useState<Form>({ name: "", company: "", email: "", phone: "", startDate: new Date().toISOString().slice(0, 10), minTermMonths: cfg.settings.minTerm.months, notes: "" });
+  const [v, setV] = useState<Form>({ name: "", company: "", email: "", phone: "", startDate: new Date().toISOString().slice(0, 10), minTermMonths: cfg.settings.minTerm.months, billing: "monat", notes: "" });
   const [pw, setPw] = useState(genPassword());
   const [sel, setSel] = useState<Selection>(defaultSelection(cfg));
   const [busy, setBusy] = useState(false);
@@ -100,7 +101,7 @@ function CreateForm({ cfg, pub, onDone, onError }: { cfg: Config; pub: ReturnTyp
 }
 
 function CustomerCard({ c, today, pub, docs, onChange, onGone, say }: { c: AdminCustomer; today: string; docs: { id: string; title: string }[]; pub: ReturnType<typeof publicConfig>; onChange: (c: AdminCustomer) => void; onGone: () => void; say: (t: string, err?: boolean) => void }) {
-  const [form, setForm] = useState<Form>({ name: c.name, company: c.company, email: c.email, phone: c.phone, startDate: c.startDate, minTermMonths: c.minTermMonths, notes: c.notes });
+  const [form, setForm] = useState<Form>({ name: c.name, company: c.company, email: c.email, phone: c.phone, startDate: c.startDate, minTermMonths: c.minTermMonths, billing: c.billing ?? "monat", notes: c.notes });
   const [sel, setSel] = useState<Selection>(c.selection);
   const [pw, setPw] = useState("");
   const [shown, setShown] = useState<string | null>(null);

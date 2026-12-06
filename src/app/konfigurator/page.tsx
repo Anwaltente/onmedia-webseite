@@ -16,8 +16,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /** Konfigurator V3 (feste Preise, Alltagsfragen, Kurz und Lang aus den Plattformen). Die alte Version liegt unter /konfiguratorV1. */
-export default async function Konfigurator({ searchParams }: { searchParams: Promise<{ n?: string; preview?: string }> }) {
-  const { n, preview } = await searchParams;
+export default async function Konfigurator({ searchParams }: { searchParams: Promise<{ n?: string; b?: string; preview?: string }> }) {
+  const { n, b, preview } = await searchParams;
   if (preview === "1") redirect("/konfiguratorV1?preview=1");
   const c = await getPublished();
   const cfg = await loadCfg();
@@ -25,6 +25,7 @@ export default async function Konfigurator({ searchParams }: { searchParams: Pro
   const initial = defaultSelV3(cfg);
   const num = Math.round(Number(n));
   if (Number.isFinite(num) && num > 0) { initial.qtyShort = num; }
+  if (b === "bedarf") initial.billing = "bedarf";
   const ui = { next: c.ui.navNext, back: c.ui.navBack, unit: c.ui.priceUnit, from: c.ui.priceFrom, consent: c.texts.consent, disclaimer: c.texts.disclaimer };
   const pct = cfg.prices.firstMonthPct;
   const frist = tx(c.site.labels, "h_offer_frist");

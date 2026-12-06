@@ -199,6 +199,11 @@ export type InternalQuote = {
 
 /** Das bekommt der Besucher. Keine Einkaufswerte, keine Margen. */
 export type PublicQuote = {
+  /** Abrechnungsart. Bei "bedarf" ist monthly eine Beispielrechnung für die geschätzte Menge. */
+  billing?: "monat" | "bedarf";
+  /** Nur Nach Bedarf mit Kurz und Lang: Preis je Kurz- und je Langvideo. */
+  perShort?: number | null;
+  perLong?: number | null;
   empty: boolean;
   belowMin: boolean;
   /** Text für den freundlichen Hinweis, wenn kein Preis angezeigt wird. */

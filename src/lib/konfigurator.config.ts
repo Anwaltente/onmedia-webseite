@@ -35,6 +35,9 @@ export const PRICE_LABELS = {
   onboardingMidUpTo: "Zweite Grenze Monatspreis (Euro)",
   firstMonthPct: "Rabatt im ersten Monat (Prozent)",
   minMonthly: "Mindestpreis pro Monat (Euro)",
+  bedarfMarkupPct: "Nach Bedarf: Aufschlag auf den Preis pro Video (Prozent)",
+  bedarfMinBilling: "Nach Bedarf: Mindestabrechnung pro Monat mit Abgabe (Euro)",
+  bedarfMaxPerDelivery: "Nach Bedarf: Videos pro Abgabe für die 48 Stunden Zusage (Obergrenze)",
 } as const;
 export type PriceKey = keyof typeof PRICE_LABELS;
 export type Prices = Record<PriceKey, number>;
@@ -46,6 +49,7 @@ export const DEFAULT_PRICES: Prices = {
   tone: 3, music: 3, sfx: 3, color: 6, thumb: 8, publish: 12.5, clips: 10, expressPct: 40, consulting: 75,
   onboardingExtended: 100, onboardingLow: 50, onboardingMid: 100, onboardingHigh: 150, onboardingLowBelow: 500, onboardingMidUpTo: 1000,
   firstMonthPct: 10, minMonthly: 98,
+  bedarfMarkupPct: 20, bedarfMinBilling: 100, bedarfMaxPerDelivery: 15,
 };
 
 export const KONFIGURATOR = {

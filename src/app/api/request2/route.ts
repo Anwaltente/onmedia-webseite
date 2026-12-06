@@ -30,7 +30,11 @@ export async function POST(req: Request) {
   const quelle = UTM.map((k) => params.get(k) && `${k}=${params.get(k)}`).filter(Boolean).join(", ") || "direkt";
   const saved = await saveRequest({
     kind: "konfigurator", trial: body?.trial === true, contact: parsed.contact, quote: r.internal, consentAt: new Date().toISOString(),
-    v2: { sel, white: sel.white, quelle, profil: profile },
+    v2: {
+      sel, white: sel.white, quelle, profil: profile,
+      // Abrechnungsart, Preis je Video, Schätzung und der Aufschlag, der zum Zeitpunkt der Anfrage galt
+      billing: sel.billing, perVideo: r.pub.perVideo, estimate: sel.billing === "bedarf" ? r.internal.videos : null, markupPct: sel.billing === "bedarf" ? cfg.prices.bedarfMarkupPct : null,
+    },
   });
   const mail = await sendRequestMail(saved);
   if (!mail.sent) console.warn("Mail nicht gesendet:", mail.reason);

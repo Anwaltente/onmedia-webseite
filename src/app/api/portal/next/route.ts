@@ -15,6 +15,7 @@ export async function POST(req: Request) {
   const c = g.customer;
   const body = await req.json().catch(() => ({}));
   const who = { role: "customer" as const, label: c.company || c.name };
+  if (c.billing === "bedarf") return Response.json({ error: "Bei Abrechnung nach Bedarf gibt es keine Monatsmenge, die du ändern musst." }, { status: 400 });
   if (body.selection === null) {
     await withdrawChange(c.id);
     await audit(who, "Änderungswunsch zurückgenommen");

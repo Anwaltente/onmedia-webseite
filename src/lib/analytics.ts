@@ -224,6 +224,7 @@ export function describeSelection(sel: any, labels: Labels = {}): string[] {
   const out: string[] = [];
   if (sel && Array.isArray(sel.platforms) && "multi" in sel) { // Konfigurator V3
     out.push(`Plattformen: ${sel.platforms.join(", ") || "keine"}${sel.white ? ", White Label" : ""}`);
+    if (sel.billing === "bedarf") out.push("Abrechnung: Nach Bedarf");
     out.push(`Menge: ${sel.qtyShort} Kurz, ${sel.qtyLong} Lang à ${sel.longMinutes} Min.`);
     const x = [sel.multi && "mehrere Aufnahmen", sel.effect !== "calm" && `Wirkung ${sel.effect}`, sel.subs !== "none" && `Untertitel ${sel.subs}`, sel.overlay !== "none" && `Einblendungen ${sel.overlay}`,
       sel.tone && "Ton", sel.music && "Musik", sel.sfx && "Soundeffekte", sel.color && "Color", sel.thumbs > 0 && `${sel.thumbs} Thumbnails`, sel.publish && "Veröffentlichung",
@@ -260,7 +261,7 @@ export function describeSelection(sel: any, labels: Labels = {}): string[] {
 /** Benannte Ereignisse: Label "name|ort=hero|preis=98". Gezählt wird nach Name und erstem Merkmal (ohne Zahlen). */
 export function eventKey(label: string): string {
   const [name, ...kv] = label.split("|");
-  const pick = ["ort", "ziel", "option", "schritt", "look"].map((k) => kv.find((x) => x.startsWith(k + "="))).find(Boolean);
+  const pick = ["ort", "ziel", "option", "schritt", "look", "modus"].map((k) => kv.find((x) => x.startsWith(k + "="))).find(Boolean);
   return pick ? `${name} · ${pick.split("=")[1]}` : name;
 }
 
@@ -364,6 +365,25 @@ export function buildStats(rows: Rows, campaigns: Campaign[], days: number, labe
     for (const o of describeSelection(sel, labels).slice(-1)) if (o.startsWith("Dazu: ")) for (const x of o.slice(6).split(", ")) bump(choices.options, x.replace(/ \(.*\)$/, ""));
     if (c.monthly !== null) monthly.push(c.monthly);
   }
+  // Abrechnung: Umschalter, Anteil der Anfragen je Modus, Abbruch nach Wechsel auf "Nach Bedarf", geschätzte Menge
+  const kv = (label: string, k: string) => label.split("|").find((x) => x.startsWith(k + "="))?.slice(k.length + 1);
+  const toBedarf = new Set<string>(); let toggles = 0; const estimates: number[] = [];
+  for (const e of evs) {
+    if (e.type !== "evt") continue;
+    if (e.label.startsWith("konfigBillingToggle")) { toggles++; if (kv(e.label, "modus") === "bedarf") toBedarf.add(e.vid); }
+    if (e.label.startsWith("konfigBedarfMenge")) { const n = Number(kv(e.label, "menge")); if (n > 0) estimates.push(n); }
+  }
+  const isBedarf = (c: { sel: any }) => c.sel?.billing === "bedarf";
+  const bedarfConfs = confs.filter(isBedarf), monatConfs = confs.filter((c) => !isBedarf(c));
+  const switchedConfs = confs.filter((c) => toBedarf.has(c.vid));
+  const billing = {
+    toggles, switchers: toBedarf.size,
+    monat: { started: monatConfs.length, submitted: monatConfs.filter((c) => c.submitted).length },
+    bedarf: { started: bedarfConfs.length, submitted: bedarfConfs.filter((c) => c.submitted).length },
+    leftAfterSwitch: { switched: new Set(switchedConfs.map((c) => c.vid)).size, left: new Set(switchedConfs.filter((c) => !c.submitted).map((c) => c.vid)).size },
+    estimateAvg: estimates.length ? Math.round((estimates.reduce((a, b) => a + b, 0) / estimates.length) * 10) / 10 : null,
+    estimates: [["1 bis 5", 1, 5], ["6 bis 10", 6, 10], ["11 bis 20", 11, 20], ["über 20", 21, 1e9]].map(([label, lo, hi]) => ({ label: label as string, count: estimates.filter((n) => n >= (lo as number) && n <= (hi as number)).length })),
+  };
   const sessOf = (vid: string) => sessions.get(vid);
   const recent = [...confs].sort((a, b) => b.upd.localeCompare(a.upd)).slice(0, 60).map((c) => ({
     cid: c.cid, at: c.at, upd: c.upd, channel: sessOf(c.vid)?.channel ?? (c.camp ? (campName.get(c.camp) ?? c.camp) : "Direkt"),
@@ -387,6 +407,7 @@ export function buildStats(rows: Rows, campaigns: Campaign[], days: number, labe
     conf: {
       steps: [...stepCount.entries()].map(([id, count]) => ({ id, count })),
       kinds: top(choices.kinds), effort: top(choices.effort), options: top(choices.options, 12),
+      billing,
       avgMonthly: monthly.length ? Math.round(monthly.reduce((a, b) => a + b, 0) / monthly.length) : null,
       recent,
     },

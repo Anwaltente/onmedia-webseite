@@ -22,6 +22,7 @@ export async function POST(req: Request) {
     name: String(b.name ?? ""), company: String(b.company ?? ""), email: String(b.email ?? ""), phone: String(b.phone ?? ""),
     startDate: typeof b.startDate === "string" && b.startDate ? b.startDate : today(),
     minTermMonths: Number.isInteger(b.minTermMonths) ? b.minTermMonths : cfg.settings.minTerm.months,
+    billing: b.billing === "bedarf" ? "bedarf" : "monat",
     notes: String(b.notes ?? ""), password: String(b.password ?? ""),
     selection: normalizeSelection(cfg, b.selection ?? defaultSelection(cfg)),
   });

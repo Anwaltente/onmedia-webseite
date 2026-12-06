@@ -64,7 +64,6 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
           <div className="hero-copy">
             <h1>{tx(L, "h_headline", { perVideo: fromPerVideo(K).toLocaleString("de-DE") })}<span className="h1-sub">{tx(L, "h_monthly", { min: K.prices.minMonthly })}</span></h1>
             <p className="lead">{tx(L, "h_sub")}</p>
-            <p className="hero-cond">{tx(L, "h_cond", { n: K.defaults.qtyShort })}</p>
             <div className="hero-cta">
               <TrackLink className="btn hero-primary" href="/konfigurator" name="probeClick" data={{ ort: "hero" }}>{tx(L, "h_probe")}</TrackLink>
               <TrackLink className="btn ghost" href="/konfigurator" name="konfigStart" data={{ ort: "hero" }}>{tx(L, "h_price")}</TrackLink>

@@ -16,7 +16,6 @@ export const TEXT_DEFS: [string, string, string, string][] = [
   ["h_chip1", "Startseite: Hero", "Kennzeichen 1", "Preis vorab"], ["h_chip2", "Startseite: Hero", "Kennzeichen 2", "Entwurf nach 48 h"], ["h_chip3", "Startseite: Hero", "Kennzeichen 3", "Eine Korrektur inklusive"],
   ["h_mini1", "Startseite: Hero", "Mini-Ablauf 1", "Material schicken"], ["h_mini2", "Startseite: Hero", "Mini-Ablauf 2", "Entwurf in 48 h"], ["h_mini3", "Startseite: Hero", "Mini-Ablauf 3", "Fertig nach 3 Werktagen"],
   ["h_foot", "Startseite: Hero", "Fußnote (%min% = Mindestpreis)", "Einstieg ab %min% € im Monat. Der Konfigurator zeigt einen Richtwert."],
-  ["h_cond", "Startseite: Hero", "Bedingung zum Preis (%n% = Videos)", "Preise netto, ab %n% einfach geschnittenen Videos im Monat."],
   ["l_before", "Startseite: Vorher/Nachher", "Beschriftung links", "Rohmaterial"], ["l_after", "Startseite: Vorher/Nachher", "Beschriftung rechts", "Fertig geschnitten"],
   ["l_cap1", "Startseite: Vorher/Nachher", "Untertitel-Probe Teil 1", "Material schicken."], ["l_cap2", "Startseite: Vorher/Nachher", "Untertitel-Probe Teil 2 (orange)", "Video"], ["l_cap3", "Startseite: Vorher/Nachher", "Untertitel-Probe Teil 3", "bekommen."],
   // Beweisleiste

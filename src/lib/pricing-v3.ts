@@ -149,7 +149,7 @@ export function computeV3(sel: SelV3, c: KCfg = K) {
     : {
         billing: sel.billing, perShort, perLong,
         empty: false, belowMin: false, hint: null, monthly: monthlySell, perVideo: roundTo((bedarf ? monthlySell - consultingSell : monthlySell) / videos, c.rounding), videos,
-        firstMonth: first < monthlySell ? { monthly: first, saving: monthlySell - first } : null,
+        firstMonth: !bedarf && first < monthlySell ? { monthly: first, saving: monthlySell - first } : null,
         lines: monthly.map(cust), once: once.map(cust), onceTotal: internal.onceSell, minTermMonths: null, callLink: null, volumeDiscountPct: pct,
       };
   return { internal, pub, qS, qL, pot };

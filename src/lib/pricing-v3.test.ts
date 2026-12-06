@@ -96,12 +96,12 @@ test("Nach Bedarf: 20 Prozent Aufschlag, kein Mengenrabatt, Monatsmenge unverän
   assert.equal(m({ qtyShort: 3 }).pub.monthly, null);
 });
 
-test("Nach Bedarf: Kurz und Lang getrennt, Beratung ohne Aufschlag, Startrabatt und Einrichtung nach Schätzung", () => {
+test("Nach Bedarf: Kurz und Lang getrennt, Beratung ohne Aufschlag, kein Startrabatt, Einrichtung nach Schätzung", () => {
   const b = computeV3(sel({ billing: "bedarf", platforms: [...SHORT, ...LONG], qtyShort: 7, qtyLong: 1, consulting: true }));
   assert.equal(b.pub.perShort, 17);
   assert.equal(b.pub.perLong, 60); // 50 mal 1,2
   assert.equal(b.internal.lines.find((l) => l.key === "consulting")!.sell, 75); // ohne Aufschlag
-  assert.ok(b.pub.firstMonth && b.pub.firstMonth.monthly < b.pub.monthly!);
+  assert.equal(b.pub.firstMonth, null); // kein Erstmonatsrabatt bei Nach Bedarf
   const small = computeV3(sel({ billing: "bedarf", platforms: SHORT, qtyShort: 7 }));
   assert.equal(small.pub.once.find((l) => l.key === "onboarding")!.amount, 50); // Beispielmonat unter 500
   const big = computeV3(sel({ billing: "bedarf", platforms: SHORT, qtyShort: 50 }));

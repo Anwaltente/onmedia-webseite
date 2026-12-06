@@ -129,7 +129,7 @@ export default function ConfiguratorV3({ cat, initial, ui, offer, t: texts }: Pr
           <div className="step" key={step}>
             <h1 className="step-title" ref={headingRef} tabIndex={-1}>{title}</h1>
             {intro && <p className="step-intro">{intro}</p>}
-            {step === "where" && offer && <p className="callout offer">{offer.text}</p>}
+            {step === "where" && offer && sel.billing !== "bedarf" && <p className="callout offer">{offer.text}</p>}
             {step === "who" && <WhoStep {...ctx} />}
             {step === "where" && <WhereStep {...ctx} agency={showAgency && !sel.white} agencyLinks={agencyLinks} agencyT={agencyT} />}
             {step === "cut" && <CutStep {...ctx} />}
@@ -177,7 +177,6 @@ function PriceView({ t, cat, quote, loading, ui, min, compact }: { t: T; cat: Ca
   if (target === null) return <p className="price-note">{quote.empty ? t("k_first") : `Ab ${eur(min)} Euro im Monat. Erhöhe die Menge, dann siehst du den Preis.`}</p>;
   const display = shown === null ? target : Number.isInteger(target) ? Math.round(shown) : Math.round(shown * 2) / 2;
   if (bedarf) {
-    const vars = { min: cat.bedarf.minBilling, max: cat.bedarf.maxPerDelivery };
     return (
       <div data-loading={loading}>
         <div className="price-main">
@@ -186,9 +185,6 @@ function PriceView({ t, cat, quote, loading, ui, min, compact }: { t: T; cat: Ca
           <span className={compact ? "unit" : undefined}>{split && !compact ? "Euro pro Kurzvideo" : "Euro pro Video"}</span>
         </div>
         {!compact && split && <div className="price-main second"><span key={quote.perLong} className="price-num pulse">{fmt(quote.perLong!)}</span><span>Euro pro Langvideo</span></div>}
-        {!compact && quote.monthly !== null && <p className="price-sub">{fill(t("k_bedarf_ex"), { n: quote.videos, sum: fmt(quote.monthly) })}</p>}
-        {!compact && quote.firstMonth && <p className="price-first">{fill(t("k_bedarf_first"), { sum: fmt(quote.firstMonth.monthly) })}</p>}
-        {!compact && <p className="price-hint">{fill(t("k_bedarf_rules"), vars)}</p>}
         {!compact && <p className="price-hint">{ui.disclaimer}</p>}
       </div>
     );
@@ -231,6 +227,7 @@ const signed = (v: number) => (v < 0 ? `−${num(-v)}` : `+${num(v)}`);
  */
 function priceOf(ctx: Ctx, key: string, ref?: string): { price: string; lines?: PLine[]; sub?: string } {
   const { units, deltas, shortOn, longOn } = ctx;
+  const bedarf = ctx.sel.billing === "bedarf";
   const u = key ? units[key] : { short: 0, long: 0 }, r = ref ? units[ref] : undefined;
   if (!u) return { price: "" };
   const parts: string[] = [], lines: PLine[] = [];
@@ -238,7 +235,7 @@ function priceOf(ctx: Ctx, key: string, ref?: string): { price: string; lines?: 
   if (shortOn) one(u.short, r?.short, longOn ? "Kurzvideo" : "Video");
   if (longOn) one(u.long, r?.long, longOn && shortOn ? "Langvideo" : "Video");
   const month = Math.round((deltas[key] ?? 0) - (ref ? deltas[ref] ?? 0 : 0));
-  return { price: parts.length ? parts.join(", ") : "ohne Aufpreis", lines: shortOn && longOn ? lines : undefined, sub: month !== 0 ? `${signed(month)} € im Monat` : undefined };
+  return { price: parts.length ? parts.join(", ") : "ohne Aufpreis", lines: shortOn && longOn ? lines : undefined, sub: month !== 0 && !bedarf ? `${signed(month)} € im Monat` : undefined };
 }
 function Q({ title, info, children }: { title: string; info?: string; children: React.ReactNode }) {
   return <div className="grp"><h2>{title}</h2>{info && <p className="group-info">{info}</p>}<div className="sw-list" role="group" aria-label={title}>{children}</div></div>;
@@ -282,8 +279,7 @@ function WhereStep({ t, cat, sel, patch, shortOn, longOn, agency, agencyLinks, a
         <Row dabei={t("k_dabei")} role="radio" on={sel.billing === "monat"} title={t("k_bill_month")} info={t("k_bill_month_i")} price="" onClick={() => setBilling("monat")} />
         <Row dabei={t("k_dabei")} role="radio" on={sel.billing === "bedarf"} title={t("k_bill_need")} info={fill(t("k_bill_need_i"), vars)} price="" onClick={() => setBilling("bedarf")} />
       </Q>
-      {sel.billing === "bedarf" && <p className="callout">{fill(t("k_bedarf_rules"), vars)} {fill(t("k_bedarf_hint"), vars)}</p>}
-      {group("short", t("k_short_t"), t("k_short_i"))}
+            {group("short", t("k_short_t"), t("k_short_i"))}
       {group("long", t("k_long_t"), t("k_long_i"))}
       {!shortOn && !longOn && <p className="group-info">{t("k_pick")}</p>}
       {(shortOn || longOn) && sel.billing !== "bedarf" && <h2 className="qty-h">{t("k_qty_t")}</h2>}
@@ -384,7 +380,7 @@ function DeliveryStep(ctx: Ctx) {
       {sw("publish", "pub")}
       {longOn && sw("clips", "clips")}
       {sw("express", "exp")}
-      <Row dabei={d} role="switch" on={sel.consulting} title={t("k_cons_t")} info={t("k_cons_i")} price={`+${num(deltas.consulting ?? 0)} € im Monat`} onClick={() => change("consulting", !sel.consulting, { consulting: !sel.consulting })} />
+      <Row dabei={d} role="switch" on={sel.consulting} title={t("k_cons_t")} info={t("k_cons_i")} price={`+${num(deltas.consulting ?? 0)} €${sel.billing === "bedarf" ? "" : " im Monat"}`} onClick={() => change("consulting", !sel.consulting, { consulting: !sel.consulting })} />
       <Row dabei={d} role="switch" on={sel.onboardingExt} title={t("k_onb_t")} info={t("k_onb_i")} price={`+${num(deltas.onboardingExt ?? 0)} € einmalig`} onClick={() => change("onboardingExt", !sel.onboardingExt, { onboardingExt: !sel.onboardingExt })} />
     </div>
   );
@@ -457,7 +453,6 @@ function ResultStep({ offer, t, agencyT, cat, sel, quote, ui, agency, agencyLink
   );
   const disc = quote.volumeDiscountPct ?? 0;
   const bedarf = quote.billing === "bedarf";
-  const bvars = { min: cat.bedarf.minBilling, max: cat.bedarf.maxPerDelivery };
 
   return (
     <>
@@ -465,8 +460,7 @@ function ResultStep({ offer, t, agencyT, cat, sel, quote, ui, agency, agencyLink
         <>
           <div className="summary-total">{quote.perShort != null ? `${fmt(quote.perShort)} Euro pro Kurzvideo` : `${fmt(quote.perVideo ?? 0)} Euro pro Video`}</div>
           {quote.perLong != null && <div className="summary-total">{fmt(quote.perLong)} Euro pro Langvideo</div>}
-          <p className="group-info" style={{ margin: 0 }}>netto. {fill(t("k_bedarf_ex"), { n: quote.videos, sum: fmt(quote.monthly) })}. {t("k_qty_est")}</p>
-          <p className="callout">{fill(t("k_bedarf_rules"), bvars)} {fill(t("k_bedarf_hint"), bvars)}</p>
+          <p className="group-info" style={{ margin: 0 }}>netto</p>
         </>
       ) : (
         <>
@@ -475,11 +469,10 @@ function ResultStep({ offer, t, agencyT, cat, sel, quote, ui, agency, agencyLink
         </>
       )}
       {disc > 0 && <p className="callout">Mengenrabatt: {disc} % auf den Schnitt, die Hälfte auf die Extras. Er ist im Preis schon eingerechnet.</p>}
-      {quote.firstMonth && <p className="callout">{bedarf ? "Im Beispielmonat" : "Im ersten Monat"} zahlst du {fmt(quote.firstMonth.monthly)} Euro statt {fmt(quote.monthly)} Euro{offer ? `, wenn du dich ${offer.frist} entscheidest` : ""}.</p>}
+      {quote.firstMonth && !bedarf && <p className="callout">Im ersten Monat zahlst du {fmt(quote.firstMonth.monthly)} Euro statt {fmt(quote.monthly)} Euro{offer ? `, wenn du dich ${offer.frist} entscheidest` : ""}.</p>}
       <p className="price-hint" style={{ fontSize: 15 }}>{whiteLabel ? t("k_wl_price") : ui.disclaimer}</p>
-      {bedarf && <p className="group-info" style={{ marginBottom: 4 }}>Beispielrechnung für {quote.videos} Videos im Monat:</p>}
       <ul className="res-lines">
-        {quote.lines.map((l) => <li key={l.key}>{l.label}{l.detail ? ` (${l.detail})` : ""}: {fmt(l.amount)} Euro</li>)}
+        {!bedarf && quote.lines.map((l) => <li key={l.key}>{l.label}{l.detail ? ` (${l.detail})` : ""}: {fmt(l.amount)} Euro</li>)}
         {quote.once.map((l) => <li key={l.key}>{l.label}, {l.detail}: {fmt(l.amount)} Euro</li>)}
       </ul>
       <p className="callout">{t("k_sentence")}</p>

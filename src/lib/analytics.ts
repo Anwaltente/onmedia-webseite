@@ -228,7 +228,7 @@ export function describeSelection(sel: any, labels: Labels = {}): string[] {
     out.push(`Menge: ${sel.qtyShort} Kurz, ${sel.qtyLong} Lang à ${sel.longMinutes} Min.`);
     const x = [sel.multi && "mehrere Aufnahmen", sel.effect !== "calm" && `Wirkung ${sel.effect}`, sel.subs !== "none" && `Untertitel ${sel.subs}`, sel.overlay !== "none" && `Einblendungen ${sel.overlay}`,
       sel.tone && "Ton", sel.music && "Musik", sel.sfx && "Soundeffekte", sel.color && "Color", sel.thumbs > 0 && `${sel.thumbs} Thumbnails`, sel.publish && "Veröffentlichung",
-      sel.clips && "Kurzclips", sel.express && "Express", sel.consulting && "Beratung", sel.onboardingExt && "Onboarding erweitert"].filter(Boolean);
+      sel.clips && "Kurzclips", sel.express && "Express", sel.consulting && "Monatliche Beratung", sel.onboardingExt && "Onboarding erweitert"].filter(Boolean);
     if (x.length) out.push(`Dazu: ${x.join(", ")}`);
     return out;
   }
@@ -261,7 +261,7 @@ export function describeSelection(sel: any, labels: Labels = {}): string[] {
 /** Benannte Ereignisse: Label "name|ort=hero|preis=98". Gezählt wird nach Name und erstem Merkmal (ohne Zahlen). */
 export function eventKey(label: string): string {
   const [name, ...kv] = label.split("|");
-  const pick = ["ort", "ziel", "option", "schritt", "look", "modus"].map((k) => kv.find((x) => x.startsWith(k + "="))).find(Boolean);
+  const pick = ["grund", "ort", "ziel", "option", "schritt", "look", "probe", "modus", "an"].map((k) => kv.find((x) => x.startsWith(k + "="))).find(Boolean);
   return pick ? `${name} · ${pick.split("=")[1]}` : name;
 }
 

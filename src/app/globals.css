@@ -1385,3 +1385,10 @@ h2.qty-h { margin: 22px 0 6px; font-size: clamp(18px, 4.6vw, 22px); }
 .mini-bill { display: flex; gap: 8px; margin: 0 0 14px; flex-wrap: wrap; }
 .mini-bill button { min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1.5px solid var(--line); background: transparent; font-weight: 600; font-size: 15px; color: inherit; cursor: pointer; }
 .mini-bill button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+/* V3: persönliches Angebot und Speichern-Formular */
+.callout.personal { border: 1px solid var(--accent); }
+.callout.personal .btn { min-height: 48px; }
+.probe-form .check { min-height: 44px; align-items: center; }
+.cv2 .btn.ghost[href*="wa.me"] { margin-top: 12px; min-height: 52px; width: 100%; justify-content: center; }
+.bar-price .price-main { display: flex; align-items: baseline; gap: 6px; flex-wrap: nowrap; white-space: nowrap; }
+.bar-price .price-main .unit { font-size: 13px; }

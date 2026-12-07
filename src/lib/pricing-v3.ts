@@ -24,23 +24,20 @@ export type SelV3 = {
   effect: Effect;
   subs: Subs;
   overlay: Overlay;
-  tone: boolean;
-  music: boolean;
-  sfx: boolean;
   color: boolean;
   /** Thumbnails je Langvideo, 0 bis 3. */
   thumbs: number;
   publish: boolean;
   clips: boolean;
   express: boolean;
+  /** Monatliche Beratung (Pauschale pro Monat), nur bei Monatsmenge. */
   consulting: boolean;
-  onboardingExt: boolean;
 };
 
 export const defaultSelV3 = (c: KCfg = K): SelV3 => ({
   billing: "monat", white: false, platforms: [...c.defaults.platforms], qtyShort: c.defaults.qtyShort, qtyLong: c.defaults.qtyLong, longMinutes: c.defaults.longMinutes,
-  multi: false, effect: "calm", subs: "none", overlay: "none", tone: false, music: false, sfx: false, color: false, thumbs: 0,
-  publish: false, clips: false, express: false, consulting: false, onboardingExt: false,
+  multi: false, effect: "calm", subs: "none", overlay: "none", color: false, thumbs: 0,
+  publish: false, clips: false, express: false, consulting: false,
 });
 
 const clamp = (v: unknown, min: number, max: number, fb: number) => { const n = Math.round(Number(v)); return Number.isFinite(n) ? Math.min(Math.max(n, min), max) : fb; };
@@ -71,16 +68,16 @@ export function normalizeV3(raw: unknown, c: KCfg = K): SelV3 {
     effect: effect === "story" && !multi ? "calm" : effect,
     subs: pot.short ? oneOf<Subs>(r.subs, ["none", "std", "anim"], "none") : "none",
     overlay: oneOf<Overlay>(r.overlay, ["none", "simple", "anim"], "none"),
-    tone: flag(r.tone), music: flag(r.music), sfx: flag(r.sfx), color: flag(r.color),
+    color: flag(r.color),
     thumbs: pot.long ? clamp(r.thumbs, 0, 3, 0) : 0,
-    publish: flag(r.publish), clips: pot.long && flag(r.clips), express: flag(r.express), consulting: flag(r.consulting), onboardingExt: flag(r.onboardingExt),
+    publish: flag(r.publish), clips: pot.long && flag(r.clips), express: flag(r.express), consulting: flag(r.consulting) && r.billing !== "bedarf",
   };
 }
 
 type Raw = { key: string; label: string; detail?: string; once: boolean; sell: number };
 type Vol = "full" | "half" | "none";
 
-export function computeV3(sel: SelV3, c: KCfg = K) {
+export function computeV3(sel: SelV3, c: KCfg = K, forcePct?: number) {
   const P = c.prices;
   const pot = pots(sel.platforms, c);
   const qS = pot.short ? sel.qtyShort : 0;
@@ -91,7 +88,7 @@ export function computeV3(sel: SelV3, c: KCfg = K) {
   const bedarf = sel.billing === "bedarf";
   const markup = bedarf ? 1 + P.bedarfMarkupPct / 100 : 1;
   const tier = bedarf ? undefined : [...c.volumeTiers].filter((t) => videos >= t.fromVideos).sort((a, b) => b.fromVideos - a.fromVideos)[0];
-  const pct = tier?.discountPct ?? 0;
+  const pct = forcePct ?? tier?.discountPct ?? 0;
   const factor = (v: Vol) => (v === "full" ? (100 - pct) / 100 : v === "half" ? (100 - pct / 2) / 100 : 1);
   const raws: Raw[] = [];
   const add = (key: string, label: string, detail: string | undefined, amount: number, vol: Vol, once = false) => {
@@ -109,15 +106,12 @@ export function computeV3(sel: SelV3, c: KCfg = K) {
   if (sel.subs !== "none") add("subs", sel.subs === "anim" ? "Untertitel animiert" : "Untertitel", undefined, qS * (sel.subs === "anim" ? P.subAnim : P.subStd), "half");
   if (sel.overlay === "simple") add("overlay", "Einblendungen einfach", undefined, perOpt(P.overlaySimpleShort, P.overlaySimpleLongPerMinute * L), "half");
   if (sel.overlay === "anim") add("overlay", "Einblendungen animiert", undefined, perOpt(P.overlayAnimShort, P.overlayAnimLongPerMinute * L), "half");
-  if (sel.tone) add("tone", "Ton verbessern", undefined, perOpt(P.tone, P.tone * lf), "half");
-  if (sel.music) add("music", "Musik", undefined, perOpt(P.music, P.music * lf), "half");
-  if (sel.sfx) add("sfx", "Soundeffekte", undefined, perOpt(P.sfx, P.sfx * lf), "half");
   if (sel.color) add("color", "Color Correction", undefined, perOpt(P.color, P.color * lf), "half");
   if (sel.thumbs > 0 && qL > 0) add("thumb", "Thumbnails", `${sel.thumbs} je Langvideo`, qL * sel.thumbs * P.thumb, "half");
   if (sel.publish) add("publish", "Veröffentlichung", undefined, videos * P.publish, "half");
   if (sel.clips && qL > 0) add("clips", "Kurzclips aus Langvideos", undefined, qL * P.clips, "half");
   if (sel.express) add("express", "Express", "Aufschlag auf den Grundpreis", ((baseShort + baseLong) * P.expressPct) / 100, "none");
-  if (sel.consulting) add("consulting", "Beratung", "monatlich", P.consulting, "none");
+  if (sel.consulting) add("consulting", "Monatliche Beratung", "pro Monat", P.consulting, "none");
 
   const empty = videos === 0;
   const monthly = empty ? [] : raws;
@@ -125,7 +119,6 @@ export function computeV3(sel: SelV3, c: KCfg = K) {
   const belowMin = !empty && !bedarf && monthlySell < P.minMonthly;
   const onboardFee = monthlySell < P.onboardingLowBelow ? P.onboardingLow : monthlySell <= P.onboardingMidUpTo ? P.onboardingMid : P.onboardingHigh;
   const once: Raw[] = [{ key: "onboarding", label: "Onboarding", detail: "einmalig", once: true, sell: onboardFee }];
-  if (sel.onboardingExt) once.push({ key: "onboarding-ext", label: "Onboarding erweitert", detail: "einmalig", once: true, sell: P.onboardingExtended });
   const first = roundTo((monthlySell * (100 - P.firstMonthPct)) / 100, c.rounding);
 
   const internal: InternalQuote = {
@@ -135,20 +128,21 @@ export function computeV3(sel: SelV3, c: KCfg = K) {
     onceSell: once.reduce((s, r) => s + r.sell, 0), onceCost: 0, belowMin, minMonthly: P.minMonthly, volumeDiscountPct: pct,
   };
   const hide = empty || belowMin;
-  // Nach Bedarf: Preis je Video ohne die feste Beratung; bei Kurz und Lang getrennt je Format.
+  // Preis je Video ohne die feste Beratung (Pauschale pro Monat); bei Kurz und Lang getrennt je Format. Ganze Euro, sonst zwei Stellen.
+  const cents = (x: number) => Math.round(x * 100) / 100;
   const consultingSell = monthly.find((r) => r.key === "consulting")?.sell ?? 0;
   const solo = (k: "short" | "long") => {
-    const m = computeV3({ ...sel, consulting: false, qtyShort: k === "short" ? sel.qtyShort : 0, qtyLong: k === "long" ? sel.qtyLong : 0 }, c).internal.monthlySell;
-    return roundTo(m / (k === "short" ? qS : qL), c.rounding);
+    const m = computeV3({ ...sel, consulting: false, qtyShort: k === "short" ? sel.qtyShort : 0, qtyLong: k === "long" ? sel.qtyLong : 0 }, c, pct).internal.monthlySell;
+    return cents(m / (k === "short" ? qS : qL));
   };
-  const perShort = bedarf && qS > 0 && qL > 0 ? solo("short") : null;
-  const perLong = bedarf && qS > 0 && qL > 0 ? solo("long") : null;
+  const perShort = qS > 0 && qL > 0 ? solo("short") : null;
+  const perLong = qS > 0 && qL > 0 ? solo("long") : null;
   const cust = (r: Raw) => ({ key: r.key, label: r.label, detail: r.detail, amount: r.sell });
   const pub: PublicQuote = hide
     ? { billing: sel.billing, empty, belowMin, hint: null, monthly: null, perVideo: null, videos, firstMonth: null, lines: [], once: [], onceTotal: 0, minTermMonths: null, callLink: null, volumeDiscountPct: pct }
     : {
         billing: sel.billing, perShort, perLong,
-        empty: false, belowMin: false, hint: null, monthly: monthlySell, perVideo: roundTo((bedarf ? monthlySell - consultingSell : monthlySell) / videos, c.rounding), videos,
+        empty: false, belowMin: false, hint: null, monthly: monthlySell, perVideo: perShort ?? cents((monthlySell - consultingSell) / videos), videos,
         firstMonth: !bedarf && first < monthlySell ? { monthly: first, saving: monthlySell - first } : null,
         lines: monthly.map(cust), once: once.map(cust), onceTotal: internal.onceSell, minTermMonths: null, callLink: null, volumeDiscountPct: pct,
       };
@@ -165,9 +159,6 @@ const CHOICES: Record<string, { on: Patch; off: Patch }> = {
   "subs:anim": { on: (s) => ({ ...s, subs: "anim" }), off: (s) => ({ ...s, subs: "none" }) },
   "overlay:simple": { on: (s) => ({ ...s, overlay: "simple" }), off: (s) => ({ ...s, overlay: "none" }) },
   "overlay:anim": { on: (s) => ({ ...s, overlay: "anim" }), off: (s) => ({ ...s, overlay: "none" }) },
-  tone: { on: (s) => ({ ...s, tone: true }), off: (s) => ({ ...s, tone: false }) },
-  music: { on: (s) => ({ ...s, music: true }), off: (s) => ({ ...s, music: false }) },
-  sfx: { on: (s) => ({ ...s, sfx: true }), off: (s) => ({ ...s, sfx: false }) },
   color: { on: (s) => ({ ...s, color: true }), off: (s) => ({ ...s, color: false }) },
   "thumb:1": { on: (s) => ({ ...s, thumbs: 1 }), off: (s) => ({ ...s, thumbs: 0 }) },
   "thumb:2": { on: (s) => ({ ...s, thumbs: 2 }), off: (s) => ({ ...s, thumbs: 0 }) },
@@ -181,7 +172,6 @@ export function choiceDeltas(sel: SelV3, c: KCfg = K): Record<string, number> {
   const m = (s: SelV3) => computeV3(normalizeV3(s, c), c).internal.monthlySell;
   const out: Record<string, number> = {};
   for (const [k, ch] of Object.entries(CHOICES)) out[k] = m(ch.on(sel)) - m(ch.off(sel));
-  out.onboardingExt = c.prices.onboardingExtended; // einmalig, kein Monatsposten
   return out;
 }
 

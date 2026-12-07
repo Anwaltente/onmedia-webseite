@@ -1,6 +1,8 @@
 import Logo from "./Logo";
 import ThemeToggle from "./ThemeToggle";
 import type { SiteConfig } from "@/lib/site";
+import TrackLink from "@/components/TrackLink";
+import { KONFIGURATOR as K } from "@/lib/konfigurator.config";
 
 /** Kopf mit Banner (falls aktiv), Navigation und immer sichtbarem Hauptbutton. */
 export function SiteHeader({ site, studio }: { site: SiteConfig; studio?: boolean }) {
@@ -48,6 +50,7 @@ export function SiteFooter({ site, dock }: { site: SiteConfig; dock?: boolean })
             {c.whatsapp && c.bookingUrl && " · "}
             {c.bookingUrl && <a href={c.bookingUrl} target="_blank" rel="noopener noreferrer">{site.labels.booking}</a>}
           </p>
+          <p><TrackLink href={K.links.instagram} newTab name="ownInstagramClick" data={{ ort: "footer" }}>{site.labels.footInstagram}</TrackLink></p>
           {c.social.length > 0 && <p>{c.social.map((s, i) => <span key={s.url}>{i > 0 && " · "}<a href={s.url} target="_blank" rel="noopener noreferrer">{s.label}</a></span>)}</p>}
         </div>
         <div>

@@ -41,10 +41,10 @@ export const TEXT_DEFS: [string, string, string, string][] = [
   ["k_where_t", "Konfigurator: Schritte", "Schritt 2: Titel", "Wo soll dein Video laufen?"], ["k_where_i", "Konfigurator: Schritte", "Schritt 2: Einleitung", "Wähle alles aus, was für dich passt. Daraus ergibt sich, ob wir Kurz- oder Langvideos für dich schneiden."],
   ["k_cut_t", "Konfigurator: Schritte", "Schritt 3: Titel", "Material und Wirkung"], ["k_cut_i", "Konfigurator: Schritte", "Schritt 3: Einleitung", "Hier legst du fest, wie dein Material aussieht und wie das Video wirken soll."],
   ["k_text_t", "Konfigurator: Schritte", "Schritt 4: Titel", "Text und Grafik"], ["k_text_i", "Konfigurator: Schritte", "Schritt 4: Einleitung", "Alles, was im Bild an Schrift und Grafik dazukommt."],
-  ["k_sound_t", "Konfigurator: Schritte", "Schritt 5: Titel", "Ton"], ["k_sound_i", "Konfigurator: Schritte", "Schritt 5: Einleitung", "Gute Videos hört man genauso gut, wie man sie sieht."],
+  
   ["k_image_t", "Konfigurator: Schritte", "Schritt 6: Titel", "Bild"], ["k_image_i", "Konfigurator: Schritte", "Schritt 6: Einleitung", "Der Look deines Videos."],
   ["k_delivery_t", "Konfigurator: Schritte", "Schritt 7: Titel", "Lieferung und Service"], ["k_delivery_i", "Konfigurator: Schritte", "Schritt 7: Einleitung", "Wie du dein Video bekommst und wie wir dich begleiten."],
-  ["k_result_t", "Konfigurator: Schritte", "Ergebnis: Titel", "Dein Richtwert pro Monat"],
+  
   // Konfigurator: Fragen
   ["k_who_q", "Konfigurator: Fragen", "Für wen: Frage", "Für dich selbst oder für deine Kunden?"],
   ["k_self_t", "Konfigurator: Fragen", "Für mich selbst: Titel", "Für mich selbst"], ["k_self_i", "Konfigurator: Fragen", "Für mich selbst: Erklärung", "Für deinen eigenen Kanal, dein Unternehmen oder deine Marke."],
@@ -80,17 +80,17 @@ export const TEXT_DEFS: [string, string, string, string][] = [
   ["k_ov_q", "Konfigurator: Fragen", "Einblendungen: Frage", "Sollen Einblendungen ins Video?"], ["k_ov_i", "Konfigurator: Fragen", "Einblendungen: Erklärung", "Dazu gehören Namen und Funktion, dein Logo am Anfang oder Ende und Titel."],
   ["k_ov_none", "Konfigurator: Fragen", "Ohne Einblendungen", "Ohne Einblendungen"], ["k_ov_simple_t", "Konfigurator: Fragen", "Einblendungen einfach: Titel", "Einfach"], ["k_ov_simple_i", "Konfigurator: Fragen", "Einblendungen einfach: Erklärung", "Schlicht eingeblendet."],
   ["k_ov_anim_t", "Konfigurator: Fragen", "Einblendungen animiert: Titel", "Animiert"], ["k_ov_anim_i", "Konfigurator: Fragen", "Einblendungen animiert: Erklärung", "Bewegt und passend zu deiner Marke."],
-  ["k_tone_t", "Konfigurator: Fragen", "Ton: Frage", "Soll der Ton verbessert werden?"], ["k_tone_i", "Konfigurator: Fragen", "Ton: Erklärung", "Wir nehmen Rauschen heraus und gleichen die Lautstärke an."],
-  ["k_music_t", "Konfigurator: Fragen", "Musik: Frage", "Soll Musik hinterlegt werden?"], ["k_music_i", "Konfigurator: Fragen", "Musik: Erklärung", "Passende Musik, die zu deinem Video passt."],
-  ["k_sfx_t", "Konfigurator: Fragen", "Soundeffekte: Frage", "Sollen Soundeffekte eingefügt werden?"], ["k_sfx_i", "Konfigurator: Fragen", "Soundeffekte: Erklärung", "Kleine Effekte, die Übergänge und Momente betonen."],
+  
+  
+  
   ["k_color_t", "Konfigurator: Fragen", "Color: Titel", "Color Correction oder Color Grading"], ["k_color_i", "Konfigurator: Fragen", "Color: Erklärung", "Wir gleichen Helligkeit und Farben an und geben dem Video einen einheitlichen Look."],
   ["k_thumb_q", "Konfigurator: Fragen", "Thumbnail: Frage", "Soll es ein Thumbnail geben?"], ["k_thumb_i", "Konfigurator: Fragen", "Thumbnail: Erklärung", "Das Thumbnail ist das Bild, bevor jemand dein Video antippt. Pro Langvideo kannst du 1, 2 oder 3 wählen."],
   ["k_thumb_none", "Konfigurator: Fragen", "Thumbnail: Keins", "Keins"],
-  ["k_pub_t", "Konfigurator: Fragen", "Veröffentlichung: Frage", "Sollen wir es für dich hochladen?"], ["k_pub_i", "Konfigurator: Fragen", "Veröffentlichung: Erklärung", "Wir laden dein Video hoch, mit Titel und Text. Der Preis gilt je Video, egal auf wie vielen Plattformen."],
+  ["k_pub_i", "Konfigurator: Fragen", "Veröffentlichung: Erklärung", "Wir laden dein Video hoch, mit Titel und Text. Der Preis gilt je Video, egal auf wie vielen Plattformen."],
   ["k_clips_t", "Konfigurator: Fragen", "Kurzclips: Frage", "Sollen wir aus deinem Video zusätzlich kurze Ausschnitte für Instagram oder TikTok machen?"], ["k_clips_i", "Konfigurator: Fragen", "Kurzclips: Erklärung", "Wir schneiden die stärksten Momente als kurze Hochkant-Clips heraus. Ab 10 Euro pro Video, die genaue Anzahl klären wir im Gespräch."],
-  ["k_exp_t", "Konfigurator: Fragen", "Express: Frage", "Brauchst du das Video besonders schnell?"], ["k_exp_i", "Konfigurator: Fragen", "Express: Erklärung", "Wir ziehen dein Video vor. Der Aufschlag gilt nur auf den Grundpreis."],
-  ["k_cons_t", "Konfigurator: Fragen", "Beratung: Frage", "Möchtest du, dass wir dich regelmäßig beraten, welche Videos und Themen bei dir funktionieren?"], ["k_cons_i", "Konfigurator: Fragen", "Beratung: Erklärung", "Ein fester Betrag pro Monat."],
-  ["k_onb_t", "Konfigurator: Fragen", "Onboarding erweitert: Titel", "Erweitertes Onboarding"], ["k_onb_i", "Konfigurator: Fragen", "Onboarding erweitert: Erklärung", "Wir gehen am Anfang gemeinsam deine Wünsche und deinen Stil durch und du bekommst eine Anleitung fürs richtige Filmen. Einmalig."],
+  ["k_exp_i", "Konfigurator: Fragen", "Express: Erklärung", "Wir ziehen dein Video vor. Der Aufschlag gilt nur auf den Grundpreis."],
+  
+  
   // Danke-Seite nach dem Probevideo
   ["d_next", "Danke-Seite", "Nächster Schritt: Überschrift", "Dein nächster Schritt"],
   ["d_text", "Danke-Seite", "Nächster Schritt: Text (%frist% = Lieferfrist)", "Schick uns 1 bis 3 Clips als Link oder per WhatsApp. Dein Probevideo bekommst du %frist%."],
@@ -100,6 +100,24 @@ export const TEXT_DEFS: [string, string, string, string][] = [
   ["k_wait", "Konfigurator: Ergebnis", "Preis wird berechnet", "Einen Moment, wir rechnen …"], ["k_first", "Konfigurator: Ergebnis", "Hinweis ohne Auswahl", "Wähle zuerst, wo dein Video laufen soll."],
   ["k_sentence", "Konfigurator: Ergebnis", "Satz unter dem Preis", "Unverbindlich. Du bekommst zuerst ein kostenloses Probevideo."],
   ["k_wl_price", "Konfigurator: Ergebnis", "Hinweis bei White Label", "Richtpreis. Für Agenturen machen wir ein individuelles Angebot, lass uns kurz sprechen."],
+  ["k_pub2_t", "Konfigurator: Fragen", "Hochladeservice: Titel", "Hochladeservice"], ["k_pub2_i", "Konfigurator: Fragen", "Hochladeservice: Erklärung", "Wir laden dein Video hoch, mit Titel und Text. Der Preis gilt je Video, egal auf wie vielen Plattformen."],
+  ["k_exp2_t", "Konfigurator: Fragen", "Express: Titel", "24H Express Lieferung"], ["k_exp2_i", "Konfigurator: Fragen", "Express: Erklärung", "Wir ziehen dein Video vor. Der Aufschlag gilt nur auf den Grundpreis."],
+  ["k_cons2_t", "Konfigurator: Fragen", "Monatliche Beratung: Titel", "Monatliche Beratung"], ["k_cons2_i", "Konfigurator: Fragen", "Monatliche Beratung: Erklärung", "Wir beraten dich regelmäßig, welche Videos und Themen bei dir funktionieren. Pauschal pro Monat, nicht pro Video."],
+  ["k_result2_t", "Konfigurator: Ergebnis", "Überschrift", "Dein Richtwert pro Video"],
+  ["k_save_btn", "Konfigurator: Ergebnis", "Button Konfiguration speichern", "Konfiguration speichern"],
+  ["k_save_bar", "Konfigurator: Ergebnis", "Button in der Leiste unten", "Speichern"],
+  ["k_save_line", "Konfigurator: Ergebnis", "Zeile unter dem Button", "Konfiguration speichern und zusenden"],
+  ["k_save_mail", "Konfigurator: Ergebnis", "Feld E-Mail", "Deine E-Mail"], ["k_save_name", "Konfigurator: Ergebnis", "Feld Name", "Dein Name (optional)"],
+  ["k_save_probe", "Konfigurator: Ergebnis", "Haken Probevideo", "Ich möchte dazu ein kostenloses Probevideo."],
+  ["k_save_privacy", "Konfigurator: Ergebnis", "Link Datenschutz", "Datenschutzerklärung"],
+  ["k_wa2_btn", "Konfigurator: Ergebnis", "Button WhatsApp", "Per WhatsApp schreiben"],
+  ["k_wa2_intro", "Konfigurator: Ergebnis", "WhatsApp-Text Anfang", "Hallo, ich komme von onmedia-edit.de. Meine Konfiguration:"],
+  ["k_personal_t", "Konfigurator: Ergebnis", "Persönliches Angebot: Titel", "Persönliches Angebot"],
+  ["k_personal_i", "Konfigurator: Ergebnis", "Persönliches Angebot: Text", "Bei dieser Menge sprechen wir kurz miteinander und machen dir ein Angebot, das zu dir passt."],
+  ["k_personal_btn", "Konfigurator: Ergebnis", "Persönliches Angebot: Button", "15 Min Gespräch buchen"],
+  ["footInstagram", "Footer", "Link Instagram", "ON Media auf Instagram"],
+  ["d2_title", "Danke-Seite", "Überschrift nach dem Speichern", "Deine Konfiguration ist unterwegs."],
+  ["d2_text", "Danke-Seite", "Text nach dem Speichern", "Wir haben sie dir per Mail geschickt. Schau auch im Spam-Ordner nach, falls nichts ankommt."],
   ["k_probe_btn", "Konfigurator: Ergebnis", "Button Probevideo", "Kostenloses Probevideo anfordern"], ["k_direct", "Konfigurator: Ergebnis", "Button Direkt anfragen", "Direkt anfragen"],
   ["k_call", "Konfigurator: Ergebnis", "Button Gespräch", "15 Min Gespräch"], ["k_wa", "Konfigurator: Ergebnis", "Button WhatsApp", "WhatsApp"],
 ];

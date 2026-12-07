@@ -84,8 +84,8 @@ export default function Dock({ items, cta, trial }: { items: Item[]; cta: string
   return (
     <>
     <div className="dock-ctas" data-show={ctaVisible} aria-hidden={!ctaVisible}>
-      <a className="btn small dock-cta dock-trial" tabIndex={ctaVisible ? 0 : -1} href="/konfigurator" onClick={() => { evt("stickyBarClick", { ziel: "probe" }); evt("probeClick", { ort: "leiste" }); }}>{trial}</a>
-      <a className="btn small ghost dock-cta" tabIndex={ctaVisible ? 0 : -1} href="/konfigurator" onClick={() => evt("stickyBarClick", { ziel: "preis" })}>{cta}</a>
+      <a className="btn small dock-cta dock-trial" tabIndex={ctaVisible ? 0 : -1} href="/konfigurator" onClick={() => evt("stickyBarClick", { ziel: "preis" })}>{cta}</a>
+      <a className="btn small ghost dock-cta" tabIndex={ctaVisible ? 0 : -1} href="/konfigurator" onClick={() => { evt("stickyBarClick", { ziel: "probe" }); evt("probeClick", { ort: "leiste" }); }}>{trial}</a>
     </div>
     <div className="dock" role="region" aria-label="Seiten-Timeline">
       <button className="dock-play" aria-pressed={playing} aria-label={playing ? "Anhalten" : "Seite abspielen"} onClick={() => setPlaying((v) => !v)}>

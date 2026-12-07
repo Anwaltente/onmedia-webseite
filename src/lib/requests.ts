@@ -20,7 +20,7 @@ export type StoredRequest = {
   /** Anfrage ist die Bitte um ein kostenloses Probevideo. */
   trial?: boolean;
   /** Konfigurator V2: Auswahl und interner Aufwand (Minuten und Stufe sieht nur ON-Media). */
-  v2?: { sel: SelV3; white: boolean; quelle: string; profil: string; billing?: "monat" | "bedarf"; perVideo?: number | null; estimate?: number | null; markupPct?: number | null };
+  v2?: { sel: SelV3; white: boolean; quelle: string; profil: string; save?: boolean; billing?: "monat" | "bedarf"; perVideo?: number | null; estimate?: number | null; markupPct?: number | null };
   /** Interne Fassung mit Einkauf, Marge, Gewinn. Nur im Admin sichtbar. */
   quote?: InternalQuote;
   consentAt: string;
@@ -98,6 +98,13 @@ export function toCsv(rows: StoredRequest[]): string {
 }
 
 const clip = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
+
+/** Konfiguration speichern: nur die Mailadresse ist Pflicht, der Name ist freiwillig. Die Einwilligung ist der Knopfdruck mit Link zur Datenschutzerklärung. */
+export function parseSaveContact(raw: any): { ok: true; contact: Contact } | { ok: false; error: string } {
+  const email = clip(raw?.email, 200);
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return { ok: false, error: "Bitte gib eine gültige Mailadresse an." };
+  return { ok: true, contact: { name: clip(raw?.name, 120) || "Ohne Namen", company: "", email, phone: "", message: "" } };
+}
 
 /** Prüft die Kontaktdaten aus dem Formular. */
 export function parseContact(raw: any): { ok: true; contact: Contact } | { ok: false; error: string } {

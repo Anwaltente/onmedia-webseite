@@ -7,10 +7,11 @@ export function publicCatalog(c: KCfg = K) {
     agenturVolumenAb: K.agenturVolumenAb,
     minMonthly: c.prices.minMonthly,
     bedarf: { markupPct: c.prices.bedarfMarkupPct, minBilling: c.prices.bedarfMinBilling, maxPerDelivery: c.prices.bedarfMaxPerDelivery },
+    personalOffer: K.personalOffer,
     defaults: K.defaults,
     quantity: K.quantity,
     platforms: K.platforms,
-    links: { cal: K.links.cal, whatsapp: waHref(K.links.whatsapp, K.links.whatsappText), whatsappProbe: waHref(K.links.whatsapp, K.links.whatsappProbeText) },
+    links: { cal: K.links.cal, waBase: K.links.whatsapp, whatsapp: waHref(K.links.whatsapp, K.links.whatsappText), whatsappProbe: waHref(K.links.whatsapp, K.links.whatsappProbeText) },
     probe: { deadline: K.probe.PROBE_LIEFERFRIST_TEXT, maxSekunden: K.probe.maxSekunden },
   };
 }

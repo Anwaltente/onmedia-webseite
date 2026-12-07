@@ -33,25 +33,24 @@ test("V3 Optionen und Express", () => {
   assert.equal(computeV3(sel({ platforms: SHORT, qtyShort: 5 })).pub.monthly, null);
 });
 
-test("V3 Beispiel: 10 Kurz, mehrere Aufnahmen, Untertitel, Ton, Color, Veröffentlichung = 455", () => {
-  assert.equal(price({ platforms: SHORT, qtyShort: 10, multi: true, subs: "std", tone: true, color: true, publish: true }), 455);
+test("V3 Beispiel: 10 Kurz, mehrere Aufnahmen, Untertitel, Color, Veröffentlichung = 425 (Ton entfällt)", () => {
+  assert.equal(price({ platforms: SHORT, qtyShort: 10, multi: true, subs: "std", color: true, publish: true }), 425);
 });
 
 test("V3 Mengenrabatt: halb auf Optionen", () => {
   assert.equal(price({ platforms: SHORT, qtyShort: 30, subs: "anim" }), 633);
 });
 
-test("V3 Langvideo 30 Min mit mehreren Aufnahmen und Ton = 192", () => {
-  assert.equal(price({ platforms: LONG, qtyLong: 1, longMinutes: 30, multi: true, tone: true }), 192);
+test("V3 Langvideo 30 Min mit mehreren Aufnahmen = 160 (ohne Ton)", () => {
+  assert.equal(price({ platforms: LONG, qtyLong: 1, longMinutes: 30, multi: true }), 160);
 });
 
-test("V3 Erster Monat 10 Prozent, Onboarding gestaffelt, erweitert 100", () => {
+test("V3 Erster Monat 10 Prozent, Onboarding gestaffelt", () => {
   const r = computeV3(sel({ platforms: SHORT, qtyShort: 7 }));
   assert.equal(r.pub.firstMonth?.monthly, 88);
   assert.equal(r.internal.onceSell, 50);
   assert.equal(computeV3(sel({ platforms: SHORT, qtyShort: 30, subs: "anim" })).internal.onceSell, 100); // 633
   assert.equal(computeV3(sel({ platforms: SHORT, qtyShort: 100, subs: "anim" })).internal.onceSell, 150);
-  assert.equal(computeV3(sel({ platforms: SHORT, qtyShort: 7, onboardingExt: true })).internal.onceSell, 150);
 });
 
 test("V3 Regeln: Erzählschnitt braucht mehrere Aufnahmen, Untertitel nur Kurz, Thumbnails nur Lang, White Label ohne Preisänderung", () => {
@@ -85,7 +84,8 @@ test("Nach Bedarf: 20 Prozent Aufschlag, kein Mengenrabatt, Monatsmenge unverän
   const m = (o: object = {}) => computeV3(sel({ platforms: SHORT, qtyShort: 7, ...o }));
   assert.equal(m().internal.monthlySell, 98); // Monatsmenge wie vorher
   assert.equal(m({ billing: "bedarf" }).internal.monthlySell, 118); // 98 mal 1,2 gerundet
-  assert.equal(m({ billing: "bedarf" }).pub.perVideo, 17);
+  assert.equal(m({ billing: "bedarf" }).pub.perVideo, 16.86); // zwei Stellen, wenn nicht ganzzahlig
+  assert.equal(m().pub.perVideo, 14); // Standard: 98 Euro, 14 Euro pro Video
   assert.equal(m({ billing: "bedarf" }).pub.billing, "bedarf");
   // Kein Mengenrabatt: 30 Videos kosten genau 30 mal 14 mal 1,2 gerundet, ohne die 5 Prozent
   assert.equal(m({ billing: "bedarf", qtyShort: 30 }).internal.monthlySell, 504);
@@ -98,9 +98,13 @@ test("Nach Bedarf: 20 Prozent Aufschlag, kein Mengenrabatt, Monatsmenge unverän
 
 test("Nach Bedarf: Kurz und Lang getrennt, Beratung ohne Aufschlag, kein Startrabatt, Einrichtung nach Schätzung", () => {
   const b = computeV3(sel({ billing: "bedarf", platforms: [...SHORT, ...LONG], qtyShort: 7, qtyLong: 1, consulting: true }));
-  assert.equal(b.pub.perShort, 17);
+  assert.equal(b.pub.perShort, 16.86);
   assert.equal(b.pub.perLong, 60); // 50 mal 1,2
-  assert.equal(b.internal.lines.find((l) => l.key === "consulting")!.sell, 75); // ohne Aufschlag
+  assert.equal(b.internal.lines.find((l) => l.key === "consulting"), undefined); // Monatliche Beratung gibt es nur bei Monatsmenge
+  const mm = computeV3(sel({ platforms: [...SHORT, ...LONG], qtyShort: 7, qtyLong: 1, consulting: true }));
+  assert.equal(mm.internal.lines.find((l) => l.key === "consulting")!.sell, 75); // Pauschale ohne Aufschlag
+  assert.equal(mm.pub.perShort, 14); // Pauschale zählt nicht in den Preis pro Video
+  assert.equal(mm.pub.perLong, 50); // Standard-Langvideo: 14 plus 9 Minuten mal 4
   assert.equal(b.pub.firstMonth, null); // kein Erstmonatsrabatt bei Nach Bedarf
   const small = computeV3(sel({ billing: "bedarf", platforms: SHORT, qtyShort: 7 }));
   assert.equal(small.pub.once.find((l) => l.key === "onboarding")!.amount, 50); // Beispielmonat unter 500

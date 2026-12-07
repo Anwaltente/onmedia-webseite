@@ -155,3 +155,5 @@ export function useCountUp(target: number | null, ms = 650): number | null {
 }
 
 export const fmt = (n: number) => n.toLocaleString("de-DE", { maximumFractionDigits: 1 });
+/** Preis pro Video: ganze Euro, sonst zwei Nachkommastellen. */
+export const fmtPrice = (n: number) => (Number.isInteger(n) ? n.toLocaleString("de-DE") : n.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }));

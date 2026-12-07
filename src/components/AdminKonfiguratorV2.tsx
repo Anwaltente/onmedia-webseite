@@ -11,8 +11,8 @@ async function call(method: string, body?: unknown) {
 const GROUPS: { title: string; keys: string[]; help?: string }[] = [
   { title: "Grundpreise", keys: ["shortBase", "longBase", "longPerMinute", "multiShort", "multiLongPerMinute", "longFactor"] },
   { title: "Schnitt und Text", keys: ["effectDynamic", "effectStory", "subStd", "subAnim", "overlaySimpleShort", "overlaySimpleLongPerMinute", "overlayAnimShort", "overlayAnimLongPerMinute"] },
-  { title: "Ton und Bild", keys: ["tone", "music", "sfx", "color", "thumb"] },
-  { title: "Lieferung und Service", keys: ["publish", "clips", "expressPct", "consulting", "onboardingExtended"] },
+  { title: "Bild", keys: ["color", "thumb"] },
+  { title: "Lieferung und Service", keys: ["publish", "clips", "expressPct", "consulting"] },
   { title: "Onboarding (Pflicht, einmalig, nach Monatspreis)", keys: ["onboardingLow", "onboardingMid", "onboardingHigh", "onboardingLowBelow", "onboardingMidUpTo"] },
   { title: "Rahmen", keys: ["minMonthly", "firstMonthPct"] },
   { title: "Abrechnung Nach Bedarf", keys: ["bedarfMarkupPct", "bedarfMinBilling", "bedarfMaxPerDelivery"], help: "Aufschlag: Der Preis pro Video steigt um diesen Prozentsatz gegenüber der Monatsmenge, dafür gibt es kein festes Kontingent (Standard 20). Mindestabrechnung: gilt nur in Monaten, in denen mindestens ein Video abgegeben wurde, sonst fällt nichts an (Standard 100). Obergrenze: Bis zu dieser Zahl Videos pro Abgabe gilt die 48 Stunden Zusage, darüber verlängert sich die Lieferzeit oder die Menge wird zwei Werktage vorher gemeldet (Standard 15). Der Hinweistext dazu steht unter Webseite, Texte (Konfigurator: Nach Bedarf)." },

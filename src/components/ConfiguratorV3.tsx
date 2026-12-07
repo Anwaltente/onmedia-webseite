@@ -7,10 +7,11 @@ import type { SelV3 } from "@/lib/pricing-v3";
 import type { PublicQuote } from "@/lib/types";
 import { evt, getPid, newId, send } from "@/lib/track";
 import { TEXT_DEFAULTS } from "@/lib/texts";
-import { eur } from "@/lib/v2-texts";
+import { eur, waHref } from "@/lib/v2-texts";
+import { configSummary, personalReason } from "@/lib/summary";
 import AgencyBox from "./AgencyBox";
 import TrackLink from "./TrackLink";
-import { Chip, NumberSlider, Stepper, fmt, useCountUp } from "./ui";
+import { Chip, NumberSlider, Stepper, fmt, fmtPrice, useCountUp } from "./ui";
 
 type Props = {
   /** Texte aus dem Admin (Schlüssel siehe texts.ts). */
@@ -22,15 +23,15 @@ type Props = {
   /** Beschriftungen aus der Konfiguration (Weiter, Zurück, Preiseinheit, Pflichtfelder). */
   ui: { next: string; back: string; unit: string; from: string; consent: string; disclaimer: string };
 };
-type StepKey = "who" | "where" | "cut" | "text" | "sound" | "image" | "delivery" | "result";
-const STEPS: StepKey[] = ["who", "where", "cut", "text", "sound", "image", "delivery", "result"];
+type StepKey = "who" | "where" | "cut" | "text" | "image" | "delivery" | "result";
+const STEPS_ALL: StepKey[] = ["who", "where", "cut", "text", "image", "delivery", "result"];
 type Deltas = Record<string, number>;
 type Units = Record<string, { short: number; long: number }>;
 type Links = { cal: string; whatsapp: string };
 
 const TITLE_KEYS: Record<StepKey, [string, string]> = {
   who: ["k_who_t", "k_who_i"], where: ["k_where_t", "k_where_i"], cut: ["k_cut_t", "k_cut_i"], text: ["k_text_t", "k_text_i"],
-  sound: ["k_sound_t", "k_sound_i"], image: ["k_image_t", "k_image_i"], delivery: ["k_delivery_t", "k_delivery_i"], result: ["k_result_t", ""],
+  image: ["k_image_t", "k_image_i"], delivery: ["k_delivery_t", "k_delivery_i"], result: ["k_result2_t", ""],
 };
 type T = (key: string) => string;
 /** Platzhalter %name% in einem Admin-Text ersetzen. */
@@ -51,6 +52,10 @@ export default function ConfiguratorV3({ cat, initial, ui, offer, t: texts }: Pr
   const quoteRef = useRef<PublicQuote | null>(null);
   quoteRef.current = quote;
 
+  const shortOn = cat.platforms.some((p) => p.kind === "short" && sel.platforms.includes(p.id));
+  const longOn = cat.platforms.some((p) => p.kind === "long" && sel.platforms.includes(p.id));
+  // Der Schritt Bild enthält nur Thumbnails und gilt nur für Langvideos.
+  const STEPS = STEPS_ALL.filter((k) => k !== "image" || longOn);
   const idx = Math.min(stepIdx, STEPS.length - 1);
   const step = STEPS[idx];
   const isLast = step === "result";
@@ -88,13 +93,12 @@ export default function ConfiguratorV3({ cat, initial, ui, offer, t: texts }: Pr
   useEffect(() => {
     if (!hasPrice || viewed.current.has(step)) return;
     viewed.current.add(step);
-    const price = quoteRef.current?.monthly ?? 0;
+    const q = quoteRef.current;
+    const price = q?.monthly ?? 0;
     evt("konfigStepView", { step: idx + 1, name: step, price });
-    if (step === "result") evt("konfigResultView", { price });
+    if (step === "result") evt("konfigResultView", { price, gesamtpreis: price, preisProVideo: q?.perShort ?? q?.perVideo ?? 0, modus: q?.billing ?? "monat" });
   }, [hasPrice, step, idx]);
 
-  const shortOn = cat.platforms.some((p) => p.kind === "short" && sel.platforms.includes(p.id));
-  const longOn = cat.platforms.some((p) => p.kind === "long" && sel.platforms.includes(p.id));
   const videos = (shortOn ? sel.qtyShort : 0) + (longOn ? sel.qtyLong : 0);
   const canNext = step !== "where" || videos > 0;
   const go = (i: number) => {
@@ -107,6 +111,7 @@ export default function ConfiguratorV3({ cat, initial, ui, offer, t: texts }: Pr
   };
 
   const showAgency = videos >= cat.agenturVolumenAb || sel.white;
+  const personal = personalReason(sel, quote, cat.personalOffer);
   const agencyLinks: Links = { cal: cat.links.cal, whatsapp: cat.links.whatsapp };
   const priceNode = (compact: boolean) => <PriceView t={t} cat={cat} quote={quote} loading={loading} ui={ui} min={cat.minMonthly} compact={compact} />;
   const [title, intro] = [t(TITLE_KEYS[step][0]), TITLE_KEYS[step][1] ? t(TITLE_KEYS[step][1]) : ""];
@@ -134,10 +139,9 @@ export default function ConfiguratorV3({ cat, initial, ui, offer, t: texts }: Pr
             {step === "where" && <WhereStep {...ctx} agency={showAgency && !sel.white} agencyLinks={agencyLinks} agencyT={agencyT} />}
             {step === "cut" && <CutStep {...ctx} />}
             {step === "text" && <TextStep {...ctx} />}
-            {step === "sound" && <SoundStep {...ctx} />}
             {step === "image" && <ImageStep {...ctx} />}
-            {step === "delivery" && <DeliveryStep {...ctx} />}
-            {step === "result" && <ResultStep offer={offer} t={t} agencyT={agencyT} cat={cat} sel={sel} quote={quote} ui={ui} agency={showAgency} agencyLinks={agencyLinks} cid={cid} />}
+            {step === "delivery" && <DeliveryStep {...ctx} personal={personal} calHref={cat.links.cal} />}
+            {step === "result" && <ResultStep offer={offer} t={t} cat={cat} sel={sel} quote={quote} ui={ui} cid={cid} />}
             <div className="nav nav-desktop">
               {idx > 0 && <button type="button" className="btn ghost" onClick={() => go(idx - 1)}>{ui.back}</button>}
               {!isLast && <button type="button" className="btn" disabled={!canNext} onClick={() => go(idx + 1)}>{ui.next}</button>}
@@ -155,7 +159,7 @@ export default function ConfiguratorV3({ cat, initial, ui, offer, t: texts }: Pr
           )}
           <div className="bar-price">{priceNode(true)}</div>
           {isLast ? (
-            <button type="button" className="btn" onClick={() => { evt("probeClick", { ort: "ergebnis" }); document.getElementById("probe-form")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>{t("h_probeShort")}</button>
+            <button type="button" className="btn" onClick={() => document.getElementById("save-form")?.scrollIntoView({ behavior: "smooth", block: "start" })}>{t("k_save_bar")}</button>
           ) : (
             <button type="button" className="btn" disabled={!canNext} onClick={() => go(idx + 1)}>{ui.next}</button>
           )}
@@ -169,35 +173,24 @@ export default function ConfiguratorV3({ cat, initial, ui, offer, t: texts }: Pr
 
 function PriceView({ t, cat, quote, loading, ui, min, compact }: { t: T; cat: Catalog; quote: PublicQuote | null; loading: boolean; ui: Props["ui"]; min: number; compact: boolean }) {
   const bedarf = quote?.billing === "bedarf";
-  const split = bedarf && quote?.perShort != null && quote?.perLong != null;
-  const perMain = bedarf && quote ? (split ? (compact ? Math.min(quote.perShort!, quote.perLong!) : quote.perShort!) : quote.perVideo) : null;
-  const target = bedarf ? perMain : (quote?.monthly ?? null);
+  const split = quote?.perShort != null && quote?.perLong != null;
+  const target = quote ? (split ? (compact ? Math.min(quote.perShort!, quote.perLong!) : quote.perShort!) : quote.perVideo) : null;
   const shown = useCountUp(target);
   if (!quote) return <p className="price-note">{t("k_wait")}</p>;
   if (target === null) return <p className="price-note">{quote.empty ? t("k_first") : `Ab ${eur(min)} Euro im Monat. Erhöhe die Menge, dann siehst du den Preis.`}</p>;
-  const display = shown === null ? target : Number.isInteger(target) ? Math.round(shown) : Math.round(shown * 2) / 2;
-  if (bedarf) {
-    return (
-      <div data-loading={loading}>
-        <div className="price-main">
-          {(compact && split) && <span>{ui.from}</span>}
-          <span key={target} className="price-num pulse">{fmt(display)}</span>
-          <span className={compact ? "unit" : undefined}>{split && !compact ? "Euro pro Kurzvideo" : "Euro pro Video"}</span>
-        </div>
-        {!compact && split && <div className="price-main second"><span key={quote.perLong} className="price-num pulse">{fmt(quote.perLong!)}</span><span>Euro pro Langvideo</span></div>}
-        {!compact && <p className="price-hint">{ui.disclaimer}</p>}
-      </div>
-    );
-  }
+  const display = shown === null || Math.abs(shown - target) < 0.005 ? target : Math.round(shown);
+  const cons = quote.lines.find((l) => l.key === "consulting")?.amount ?? 0;
   return (
     <div data-loading={loading}>
       <div className="price-main">
-        <span>{ui.from}</span>
-        <span key={target} className="price-num pulse">{fmt(display)}</span>
-        <span className={compact ? "unit" : undefined}>{ui.unit}</span>
+        {(!bedarf || (compact && split)) && <span>{ui.from}</span>}
+        <span key={target} className="price-num pulse">{fmtPrice(display)}</span>
+        <span className={compact ? "unit" : undefined}>{split && !compact ? "Euro pro Kurzvideo" : "Euro pro Video"}</span>
       </div>
-      {!compact && quote.perVideo !== null && <p className="price-sub">{fmt(quote.perVideo)} Euro pro Video</p>}
-      {!compact && quote.firstMonth && <p className="price-first">Erster Monat: {fmt(quote.firstMonth.monthly)} Euro</p>}
+      {!compact && split && <div className="price-main second"><span key={quote.perLong} className="price-num pulse">{fmtPrice(quote.perLong!)}</span><span>Euro pro Langvideo</span></div>}
+      {!compact && !bedarf && quote.monthly !== null && <p className="price-sub">Im Monat: {fmt(quote.monthly - cons)} Euro</p>}
+      {!compact && cons > 0 && <p className="price-sub">plus {fmt(cons)} Euro pro Monat Monatliche Beratung</p>}
+      {!compact && !bedarf && quote.firstMonth && <p className="price-first">Erster Monat: {fmt(quote.firstMonth.monthly)} Euro</p>}
       {!compact && (quote.volumeDiscountPct ?? 0) > 0 && <p className="price-sub">Mengenrabatt {quote.volumeDiscountPct} % ist eingerechnet</p>}
       {!compact && <p className="price-hint">{ui.disclaimer}</p>}
     </div>
@@ -336,25 +329,17 @@ function TextStep(ctx: Ctx) {
         <Row dabei={d} role="radio" on={sel.overlay === "simple"} title={t("k_ov_simple_t")} info={t("k_ov_simple_i")} {...priceOf(ctx, "overlay:simple", ro)} onClick={() => change("overlay:simple", true, { overlay: "simple" })} />
         <Row dabei={d} role="radio" on={sel.overlay === "anim"} title={t("k_ov_anim_t")} info={t("k_ov_anim_i")} {...priceOf(ctx, "overlay:anim", ro)} onClick={() => change("overlay:anim", true, { overlay: "anim" })} />
       </Q>
+      <div className="sw-list" style={{ marginTop: 6 }}>
+        <Row dabei={d} role="switch" on={sel.color} title={t("k_color_t")} info={t("k_color_i")} {...priceOf(ctx, "color")} onClick={() => change("color", !sel.color, { color: !sel.color })} />
+      </div>
     </>
   );
-}
-
-function SoundStep(ctx: Ctx) {
-  const { sel, change, t } = ctx;
-  const sw = (key: "tone" | "music" | "sfx") => (
-    <Row dabei={t("k_dabei")} role="switch" on={sel[key]} title={t(`k_${key}_t`)} info={t(`k_${key}_i`)} {...priceOf(ctx, key)} onClick={() => change(key, !sel[key], { [key]: !sel[key] })} />
-  );
-  return <div className="sw-list" style={{ marginTop: 6 }}>{sw("tone")}{sw("music")}{sw("sfx")}</div>;
 }
 
 function ImageStep(ctx: Ctx) {
   const { sel, change, longOn, units, t } = ctx;
   return (
     <>
-      <div className="sw-list" style={{ marginTop: 6 }}>
-        <Row dabei={t("k_dabei")} role="switch" on={sel.color} title={t("k_color_t")} info={t("k_color_i")} {...priceOf(ctx, "color")} onClick={() => change("color", !sel.color, { color: !sel.color })} />
-      </div>
       {longOn && (
         <div className="grp">
           <h2>{t("k_thumb_q")}</h2>
@@ -369,131 +354,107 @@ function ImageStep(ctx: Ctx) {
   );
 }
 
-function DeliveryStep(ctx: Ctx) {
-  const { sel, deltas, change, longOn, t } = ctx;
+function DeliveryStep(ctx: Ctx & { personal: "preis" | "menge" | "whiteLabel" | null; calHref: string }) {
+  const { sel, deltas, change, longOn, t, personal, calHref } = ctx;
   const d = t("k_dabei");
   const sw = (key: "publish" | "clips" | "express", tk: string) => (
     <Row dabei={d} role="switch" on={sel[key]} title={t(`k_${tk}_t`)} info={t(`k_${tk}_i`)} {...priceOf(ctx, key)} onClick={() => change(key, !sel[key], { [key]: !sel[key] })} />
   );
   return (
-    <div className="sw-list" style={{ marginTop: 6 }}>
-      {sw("publish", "pub")}
-      {longOn && sw("clips", "clips")}
-      {sw("express", "exp")}
-      <Row dabei={d} role="switch" on={sel.consulting} title={t("k_cons_t")} info={t("k_cons_i")} price={`+${num(deltas.consulting ?? 0)} €${sel.billing === "bedarf" ? "" : " im Monat"}`} onClick={() => change("consulting", !sel.consulting, { consulting: !sel.consulting })} />
-      <Row dabei={d} role="switch" on={sel.onboardingExt} title={t("k_onb_t")} info={t("k_onb_i")} price={`+${num(deltas.onboardingExt ?? 0)} € einmalig`} onClick={() => change("onboardingExt", !sel.onboardingExt, { onboardingExt: !sel.onboardingExt })} />
+    <>
+      <div className="sw-list" style={{ marginTop: 6 }}>
+        {sw("publish", "pub2")}
+        {longOn && sw("clips", "clips")}
+        {sw("express", "exp2")}
+        {sel.billing !== "bedarf" && <Row dabei={d} role="switch" on={sel.consulting} title={t("k_cons2_t")} info={t("k_cons2_i")} price={`+${num(deltas.consulting ?? 0)} € pro Monat`} onClick={() => change("consulting", !sel.consulting, { consulting: !sel.consulting })} />}
+      </div>
+      {personal && <PersonalBox t={t} reason={personal} href={calHref} ort="lieferung" />}
+    </>
+  );
+}
+
+/** Hervorgehobenes persönliches Angebot (Cal.com). Meldet beim Erscheinen einmal, warum. */
+function PersonalBox({ t, reason, href, ort }: { t: T; reason: "preis" | "menge" | "whiteLabel"; href: string; ort: string }) {
+  useEffect(() => { evt("calBoxShown", { grund: reason, ort }); }, [reason, ort]);
+  return (
+    <div className="callout personal" role="note">
+      <p style={{ margin: 0 }}><b>{t("k_personal_t")}</b></p>
+      <p style={{ margin: "4px 0 10px" }}>{t("k_personal_i")}</p>
+      <TrackLink className="btn" href={href} newTab name="calClick" data={{ ort }}>{t("k_personal_btn")}</TrackLink>
     </div>
   );
 }
 
 /* ---------------------------------------------------------------- Ergebnis */
 
-function ResultStep({ offer, t, agencyT, cat, sel, quote, ui, agency, agencyLinks, cid }: { offer: Props["offer"]; t: T; agencyT: { text: string; cal: string; whatsapp: string }; cat: Catalog; sel: SelV3; quote: PublicQuote | null; ui: Props["ui"]; agency: boolean; agencyLinks: Links; cid: string }) {
-  const whiteLabel = sel.white;
-  const [form, setForm] = useState({ name: "", company: "", email: "", phone: "", message: "", profile: "", consent: false, website: "" });
-  const [direct, setDirect] = useState(false);
-  const [showProbe, setShowProbe] = useState(!whiteLabel);
+function ResultStep({ offer, t, cat, sel, quote, ui, cid }: { offer: Props["offer"]; t: T; cat: Catalog; sel: SelV3; quote: PublicQuote | null; ui: Props["ui"]; cid: string }) {
+  const [form, setForm] = useState({ email: "", name: "", probe: false, website: "" });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const total = useCountUp(quote?.monthly ?? null);
-  const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setForm((f) => ({ ...f, [k]: e.target.value }));
+  const focused = useRef(false);
+  const set = (k: "email" | "name" | "website") => (e: React.ChangeEvent<HTMLInputElement>) => setForm((f) => ({ ...f, [k]: e.target.value }));
+  const platformLabels = Object.fromEntries(cat.platforms.map((p) => [p.id, p.label]));
+  const personal = personalReason(sel, quote, cat.personalOffer);
 
-  const submit = (trial: boolean) => async (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setBusy(true); setError(null);
     try {
       const res = await fetch("/api/request2", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ selection: sel, trial, website: form.website, profile: form.profile, source: window.location.search, contact: { name: form.name, company: form.company, email: form.email, phone: form.phone, message: form.message, consent: form.consent } }),
+        body: JSON.stringify({ save: true, selection: sel, trial: form.probe, website: form.website, source: window.location.search, contact: { name: form.name, email: form.email } }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error ?? "Das hat nicht geklappt. Bitte versuch es noch einmal.");
-      evt(trial ? "probeSubmitSuccess" : "directSubmitSuccess", {});
+      evt("emailSaveSubmitSuccess", { probe: form.probe, modus: quote?.billing ?? "monat" });
       send({ t: "conf", cid, sel, step: "result", steps: ["result"], monthly: quote?.monthly ?? null, submitted: true, q: window.location.search });
-      window.location.href = trial ? "/danke?probe=1&v=2" : "/danke?v=2";
+      window.location.href = form.probe ? "/danke?save=1&probe=1&v=3" : "/danke?save=1&v=3";
     } catch (err) {
-      evt(trial ? "probeSubmitError" : "directSubmitError", {});
+      evt("emailSaveSubmitError", {});
       setError(err instanceof Error ? err.message : "Das hat nicht geklappt. Bitte versuch es noch einmal.");
       setBusy(false);
     }
   };
 
-  const fields = (trialForm: boolean) => (
-    <>
-      <div className="field"><label htmlFor={`f-name-${trialForm}`}>Name</label><input id={`f-name-${trialForm}`} autoComplete="name" required value={form.name} onChange={set("name")} /></div>
-      <div className="field"><label htmlFor={`f-mail-${trialForm}`}>E-Mail</label><input id={`f-mail-${trialForm}`} type="email" autoComplete="email" required value={form.email} onChange={set("email")} /></div>
-      {trialForm ? (
-        <div className="field"><label htmlFor="f-profile">Link zu deinem Profil oder Kanal <span>(optional)</span></label><input id="f-profile" inputMode="url" autoComplete="url" value={form.profile} onChange={set("profile")} /></div>
-      ) : (
-        <>
-          <div className="field"><label htmlFor="f-company">Firma <span>(optional)</span></label><input id="f-company" autoComplete="organization" value={form.company} onChange={set("company")} /></div>
-          <div className="field"><label htmlFor="f-phone">Telefon <span>(optional)</span></label><input id="f-phone" type="tel" autoComplete="tel" value={form.phone} onChange={set("phone")} /></div>
-        </>
-      )}
-      <div className="field"><label htmlFor={`f-msg-${trialForm}`}>Beschreibung <span>(optional)</span></label><textarea id={`f-msg-${trialForm}`} rows={4} placeholder="Was soll im Video passieren? Was ist dir wichtig?" value={form.message} onChange={set("message")} /></div>
-      <div className="hp" aria-hidden="true"><label>Website<input tabIndex={-1} autoComplete="off" value={form.website} onChange={set("website")} /></label></div>
-      <label className="check">
-        <input type="checkbox" checked={form.consent} onChange={(e) => setForm((f) => ({ ...f, consent: e.target.checked }))} />
-        <span>{ui.consent.split("Datenschutzerklärung")[0]}<a href="/datenschutz" target="_blank">Datenschutzerklärung</a>{ui.consent.split("Datenschutzerklärung")[1] ?? "."}</span>
-      </label>
-      {error && <p className="error" role="alert">{error}</p>}
-    </>
-  );
-
   if (!quote) return <p className="step-intro">{t("k_wait")}</p>;
   if (quote.monthly === null) return <p className="callout warn">Ab {eur(cat.minMonthly)} Euro im Monat. Geh einen Schritt zurück und erhöhe die Menge.</p>;
 
-  const links = (
-    <div className={`alt-row${whiteLabel ? " equal" : ""}`}>
-      {whiteLabel && <button type="button" className="btn" onClick={() => { evt("probeClick", { ort: "ergebnis" }); setShowProbe(true); requestAnimationFrame(() => document.getElementById("probe-form")?.scrollIntoView({ behavior: "smooth", block: "start" })); }}>{t("k_probe_btn")}</button>}
-      {!whiteLabel && <button type="button" className="btn ghost" aria-expanded={direct} onClick={() => setDirect((d) => !d)}>{t("k_direct")}</button>}
-      <TrackLink className="btn ghost" href={agencyLinks.cal} newTab name="calClick" data={{ ort: "ergebnis" }}>{t("k_call")}</TrackLink>
-      <TrackLink className="btn ghost" href={cat.links.whatsapp} newTab name="whatsappClick" data={{ ort: "ergebnis" }}>{t("k_wa")}</TrackLink>
-    </div>
-  );
-  const disc = quote.volumeDiscountPct ?? 0;
   const bedarf = quote.billing === "bedarf";
+  const split = quote.perShort != null && quote.perLong != null;
+  const disc = quote.volumeDiscountPct ?? 0;
+  const cons = quote.lines.find((l) => l.key === "consulting")?.amount ?? 0;
+  const lines = configSummary(sel, quote, platformLabels);
+  const waText = `${t("k_wa2_intro")}\n${lines.join("\n")}`;
 
   return (
     <>
-      {bedarf ? (
-        <>
-          <div className="summary-total">{quote.perShort != null ? `${fmt(quote.perShort)} Euro pro Kurzvideo` : `${fmt(quote.perVideo ?? 0)} Euro pro Video`}</div>
-          {quote.perLong != null && <div className="summary-total">{fmt(quote.perLong)} Euro pro Langvideo</div>}
-          <p className="group-info" style={{ margin: 0 }}>netto</p>
-        </>
-      ) : (
-        <>
-          <div className="summary-total">{ui.from} {fmt(total === null ? 0 : Math.round(total))} {ui.unit.split(" ")[0]}</div>
-          <p className="group-info" style={{ margin: 0 }}>{ui.unit.replace(/^Euro /, "")}, netto{quote.perVideo !== null ? `, ${fmt(quote.perVideo)} Euro pro Video` : ""}</p>
-        </>
-      )}
+      <div className="summary-total">{bedarf ? "" : `${ui.from} `}{fmtPrice(split ? quote.perShort! : quote.perVideo ?? 0)} Euro pro {split ? "Kurzvideo" : "Video"}</div>
+      {split && <div className="summary-total">{fmtPrice(quote.perLong!)} Euro pro Langvideo</div>}
+      <p className="group-info" style={{ margin: 0 }}>netto{!bedarf ? `, im Monat ${fmt(quote.monthly - cons)} Euro` : ""}{cons > 0 ? `, plus ${fmt(cons)} Euro pro Monat Monatliche Beratung` : ""}</p>
       {disc > 0 && <p className="callout">Mengenrabatt: {disc} % auf den Schnitt, die Hälfte auf die Extras. Er ist im Preis schon eingerechnet.</p>}
       {quote.firstMonth && !bedarf && <p className="callout">Im ersten Monat zahlst du {fmt(quote.firstMonth.monthly)} Euro statt {fmt(quote.monthly)} Euro{offer ? `, wenn du dich ${offer.frist} entscheidest` : ""}.</p>}
-      <p className="price-hint" style={{ fontSize: 15 }}>{whiteLabel ? t("k_wl_price") : ui.disclaimer}</p>
+      <p className="price-hint" style={{ fontSize: 15 }}>{sel.white ? t("k_wl_price") : ui.disclaimer}</p>
       <ul className="res-lines">
         {!bedarf && quote.lines.map((l) => <li key={l.key}>{l.label}{l.detail ? ` (${l.detail})` : ""}: {fmt(l.amount)} Euro</li>)}
         {quote.once.map((l) => <li key={l.key}>{l.label}, {l.detail}: {fmt(l.amount)} Euro</li>)}
       </ul>
-      <p className="callout">{t("k_sentence")}</p>
 
-      {agency && <AgencyBox ort="ergebnis" links={agencyLinks} t={agencyT}><p className="or">{t("a_or")}</p></AgencyBox>}
-      {whiteLabel && links}
+      {personal && <PersonalBox t={t} reason={personal} href={cat.links.cal} ort="ergebnis" />}
 
-      {showProbe && (
-        <form className="probe-form" id="probe-form" onSubmit={submit(true)} noValidate>
-          {fields(true)}
-          <button type="submit" className="btn" disabled={busy} onClick={() => evt("probeClick", { ort: "ergebnis" })}>{busy ? "Wird gesendet …" : t("k_probe_btn")}</button>
-        </form>
-      )}
-      {!whiteLabel && links}
-      {direct && !whiteLabel && (
-        <form className="probe-form" id="anfrage" onSubmit={submit(false)} noValidate>
-          <h3>Direkt anfragen</h3>
-          {fields(false)}
-          <button type="submit" className="btn" disabled={busy}>{busy ? "Wird gesendet …" : "Anfrage senden"}</button>
-        </form>
-      )}
+      <form className="probe-form" id="save-form" onSubmit={submit} noValidate>
+        <div className="field"><label htmlFor="f-mail">{t("k_save_mail")}</label><input id="f-mail" type="email" autoComplete="email" inputMode="email" required value={form.email} onChange={set("email")} onFocus={() => { if (!focused.current) { focused.current = true; evt("emailFieldFocus", {}); } }} /></div>
+        <div className="field"><label htmlFor="f-name">{t("k_save_name")}</label><input id="f-name" autoComplete="name" value={form.name} onChange={set("name")} /></div>
+        <div className="hp" aria-hidden="true"><label>Website<input tabIndex={-1} autoComplete="off" value={form.website} onChange={set("website")} /></label></div>
+        <label className="check">
+          <input type="checkbox" checked={form.probe} onChange={(e) => { setForm((f) => ({ ...f, probe: e.target.checked })); evt("probeCheckboxToggle", { an: e.target.checked }); }} />
+          <span>{t("k_save_probe")}</span>
+        </label>
+        {error && <p className="error" role="alert">{error}</p>}
+        <button type="submit" className="btn" disabled={busy}>{busy ? "Wird gesendet …" : t("k_save_btn")}</button>
+        <p className="group-info" style={{ margin: "8px 0 0" }}>{t("k_save_line")} · <a href="/datenschutz" target="_blank">{t("k_save_privacy")}</a></p>
+      </form>
+
+      <TrackLink className="btn ghost" href={waHref(cat.links.waBase, waText)} newTab name="whatsappClick" data={{ ort: "ergebnis" }}>{t("k_wa2_btn")}</TrackLink>
     </>
   );
 }

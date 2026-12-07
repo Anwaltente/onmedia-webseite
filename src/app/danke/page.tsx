@@ -9,17 +9,18 @@ import { tx } from "@/lib/texts";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Danke | ON-Media", robots: { index: false } };
 
-export default async function Danke({ searchParams }: { searchParams: Promise<{ probe?: string; v?: string }> }) {
-  const { probe, v } = await searchParams;
+export default async function Danke({ searchParams }: { searchParams: Promise<{ probe?: string; v?: string; save?: string }> }) {
+  const { probe, v, save } = await searchParams;
   const c = await getPublished();
   const L = c.site.labels;
-  const v2probe = probe === "1" && v === "2";
+  const v2probe = probe === "1" && (v === "2" || v === "3");
+  const saved = save === "1" && v === "3";
   const frist = K.probe.PROBE_LIEFERFRIST_TEXT;
   return (
     <SitePage site={publicSite(c)}>
       {/* Texte stammen aus den Beschriftungen im Admin */}
-      <h1>{c.texts.thanksTitle}</h1>
-      <p style={{ fontSize: 19 }}>{probe === "1" ? c.ui.thanksTrial : c.texts.thanksText}</p>
+      <h1>{saved ? tx(L, "d2_title") : c.texts.thanksTitle}</h1>
+      <p style={{ fontSize: 19 }}>{saved ? tx(L, "d2_text") : probe === "1" ? c.ui.thanksTrial : c.texts.thanksText}</p>
       {v2probe && (
         <>
           <h2>{tx(L, "d_next")}</h2>

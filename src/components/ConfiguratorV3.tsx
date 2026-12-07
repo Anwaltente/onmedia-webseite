@@ -23,15 +23,15 @@ type Props = {
   /** Beschriftungen aus der Konfiguration (Weiter, Zurück, Preiseinheit, Pflichtfelder). */
   ui: { next: string; back: string; unit: string; from: string; consent: string; disclaimer: string };
 };
-type StepKey = "who" | "where" | "cut" | "text" | "image" | "delivery" | "result";
-const STEPS_ALL: StepKey[] = ["who", "where", "cut", "text", "image", "delivery", "result"];
+type StepKey = "who" | "where" | "cut" | "text" | "delivery" | "result";
+const STEPS: StepKey[] = ["who", "where", "cut", "text", "delivery", "result"];
 type Deltas = Record<string, number>;
 type Units = Record<string, { short: number; long: number }>;
 type Links = { cal: string; whatsapp: string };
 
 const TITLE_KEYS: Record<StepKey, [string, string]> = {
   who: ["k_who_t", "k_who_i"], where: ["k_where_t", "k_where_i"], cut: ["k_cut_t", "k_cut_i"], text: ["k_text_t", "k_text_i"],
-  image: ["k_image_t", "k_image_i"], delivery: ["k_delivery_t", "k_delivery_i"], result: ["k_result2_t", ""],
+  delivery: ["k_delivery_t", "k_delivery_i"], result: ["k_result2_t", ""],
 };
 type T = (key: string) => string;
 /** Platzhalter %name% in einem Admin-Text ersetzen. */
@@ -54,8 +54,6 @@ export default function ConfiguratorV3({ cat, initial, ui, offer, t: texts }: Pr
 
   const shortOn = cat.platforms.some((p) => p.kind === "short" && sel.platforms.includes(p.id));
   const longOn = cat.platforms.some((p) => p.kind === "long" && sel.platforms.includes(p.id));
-  // Der Schritt Bild enthält nur Thumbnails und gilt nur für Langvideos.
-  const STEPS = STEPS_ALL.filter((k) => k !== "image" || longOn);
   const idx = Math.min(stepIdx, STEPS.length - 1);
   const step = STEPS[idx];
   const isLast = step === "result";
@@ -139,7 +137,6 @@ export default function ConfiguratorV3({ cat, initial, ui, offer, t: texts }: Pr
             {step === "where" && <WhereStep {...ctx} agency={showAgency && !sel.white} agencyLinks={agencyLinks} agencyT={agencyT} />}
             {step === "cut" && <CutStep {...ctx} />}
             {step === "text" && <TextStep {...ctx} />}
-            {step === "image" && <ImageStep {...ctx} />}
             {step === "delivery" && <DeliveryStep {...ctx} personal={personal} calHref={cat.links.cal} />}
             {step === "result" && <ResultStep offer={offer} t={t} cat={cat} sel={sel} quote={quote} ui={ui} cid={cid} />}
             <div className="nav nav-desktop">
@@ -336,24 +333,6 @@ function TextStep(ctx: Ctx) {
   );
 }
 
-function ImageStep(ctx: Ctx) {
-  const { sel, change, longOn, units, t } = ctx;
-  return (
-    <>
-      {longOn && (
-        <div className="grp">
-          <h2>{t("k_thumb_q")}</h2>
-          <p className="group-info">{t("k_thumb_i")}</p>
-          <div className="chips">
-            <Chip label={t("k_thumb_none")} on={sel.thumbs === 0} onClick={() => change("thumb", false, { thumbs: 0 })} />
-            {[1, 2, 3].map((n) => <Chip key={n} label={`${n} (${num(units[`thumb:${n}`]?.long ?? 0)} € pro Video)`} on={sel.thumbs === n} onClick={() => change("thumb", true, { thumbs: n })} />)}
-          </div>
-        </div>
-      )}
-    </>
-  );
-}
-
 function DeliveryStep(ctx: Ctx & { personal: "preis" | "menge" | "whiteLabel" | null; calHref: string }) {
   const { sel, deltas, change, longOn, t, personal, calHref } = ctx;
   const d = t("k_dabei");
@@ -368,6 +347,16 @@ function DeliveryStep(ctx: Ctx & { personal: "preis" | "menge" | "whiteLabel" | 
         {sw("express", "exp2")}
         {sel.billing !== "bedarf" && <Row dabei={d} role="switch" on={sel.consulting} title={t("k_cons2_t")} info={t("k_cons2_i")} price={`+${num(deltas.consulting ?? 0)} € pro Monat`} onClick={() => change("consulting", !sel.consulting, { consulting: !sel.consulting })} />}
       </div>
+      {longOn && (
+        <div className="grp">
+          <h2>{t("k_thumb_q")}</h2>
+          <p className="group-info">{t("k_thumb_i")}</p>
+          <div className="chips">
+            <Chip label={t("k_thumb_none")} on={sel.thumbs === 0} onClick={() => change("thumb", false, { thumbs: 0 })} />
+            {[1, 2, 3].map((n) => <Chip key={n} label={`${n} (${num(ctx.units[`thumb:${n}`]?.long ?? 0)} € pro Video)`} on={sel.thumbs === n} onClick={() => change("thumb", true, { thumbs: n })} />)}
+          </div>
+        </div>
+      )}
       {personal && <PersonalBox t={t} reason={personal} href={calHref} ort="lieferung" />}
     </>
   );
@@ -406,6 +395,7 @@ function ResultStep({ offer, t, cat, sel, quote, ui, cid }: { offer: Props["offe
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error ?? "Das hat nicht geklappt. Bitte versuch es noch einmal.");
+      try { sessionStorage.setItem("onmedia:last", JSON.stringify({ billing: quote?.billing ?? "monat", perVideo: quote?.perVideo ?? null, perShort: quote?.perShort ?? null, perLong: quote?.perLong ?? null, monthly: quote?.monthly ?? null })); } catch { /* ohne Speicher geht es auch */ }
       evt("emailSaveSubmitSuccess", { probe: form.probe, modus: quote?.billing ?? "monat" });
       send({ t: "conf", cid, sel, step: "result", steps: ["result"], monthly: quote?.monthly ?? null, submitted: true, q: window.location.search });
       window.location.href = form.probe ? "/danke?save=1&probe=1&v=3" : "/danke?save=1&v=3";

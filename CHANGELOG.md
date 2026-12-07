@@ -11,3 +11,8 @@ Rollback: Tag `pre-v3-release-2026-12-07` (Stand vor dem Umbau). Nur als Preview
 - 2026-12-07 Teil D: Ergebnisseite mit Konfiguration speichern (E-Mail Pflicht), WhatsApp und persönlichem Angebot (Cal.com ab 1.000 Euro, 20 Videos oder White Label, Schwellen in der Config), neue Danke-Seite, Mail an den Kunden und an uns.
 - 2026-12-07 Teil E: Instagram-Link im Footer.
 - 2026-12-07 Teil F: Neue Ereignisse heroCtaClick, konfigResultView (erweitert), emailFieldFocus, emailSaveSubmitSuccess, emailSaveSubmitError, probeCheckboxToggle, whatsappClick, calClick, calBoxShown, ownInstagramClick.
+
+### Nachtrag (2026-12-07)
+- Schritt Bild entfällt, Thumbnails stehen jetzt in "Lieferung und Service" (nur bei Langvideos). Der Konfigurator hat damit 6 Schritte.
+- Danke-Seite nennt den Preis pro Video (aus dem Browser des Besuchers, sessionStorage).
+- Richtwert-Rechner auf der Startseite: Preis pro Video ist die Hauptzahl. Der Regler wirkt über eine Staffel (Preis pro Video ab 7, 30, 60, 100 Videos, aktive Stufe leuchtet) und den Monatspreis darunter. Bei Nach Bedarf gibt es keinen Regler.

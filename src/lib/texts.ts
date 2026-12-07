@@ -42,7 +42,7 @@ export const TEXT_DEFS: [string, string, string, string][] = [
   ["k_cut_t", "Konfigurator: Schritte", "Schritt 3: Titel", "Material und Wirkung"], ["k_cut_i", "Konfigurator: Schritte", "Schritt 3: Einleitung", "Hier legst du fest, wie dein Material aussieht und wie das Video wirken soll."],
   ["k_text_t", "Konfigurator: Schritte", "Schritt 4: Titel", "Text und Grafik"], ["k_text_i", "Konfigurator: Schritte", "Schritt 4: Einleitung", "Alles, was im Bild an Schrift und Grafik dazukommt."],
   
-  ["k_image_t", "Konfigurator: Schritte", "Schritt 6: Titel", "Bild"], ["k_image_i", "Konfigurator: Schritte", "Schritt 6: Einleitung", "Der Look deines Videos."],
+  
   ["k_delivery_t", "Konfigurator: Schritte", "Schritt 7: Titel", "Lieferung und Service"], ["k_delivery_i", "Konfigurator: Schritte", "Schritt 7: Einleitung", "Wie du dein Video bekommst und wie wir dich begleiten."],
   
   // Konfigurator: Fragen
@@ -116,6 +116,7 @@ export const TEXT_DEFS: [string, string, string, string][] = [
   ["k_personal_i", "Konfigurator: Ergebnis", "Persönliches Angebot: Text", "Bei dieser Menge sprechen wir kurz miteinander und machen dir ein Angebot, das zu dir passt."],
   ["k_personal_btn", "Konfigurator: Ergebnis", "Persönliches Angebot: Button", "15 Min Gespräch buchen"],
   ["footInstagram", "Footer", "Link Instagram", "ON Media auf Instagram"],
+  ["d2_price", "Danke-Seite", "Preiszeile (%sum% = Preis pro Video)", "Dein Richtwert: %sum%, netto."],
   ["d2_title", "Danke-Seite", "Überschrift nach dem Speichern", "Deine Konfiguration ist unterwegs."],
   ["d2_text", "Danke-Seite", "Text nach dem Speichern", "Wir haben sie dir per Mail geschickt. Schau auch im Spam-Ordner nach, falls nichts ankommt."],
   ["k_probe_btn", "Konfigurator: Ergebnis", "Button Probevideo", "Kostenloses Probevideo anfordern"], ["k_direct", "Konfigurator: Ergebnis", "Button Direkt anfragen", "Direkt anfragen"],

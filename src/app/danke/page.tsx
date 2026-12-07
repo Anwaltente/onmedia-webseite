@@ -1,4 +1,5 @@
 import { SitePage } from "@/components/site/SiteChrome";
+import DankePrice from "@/components/DankePrice";
 import TrackLink from "@/components/TrackLink";
 import { getPublished } from "@/lib/config-store";
 import { KONFIGURATOR as K } from "@/lib/konfigurator.config";
@@ -21,6 +22,7 @@ export default async function Danke({ searchParams }: { searchParams: Promise<{ 
       {/* Texte stammen aus den Beschriftungen im Admin */}
       <h1>{saved ? tx(L, "d2_title") : c.texts.thanksTitle}</h1>
       <p style={{ fontSize: 19 }}>{saved ? tx(L, "d2_text") : probe === "1" ? c.ui.thanksTrial : c.texts.thanksText}</p>
+      {saved && <DankePrice text={tx(L, "d2_price")} />}
       {v2probe && (
         <>
           <h2>{tx(L, "d_next")}</h2>

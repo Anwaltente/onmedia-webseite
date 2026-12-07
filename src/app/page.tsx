@@ -157,7 +157,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
           <h2>{site.pricing.title}</h2>
           <p className="lead">{site.pricing.lead}</p>
           <ul className="chips big">{site.pricing.facts.map((x) => <li key={x}>{x}</li>)}</ul>
-          <MiniEstimate min={Math.max(1, q.min)} max={q.max} label={site.hero.miniLabel} note={site.hero.miniNote} button={site.hero.miniButton} minMonthly={K.prices.minMonthly} L={L} />
+          <MiniEstimate min={Math.max(1, q.min)} max={q.max} label={site.hero.miniLabel} note={site.hero.miniNote} button={site.hero.miniButton} minMonthly={K.prices.minMonthly} tiers={K.volumeTiers.map((t) => t.fromVideos)} L={L} />
           <p className="fine">{site.pricing.note} <a href="/individuelle-anfrage">{L.pricingCustom}</a></p>
         </div>
       </section>

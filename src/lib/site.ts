@@ -109,6 +109,8 @@ const BASE_LABEL_DEFS: [string, string, string, string][] = [
   ["miniBillMonth", "Start: Richtwert", "Umschalter Monatsmenge", "Monatsmenge"], ["miniBillNeed", "Start: Richtwert", "Umschalter Nach Bedarf", "Nach Bedarf"],
   ["miniPerVideo", "Start: Richtwert", "Nach Bedarf: nach dem Preis", "Euro pro Video"], ["miniExample", "Start: Richtwert", "Nach Bedarf: Beispiel ({n} = Videos, {sum} = Euro)", "Bei {n} Videos: {sum} Euro im Monat"],
   ["miniTitle", "Start: Richtwert", "Titel", "RICHTWERT · INSPEKTOR"], ["miniPre", "Start: Richtwert", "Vor dem Preis", "ca."], ["miniUnit", "Start: Richtwert", "Nach dem Preis", "Euro pro Monat"],
+  ["miniLadder", "Start: Richtwert", "Staffel: Überschrift", "So sinkt der Preis pro Video mit der Menge"], ["miniLadderFrom", "Start: Richtwert", "Staffel: Stufe (%n% = Videos)", "ab %n%"],
+  ["miniMonthly", "Start: Richtwert", "Monatspreis klein (%sum% = Euro)", "Im Monat: %sum% Euro netto"], ["miniNoQty", "Start: Richtwert", "Nach Bedarf: Hinweis", "Keine feste Menge. Du zahlst pro Video, wenn du abgibst."],
   ["miniBelow", "Start: Richtwert", "Unter Mindestbetrag", "Ab {minMonthly} Euro im Monat, wähle etwas mehr."],
   ["flowBarTitle", "Ablauf", "Titel: Schnittfenster", "SEQUENZ_02 · DEIN VIDEO"], ["flowRaw", "Ablauf", "Spur: Material", "MATERIAL"], ["flowCut", "Ablauf", "Spur: Schnitt", "Schnitt"],
   ["flowTitles", "Ablauf", "Spur: Titel", "Titel"], ["flowAudio", "Ablauf", "Spur: Ton", "Ton"],

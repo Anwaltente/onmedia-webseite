@@ -1392,3 +1392,11 @@ h2.qty-h { margin: 22px 0 6px; font-size: clamp(18px, 4.6vw, 22px); }
 .cv2 .btn.ghost[href*="wa.me"] { margin-top: 12px; min-height: 52px; width: 100%; justify-content: center; }
 .bar-price .price-main { display: flex; align-items: baseline; gap: 6px; flex-wrap: nowrap; white-space: nowrap; }
 .bar-price .price-main .unit { font-size: 13px; }
+/* Staffel im Richtwert-Rechner */
+.mini-ladder-wrap { margin: 4px 0 12px; }
+.mini-ladder-t { margin: 0 0 8px; font-size: 14px; color: var(--mute); }
+.mini-ladder { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(64px, 1fr)); gap: 6px; }
+.mini-ladder li { border: 1.5px solid var(--line); border-radius: 12px; padding: 8px 4px; text-align: center; color: var(--mute); transition: border-color .2s, background .2s, color .2s; }
+.mini-ladder li small { display: block; font-size: 12px; }
+.mini-ladder li b { display: block; font-size: 17px; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.mini-ladder li[aria-current="true"] { border-color: var(--accent); background: var(--accent-soft); color: inherit; }

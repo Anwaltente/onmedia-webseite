@@ -62,7 +62,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
       <section className="hero v2" id="start" key="hero">
         <div className="wrap hero-grid">
           <div className="hero-copy">
-            <h1>{tx(L, "h_headline", { perVideo: fromPerVideo(K).toLocaleString("de-DE") })}<span className="h1-sub">{tx(L, "h_monthly", { min: K.prices.minMonthly })}</span></h1>
+            <h1>{tx(L, "h_headline", { perVideo: fromPerVideo(K).toLocaleString("de-DE") })}</h1>
             <p className="lead">{tx(L, "h_sub")}</p>
             <div className="hero-cta">
               <TrackLink className="btn hero-primary" href="/konfigurator" name="heroCtaClick" data={{ ziel: "preis" }}>{tx(L, "h_price")}</TrackLink>
@@ -82,7 +82,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
             {teaser && <a className="ps-img" href="#referenzen" aria-label={`${teaser.client || teaser.title}: zu den Referenzen`}><img src={V2.heroLoop.posterSmall} alt="" width={480} height={720} loading="lazy" decoding="async" /><span><b>{tx(L, "p_client")}</b>{tx(L, "p_line")}</span></a>}
             <ul className="ps-logos" aria-label="Kunden">{["p_logo1", "p_logo2", "p_logo3", "p_logo4"].map((k) => <li key={k}>{tx(L, k)}</li>)}</ul>
           </div>
-          <p className="hero-foot">{tx(L, "h_foot", { min: K.prices.minMonthly })}</p>
+          <p className="hero-foot">{tx(L, "h_foot")}</p>
         </div>
       </section>
     ),
@@ -157,7 +157,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
           <h2>{site.pricing.title}</h2>
           <p className="lead">{site.pricing.lead}</p>
           <ul className="chips big">{site.pricing.facts.map((x) => <li key={x}>{x}</li>)}</ul>
-          <MiniEstimate min={Math.max(1, q.min)} max={q.max} label={site.hero.miniLabel} note={site.hero.miniNote} button={site.hero.miniButton} minMonthly={K.prices.minMonthly} tiers={K.volumeTiers.map((t) => t.fromVideos)} L={L} />
+          <MiniEstimate min={Math.max(1, q.min)} max={q.max} label={site.hero.miniLabel} note={site.hero.miniNote} button={site.hero.miniButton} tiers={K.volumeTiers.map((t) => t.fromVideos)} L={L} />
           <p className="fine">{site.pricing.note} <a href="/individuelle-anfrage">{L.pricingCustom}</a></p>
         </div>
       </section>

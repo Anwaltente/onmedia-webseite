@@ -111,7 +111,6 @@ const BASE_LABEL_DEFS: [string, string, string, string][] = [
   ["miniTitle", "Start: Richtwert", "Titel", "RICHTWERT · INSPEKTOR"], ["miniPre", "Start: Richtwert", "Vor dem Preis", "ca."], ["miniUnit", "Start: Richtwert", "Nach dem Preis", "Euro pro Monat"],
   ["miniLadder", "Start: Richtwert", "Staffel: Überschrift", "So sinkt der Preis pro Video mit der Menge"], ["miniLadderFrom", "Start: Richtwert", "Staffel: Stufe (%n% = Videos)", "ab %n%"],
   ["miniMonthly", "Start: Richtwert", "Monatspreis klein (%sum% = Euro)", "Im Monat: %sum% Euro netto"], ["miniNoQty", "Start: Richtwert", "Nach Bedarf: Hinweis", "Keine feste Menge. Du zahlst pro Video, wenn du abgibst."],
-  ["miniBelow", "Start: Richtwert", "Unter Mindestbetrag", "Ab {minMonthly} Euro im Monat, wähle etwas mehr."],
   ["flowBarTitle", "Ablauf", "Titel: Schnittfenster", "SEQUENZ_02 · DEIN VIDEO"], ["flowRaw", "Ablauf", "Spur: Material", "MATERIAL"], ["flowCut", "Ablauf", "Spur: Schnitt", "Schnitt"],
   ["flowTitles", "Ablauf", "Spur: Titel", "Titel"], ["flowAudio", "Ablauf", "Spur: Ton", "Ton"],
   ["flowClipTitle", "Ablauf", "Clip 1", "Titel"], ["flowClipSubs", "Ablauf", "Clip 2", "Untertitel"], ["flowClipGfx", "Ablauf", "Clip 3", "Grafik"],
@@ -398,7 +397,7 @@ export const seedSite: SiteConfig = {
     ],
     extraTitle: "Was extra kostet",
     extra: ["Weitere Korrekturschleifen", "Express", "Aufwendige Animationen", "Gebärdensprache auf Anfrage"],
-    note: "Ab {minMonthly} Euro im Monat, netto, bei {einfachN} einfach geschnittenen Videos. Dazu kommt eine einmalige Einrichtung ab {einrichtungAb} Euro.",
+    note: "Netto, bei {einfachN} einfach geschnittenen Videos im Monat. Dazu kommt eine einmalige Einrichtung ab {einrichtungAb} Euro.",
   },
   faq: {
     title: "Fragen",
@@ -406,7 +405,7 @@ export const seedSite: SiteConfig = {
       { id: "f1", enabled: true, q: "Wie schnell bekomme ich mein Video?", a: "Entwurf nach {starterFirstDraftHours} Stunden, fertig nach {starterTotalDays} Werktagen. Größere Mengen: {standardHours} Stunden. Express: {expressHours} Stunden gegen Aufpreis. Langvideos: {longDaysPer10Min} Werktage je 10 Minuten. Die Frist startet, wenn dein Material komplett da ist." },
       { id: "f2", enabled: true, q: "Wie viele Korrekturen sind dabei?", a: "{correctionRounds} Korrekturschleife je Video ist inklusive. Das heißt: Du sammelst alle Änderungswünsche zu einem Entwurf und schickst sie gebündelt. Weitere Schleifen und größere Änderungen am Briefing kosten extra, den Preis nennen wir vorab." },
       { id: "f3", enabled: true, q: "Was kostet das?", a: "Der Konfigurator zeigt dir sofort einen Richtwert. Den genauen Preis stimmen wir danach mit dir ab, per Chat oder Mail, ohne Videocall. Verbindlich ist unsere Bestätigung." },
-      { id: "f4", enabled: true, q: "Gibt es eine Mindestabnahme?", a: "Monatsmenge: ab {minMonthly} Euro im Monat, die Menge für den nächsten Vertragsmonat passt du im Kundenbereich an. Nach Bedarf: mindestens {bedarfMin} Euro in Monaten mit Abgabe, sonst fällt nichts an." },
+      { id: "f4", enabled: true, q: "Gibt es eine Mindestabnahme?", a: "Monatsmenge: Du wählst die Menge pro Monat, die Menge für den nächsten Vertragsmonat passt du im Kundenbereich an. Nach Bedarf: mindestens {bedarfMin} Euro in Monaten mit Abgabe, sonst fällt nichts an." },
       { id: "f5", enabled: true, q: "Kann ich ein einzelnes Video bestellen?", a: "Ja, mit \"Nach Bedarf\" zahlst du pro Video. Für große Einzelprojekte nutzt du die individuelle Anfrage." },
       { id: "f6", enabled: true, q: "Muss ich selbst filmen?", a: "Ja, den Dreh machen wir nicht. Du bekommst eine Anleitung zum Selbstfilmen." },
       { id: "f7", enabled: true, q: "Welche Formate liefert ihr?", a: "Hochkant für Reels, Shorts und TikTok. Querformat für YouTube und Web." },
@@ -441,7 +440,7 @@ export const seedSite: SiteConfig = {
   pricing: {
     title: "Preise und Rahmen",
     lead: "Du planst deine Videos im Monat fest oder zahlst nur, was du abgibst. Keine Flatrate. Klare Preise, Zusatzkosten stimmen wir vorab mit dir ab.",
-    facts: ["Einstieg ab {minMonthly} Euro im Monat, netto, bei {einfachN} einfach geschnittenen Videos", "Der Preis hängt von der Videomenge ab", "Monatsmenge: im Kundenbereich änderbar. Nach Bedarf: du gibst ab, wann du willst."],
+    facts: ["Der Preis pro Video ist netto und hängt von Art, Aufwand und Menge ab", "Der Preis hängt von der Videomenge ab", "Monatsmenge: im Kundenbereich änderbar. Nach Bedarf: du gibst ab, wann du willst."],
     tiers: [
       { title: "Einstieg", text: "Für kleinere Videomengen. Du testest die Zusammenarbeit mit wenigen Videos im Monat.", button: "Mit wenigen Videos starten" },
       { title: "Regelmäßig", text: "Für Unternehmen und Creator, die jeden Monat feste Videos veröffentlichen.", button: "Menge wählen" },
@@ -506,7 +505,7 @@ export const seedSite: SiteConfig = {
   },
   seo: {
     home: { title: "Videoschnitt für Unternehmen, Agenturen und Creator | ON-Media", description: "Reels, Shorts und YouTube-Videos schneiden lassen: Du lieferst das Material, ON-Media liefert fertige Videos. Für Unternehmen, Agenturen und Creator. Preis vorab, kostenloses Probevideo.", image: "" },
-    konfigurator: { title: "Videoschnitt-Preis berechnen | ON-Media", description: "Videomenge wählen und sofort einen Richtwert für Reels, Shorts und YouTube-Videos sehen. Ab {minMonthly} Euro im Monat.", image: "" },
+    konfigurator: { title: "Videoschnitt-Preis berechnen | ON-Media", description: "Videomenge wählen und sofort einen Richtwert für Reels, Shorts und YouTube-Videos sehen. Netto, ohne Mindestpreis.", image: "" },
     individuell: { title: "Kostenloses Probevideo und individuelle Anfrage | ON-Media", description: "Probevideo kostenlos anfragen oder ein individuelles Angebot für große Projekte und Agenturen erhalten.", image: "" },
   },
   design: { defaultTheme: "dark" },

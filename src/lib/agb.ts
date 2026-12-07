@@ -39,7 +39,7 @@ export const AGB_TEXT = [
   "(6) Der Kunde hält seine Zugangsdaten geheim und gibt sie nur an berechtigte Mitarbeiter weiter. Er informiert den Anbieter unverzüglich, wenn er einen Missbrauch vermutet. Handlungen unter seinen Zugangsdaten gehen zu seinen Lasten, soweit er die Nutzung zu vertreten hat.",
   "(7) Eine ununterbrochene Verfügbarkeit des Kundenbereichs ist nicht geschuldet, etwa bei Wartung oder Störungen von Drittanbietern. In solchen Fällen bleibt die Zusammenarbeit per E-Mail oder Chat möglich.",
   "(8) Eingereichte Aufträge und Dokumente werden grundsätzlich bis zu 24 Monate nach Fertigstellung gespeichert und danach gelöscht. Der Kunde sichert eigene Kopien selbst.",
-  "(9) Der Kunde kann im Kundenbereich die Menge für eine kommende Vertragsperiode ändern. Der Änderungswunsch wird vorgemerkt. Der Anbieter bestätigt ihn, passt ihn an oder lehnt ihn ab. Eine bestätigte Änderung gilt ab Beginn der nächsten Vertragsperiode, wenn sie bis zu der im Kundenbereich angezeigten Frist vor deren Beginn eingeht. Geht sie später ein, gilt sie erst ab der darauffolgenden Periode. Eine Änderung wirkt nie rückwirkend. Die Mindestpreise bleiben unberührt.",
+  "(9) Der Kunde kann im Kundenbereich die Menge für eine kommende Vertragsperiode ändern. Der Änderungswunsch wird vorgemerkt. Der Anbieter bestätigt ihn, passt ihn an oder lehnt ihn ab. Eine bestätigte Änderung gilt ab Beginn der nächsten Vertragsperiode, wenn sie bis zu der im Kundenbereich angezeigten Frist vor deren Beginn eingeht. Geht sie später ein, gilt sie erst ab der darauffolgenden Periode. Eine Änderung wirkt nie rückwirkend.",
 
   "## § 5 Lieferzeiten",
   "(1) Für den ersten Entwurf und die Fertigstellung gelten die Zeiten, die bei Vertragsschluss auf der Website oder im Angebot für das gebuchte Kontingent genannt sind. Derzeit: Entwurf nach {starterFirstDraftHours} Stunden und fertig nach {starterTotalDays} Werktagen, größere Mengen {standardHours} Stunden, Express {expressHours} Stunden gegen Aufpreis, Langvideos {longDaysPer10Min} Werktage je 10 Minuten Videolänge.",
@@ -68,7 +68,7 @@ export const AGB_TEXT = [
   "(4) Setzt der Anbieter selbst Lizenzmaterial, Stockmaterial, Musik, Schriften oder vergleichbare Drittinhalte ein, gelten die Lizenzbedingungen des jeweiligen Anbieters.",
 
   "## § 9 Preise und Zahlung",
-  "(1) Die Vergütung richtet sich nach dem bestätigten Paket oder Angebot. Der Preis wird dem Kunden vor Vertragsschluss in Textform genannt. Pakete gibt es ab {minMonthly} Euro im Monat netto.",
+  "(1) Die Vergütung richtet sich nach dem bestätigten Paket oder Angebot. Der Preis wird dem Kunden vor Vertragsschluss in Textform genannt.",
   "(2) Eine einmalige Einrichtungspauschale (Onboarding) und Zusatzleistungen wie Express, Veröffentlichung, Beratung, weitere Korrekturen oder zusätzliche Videos werden nur berechnet, wenn sie im Angebot oder vorab in Textform genannt wurden.",
   "(3) Alle Preise verstehen sich netto zuzüglich der gesetzlichen Umsatzsteuer.",
   "(4) Die Gebühr für das Paket ist im Voraus für die jeweilige Vertragsperiode zu zahlen. Rechnungen werden elektronisch per E-Mail oder über den Kundenbereich gestellt und sind mit Rechnungsstellung fällig, sofern auf der Rechnung kein anderes Zahlungsziel steht.",

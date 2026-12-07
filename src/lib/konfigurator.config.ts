@@ -30,7 +30,6 @@ export const PRICE_LABELS = {
   onboardingLowBelow: "Erste Grenze Monatspreis (Euro)",
   onboardingMidUpTo: "Zweite Grenze Monatspreis (Euro)",
   firstMonthPct: "Rabatt im ersten Monat (Prozent)",
-  minMonthly: "Mindestpreis pro Monat (Euro)",
   bedarfMarkupPct: "Nach Bedarf: Aufschlag auf den Preis pro Video (Prozent)",
   bedarfMinBilling: "Nach Bedarf: Mindestabrechnung pro Monat mit Abgabe (Euro)",
   bedarfMaxPerDelivery: "Nach Bedarf: Videos pro Abgabe für die 48 Stunden Zusage (Obergrenze)",
@@ -44,7 +43,7 @@ export const DEFAULT_PRICES: Prices = {
   overlaySimpleShort: 4, overlaySimpleLongPerMinute: 1, overlayAnimShort: 10, overlayAnimLongPerMinute: 2.5,
   color: 6, thumb: 8, publish: 12.5, clips: 10, expressPct: 40, consulting: 75,
   onboardingLow: 50, onboardingMid: 100, onboardingHigh: 150, onboardingLowBelow: 500, onboardingMidUpTo: 1000,
-  firstMonthPct: 10, minMonthly: 98,
+  firstMonthPct: 10,
   bedarfMarkupPct: 20, bedarfMinBilling: 100, bedarfMaxPerDelivery: 15,
 };
 

@@ -24,8 +24,8 @@ Für Berichte und Live-Änderungen (nur diese Skripte greifen auf die echte Date
 npm i -g vercel && vercel login && vercel link
 vercel env pull .env.production.local --environment=production
 npm run report                                    # PDF der letzten 24 Stunden in Berichte/
-npm run live-config -- get settings.minMonthly    # Live-Wert lesen
-npm run live-config -- set settings.minMonthly.value 98 --apply
+npm run live-config -- get settings.minTerm    # Live-Wert lesen
+npm run live-config -- set settings.minTerm.months 6 --apply
 ```
 
 * Änderungswünsche gibst du Claude Code in diesem Ordner. `CLAUDE.md` erklärt ihm Stil, Ablauf und Stand. Commit und Push reichen, Vercel veröffentlicht automatisch.

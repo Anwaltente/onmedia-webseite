@@ -116,7 +116,6 @@ export function computeV3(sel: SelV3, c: KCfg = K, forcePct?: number) {
   const empty = videos === 0;
   const monthly = empty ? [] : raws;
   const monthlySell = monthly.reduce((s, r) => s + r.sell, 0);
-  const belowMin = !empty && !bedarf && monthlySell < P.minMonthly;
   const onboardFee = monthlySell < P.onboardingLowBelow ? P.onboardingLow : monthlySell <= P.onboardingMidUpTo ? P.onboardingMid : P.onboardingHigh;
   const once: Raw[] = [{ key: "onboarding", label: "Onboarding", detail: "einmalig", once: true, sell: onboardFee }];
   const first = roundTo((monthlySell * (100 - P.firstMonthPct)) / 100, c.rounding);
@@ -125,11 +124,11 @@ export function computeV3(sel: SelV3, c: KCfg = K, forcePct?: number) {
     empty, videos,
     lines: [...monthly, ...once].map((r): InternalLine => ({ key: r.key, label: r.label, detail: r.detail, once: r.once, cost: 0, marginPct: 0, sell: r.sell, sellFirstMonth: r.once ? r.sell : r.sell })),
     monthlySell, monthlySellFirstMonth: first, monthlyCost: 0, monthlyProfit: monthlySell,
-    onceSell: once.reduce((s, r) => s + r.sell, 0), onceCost: 0, belowMin, minMonthly: P.minMonthly, volumeDiscountPct: pct,
+    onceSell: once.reduce((s, r) => s + r.sell, 0), onceCost: 0, belowMin: false, minMonthly: null, volumeDiscountPct: pct,
   };
-  const hide = empty || belowMin;
+  const hide = empty;
   // Preis je Video ohne die feste Beratung (Pauschale pro Monat); bei Kurz und Lang getrennt je Format. Ganze Euro, sonst zwei Stellen.
-  const cents = (x: number) => Math.round(x * 100) / 100;
+  const cents = (x: number) => Math.round(x); // Preis pro Video in ganzen Euro
   const consultingSell = monthly.find((r) => r.key === "consulting")?.sell ?? 0;
   const solo = (k: "short" | "long") => {
     const m = computeV3({ ...sel, consulting: false, qtyShort: k === "short" ? sel.qtyShort : 0, qtyLong: k === "long" ? sel.qtyLong : 0 }, c, pct).internal.monthlySell;
@@ -139,7 +138,7 @@ export function computeV3(sel: SelV3, c: KCfg = K, forcePct?: number) {
   const perLong = qS > 0 && qL > 0 ? solo("long") : null;
   const cust = (r: Raw) => ({ key: r.key, label: r.label, detail: r.detail, amount: r.sell });
   const pub: PublicQuote = hide
-    ? { billing: sel.billing, empty, belowMin, hint: null, monthly: null, perVideo: null, videos, firstMonth: null, lines: [], once: [], onceTotal: 0, minTermMonths: null, callLink: null, volumeDiscountPct: pct }
+    ? { billing: sel.billing, empty, belowMin: false, hint: null, monthly: null, perVideo: null, videos, firstMonth: null, lines: [], once: [], onceTotal: 0, minTermMonths: null, callLink: null, volumeDiscountPct: pct }
     : {
         billing: sel.billing, perShort, perLong,
         empty: false, belowMin: false, hint: null, monthly: monthlySell, perVideo: perShort ?? cents((monthlySell - consultingSell) / videos), videos,
@@ -179,7 +178,7 @@ export function choiceDeltas(sel: SelV3, c: KCfg = K): Record<string, number> {
 export const fromPerVideo = (c: KCfg = K): number => c.prices.shortBase;
 
 /**
- * Preis je Video für jede Auswahl (ohne Mengenrabatt, ohne Mindestpreis): gerechnet mit 10 Videos, geteilt durch 10.
+ * Preis je Video für jede Auswahl (ohne Mengenrabatt): gerechnet mit 10 Videos, geteilt durch 10.
  * short = je Kurzvideo, long = je Langvideo in der gewählten Länge. Beratung ist ein fester Monatsbetrag und hat keinen Preis je Video.
  */
 export function choiceUnits(sel: SelV3, c: KCfg = K): Record<string, { short: number; long: number }> {

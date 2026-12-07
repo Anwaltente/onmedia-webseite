@@ -1,8 +1,8 @@
 /**
  * Ändert einen Wert in der veröffentlichten Konfiguration (Texte, Preise, Einstellungen) ohne Admin Oberfläche.
  *   npm run live-config -- get site.hero.title
- *   npm run live-config -- set settings.minMonthly.value 98            (zeigt nur, was sich ändert)
- *   npm run live-config -- set settings.minMonthly.value 98 --apply    (sichert, veröffentlicht, legt eine Version an)
+ *   npm run live-config -- set settings.minTerm.months 6            (zeigt nur, was sich ändert)
+ *   npm run live-config -- set settings.minTerm.months 6 --apply    (sichert, veröffentlicht, legt eine Version an)
  * Pfade mit Punkten, Listenpositionen als Zahl (shortEffort.0.marginPct). Werte sind JSON ("Text" mit Anführungszeichen).
  * Zurücksetzen: im Admin unter Versionen, oder mit dem Backup unter dem Schlüssel backup:config:<Zeitpunkt>.
  */

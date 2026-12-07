@@ -1,11 +1,10 @@
 import { KONFIGURATOR as K, type KCfg } from "./konfigurator.config";
 import { waHref } from "./v2-texts";
 
-/** Was der Browser vom Konfigurator bekommt: Struktur und Beschriftungen, Mindestpreis. Preise kommen nur als berechnete Beträge vom Server. */
+/** Was der Browser vom Konfigurator bekommt: Struktur und Beschriftungen. Preise kommen nur als berechnete Beträge vom Server. */
 export function publicCatalog(c: KCfg = K) {
   return {
     agenturVolumenAb: K.agenturVolumenAb,
-    minMonthly: c.prices.minMonthly,
     bedarf: { markupPct: c.prices.bedarfMarkupPct, minBilling: c.prices.bedarfMinBilling, maxPerDelivery: c.prices.bedarfMaxPerDelivery },
     personalOffer: K.personalOffer,
     defaults: K.defaults,

@@ -29,8 +29,9 @@ test("V3 Optionen und Express", () => {
   assert.equal(price({ platforms: SHORT, qtyShort: 7, subs: "anim" }), 154);
   assert.equal(price({ platforms: SHORT, qtyShort: 10, express: true }), 196);
   assert.equal(price({ platforms: SHORT, qtyShort: 7, consulting: true }), 173);
-  assert.equal(computeV3(sel({ platforms: SHORT, qtyShort: 5 })).internal.belowMin, true);
-  assert.equal(computeV3(sel({ platforms: SHORT, qtyShort: 5 })).pub.monthly, null);
+  // Kein Mindestpreis: auch 5 Videos haben einen Preis
+  assert.equal(computeV3(sel({ platforms: SHORT, qtyShort: 5 })).internal.belowMin, false);
+  assert.ok(computeV3(sel({ platforms: SHORT, qtyShort: 5 })).pub.monthly! > 0);
 });
 
 test("V3 Beispiel: 10 Kurz, mehrere Aufnahmen, Untertitel, Color, Veröffentlichung = 425 (Ton entfällt)", () => {
@@ -84,7 +85,7 @@ test("Nach Bedarf: 20 Prozent Aufschlag, kein Mengenrabatt, Monatsmenge unverän
   const m = (o: object = {}) => computeV3(sel({ platforms: SHORT, qtyShort: 7, ...o }));
   assert.equal(m().internal.monthlySell, 98); // Monatsmenge wie vorher
   assert.equal(m({ billing: "bedarf" }).internal.monthlySell, 118); // 98 mal 1,2 gerundet
-  assert.equal(m({ billing: "bedarf" }).pub.perVideo, 16.86); // zwei Stellen, wenn nicht ganzzahlig
+  assert.equal(m({ billing: "bedarf" }).pub.perVideo, 17); // 16,86 auf ganze Euro gerundet
   assert.equal(m().pub.perVideo, 14); // Standard: 98 Euro, 14 Euro pro Video
   assert.equal(m({ billing: "bedarf" }).pub.billing, "bedarf");
   // Kein Mengenrabatt: 30 Videos kosten genau 30 mal 14 mal 1,2 gerundet, ohne die 5 Prozent
@@ -93,12 +94,12 @@ test("Nach Bedarf: 20 Prozent Aufschlag, kein Mengenrabatt, Monatsmenge unverän
   assert.equal(m({ qtyShort: 30 }).internal.monthlySell, 399);
   // Auch unter 98 Euro wird ein Preis je Video gezeigt, kein Mindestpreis
   assert.notEqual(m({ billing: "bedarf", qtyShort: 3 }).pub.perVideo, null);
-  assert.equal(m({ qtyShort: 3 }).pub.monthly, null);
+  assert.ok(m({ qtyShort: 3 }).pub.monthly! > 0);
 });
 
 test("Nach Bedarf: Kurz und Lang getrennt, Beratung ohne Aufschlag, kein Startrabatt, Einrichtung nach Schätzung", () => {
   const b = computeV3(sel({ billing: "bedarf", platforms: [...SHORT, ...LONG], qtyShort: 7, qtyLong: 1, consulting: true }));
-  assert.equal(b.pub.perShort, 16.86);
+  assert.equal(b.pub.perShort, 17);
   assert.equal(b.pub.perLong, 60); // 50 mal 1,2
   assert.equal(b.internal.lines.find((l) => l.key === "consulting"), undefined); // Monatliche Beratung gibt es nur bei Monatsmenge
   const mm = computeV3(sel({ platforms: [...SHORT, ...LONG], qtyShort: 7, qtyLong: 1, consulting: true }));

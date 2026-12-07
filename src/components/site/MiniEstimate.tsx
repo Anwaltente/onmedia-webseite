@@ -10,8 +10,8 @@ const put = (s: string, v: Record<string, string | number>) => Object.entries(v)
  * die Stufen zeigen, wie der Preis pro Video mit der Menge sinkt, die aktive Stufe leuchtet, darunter steht der Monatspreis.
  * Bei Nach Bedarf gibt es keine Menge, nur den Preis pro Video.
  */
-export default function MiniEstimate({ min, max, label, note, button, minMonthly, tiers, L }: {
-  min: number; max: number; label: string; note: string; button: string; minMonthly: number; tiers: number[]; L: Record<string, string>;
+export default function MiniEstimate({ min, max, label, note, button, tiers, L }: {
+  min: number; max: number; label: string; note: string; button: string; tiers: number[]; L: Record<string, string>;
 }) {
   const lo = Math.max(1, min);
   const start = Math.min(Math.max(7, lo), max);
@@ -60,9 +60,8 @@ export default function MiniEstimate({ min, max, label, note, button, minMonthly
         </>
       )}
       <p className="mini-price" aria-live="polite">
-        {res === null ? "…" : res.perVideo !== null && (bedarf || res.monthly !== null)
-          ? <>{!bedarf && <>{L.miniPre} </>}<b>{fmtPrice(res.perVideo)}</b> {L.miniPerVideo}{!bedarf && res.monthly !== null && <><br /><span className="mini-below">{put(L.miniMonthly, { sum: eur(res.monthly) })}</span></>}</>
-          : <>{L.miniBelow.replace("{minMonthly}", String(minMonthly))}</>}
+        {res === null || res.perVideo === null ? "…"
+          : <>{!bedarf && <>{L.miniPre} </>}<b>{fmtPrice(res.perVideo)}</b> {L.miniPerVideo}{!bedarf && res.monthly !== null && <><br /><span className="mini-below">{put(L.miniMonthly, { sum: eur(res.monthly) })}</span></>}</>}
       </p>
       {!bedarf && ladder.length > 1 && (
         <div className="mini-ladder-wrap">

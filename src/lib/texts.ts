@@ -5,7 +5,6 @@
 export const TEXT_DEFS: [string, string, string, string][] = [
   // Startseite: Hero
   ["h_headline", "Startseite: Hero", "Überschrift (%perVideo% = Preis pro Video)", "Professioneller Videoschnitt ab %perVideo% € pro Video."],
-  ["h_monthly", "Startseite: Hero", "Zeile darunter (%min% = Mindestpreis)", "Oder ab %min% € im Monat."],
   ["h_sub", "Startseite: Hero", "Unterzeile", "Du lieferst das Material, wir liefern fertige Videos. Ohne eigenen Cutter, mit Preis vorab und fester Lieferzeit. Für Creator und Agenturen mit regelmäßigem Content."],
   ["h_offer", "Startseite: Hero", "Erstmonatsrabatt, Hero und Konfigurator (%pct% = Prozent, %frist% = Frist)", "%pct% % Rabatt im ersten Monat, wenn du dich %frist% entscheidest."],
   ["h_offer_frist", "Startseite: Hero", "Frist für den Erstmonatsrabatt", "innerhalb von 14 Tagen nach dem Probevideo"],
@@ -15,7 +14,7 @@ export const TEXT_DEFS: [string, string, string, string][] = [
   ["h_norisk", "Startseite: Hero", "Hinweis unter den Buttons", "Kein Risiko für dich."],
   ["h_chip1", "Startseite: Hero", "Kennzeichen 1", "Preis vorab"], ["h_chip2", "Startseite: Hero", "Kennzeichen 2", "Entwurf nach 48 h"], ["h_chip3", "Startseite: Hero", "Kennzeichen 3", "Eine Korrektur inklusive"],
   ["h_mini1", "Startseite: Hero", "Mini-Ablauf 1", "Material schicken"], ["h_mini2", "Startseite: Hero", "Mini-Ablauf 2", "Entwurf in 48 h"], ["h_mini3", "Startseite: Hero", "Mini-Ablauf 3", "Fertig nach 3 Werktagen"],
-  ["h_foot", "Startseite: Hero", "Fußnote (%min% = Mindestpreis)", "Einstieg ab %min% € im Monat. Der Konfigurator zeigt einen Richtwert."],
+  ["h_foot", "Startseite: Hero", "Fußnote", "Der Konfigurator zeigt einen Richtwert."],
   ["l_before", "Startseite: Vorher/Nachher", "Beschriftung links", "Rohmaterial"], ["l_after", "Startseite: Vorher/Nachher", "Beschriftung rechts", "Fertig geschnitten"],
   ["l_cap1", "Startseite: Vorher/Nachher", "Untertitel-Probe Teil 1", "Material schicken."], ["l_cap2", "Startseite: Vorher/Nachher", "Untertitel-Probe Teil 2 (orange)", "Video"], ["l_cap3", "Startseite: Vorher/Nachher", "Untertitel-Probe Teil 3", "bekommen."],
   // Beweisleiste
@@ -83,6 +82,7 @@ export const TEXT_DEFS: [string, string, string, string][] = [
   
   
   
+  ["k_color_q", "Konfigurator: Fragen", "Color: Frage", "Soll die Farbe angepasst werden?"], ["k_color_qi", "Konfigurator: Fragen", "Color: Kurzbeschreibung", "Helligkeit und Farben werden angeglichen, damit alle Videos einen einheitlichen Look haben."],
   ["k_color_t", "Konfigurator: Fragen", "Color: Titel", "Color Correction oder Color Grading"], ["k_color_i", "Konfigurator: Fragen", "Color: Erklärung", "Wir gleichen Helligkeit und Farben an und geben dem Video einen einheitlichen Look."],
   ["k_thumb_q", "Konfigurator: Fragen", "Thumbnail: Frage", "Soll es ein Thumbnail geben?"], ["k_thumb_i", "Konfigurator: Fragen", "Thumbnail: Erklärung", "Das Thumbnail ist das Bild, bevor jemand dein Video antippt. Pro Langvideo kannst du 1, 2 oder 3 wählen."],
   ["k_thumb_none", "Konfigurator: Fragen", "Thumbnail: Keins", "Keins"],

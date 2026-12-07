@@ -136,7 +136,7 @@ export const seedConfig: Config = {
     },
   },
   settings: {
-    minMonthly: { enabled: true, value: 98 },
+    minMonthly: { enabled: false, value: 0 },
     startDiscount: { enabled: true, marginReductionPts: 10, minMarginPct: 20 },
     volumeTiers: {
       enabled: false,

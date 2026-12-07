@@ -111,7 +111,7 @@ export default function ConfiguratorV3({ cat, initial, ui, offer, t: texts }: Pr
   const showAgency = videos >= cat.agenturVolumenAb || sel.white;
   const personal = personalReason(sel, quote, cat.personalOffer);
   const agencyLinks: Links = { cal: cat.links.cal, whatsapp: cat.links.whatsapp };
-  const priceNode = (compact: boolean) => <PriceView t={t} cat={cat} quote={quote} loading={loading} ui={ui} min={cat.minMonthly} compact={compact} />;
+  const priceNode = (compact: boolean) => <PriceView t={t} quote={quote} loading={loading} ui={ui} compact={compact} />;
   const [title, intro] = [t(TITLE_KEYS[step][0]), TITLE_KEYS[step][1] ? t(TITLE_KEYS[step][1]) : ""];
   const ctx = { t, cat, sel, deltas, units, change, patch, shortOn, longOn };
   const agencyT = { text: t("a_text"), cal: t("a_cal"), whatsapp: t("a_wa") };
@@ -168,13 +168,13 @@ export default function ConfiguratorV3({ cat, initial, ui, offer, t: texts }: Pr
 
 /* ---------------------------------------------------------------- Preis */
 
-function PriceView({ t, cat, quote, loading, ui, min, compact }: { t: T; cat: Catalog; quote: PublicQuote | null; loading: boolean; ui: Props["ui"]; min: number; compact: boolean }) {
+function PriceView({ t, quote, loading, ui, compact }: { t: T; quote: PublicQuote | null; loading: boolean; ui: Props["ui"]; compact: boolean }) {
   const bedarf = quote?.billing === "bedarf";
   const split = quote?.perShort != null && quote?.perLong != null;
   const target = quote ? (split ? (compact ? Math.min(quote.perShort!, quote.perLong!) : quote.perShort!) : quote.perVideo) : null;
   const shown = useCountUp(target);
   if (!quote) return <p className="price-note">{t("k_wait")}</p>;
-  if (target === null) return <p className="price-note">{quote.empty ? t("k_first") : `Ab ${eur(min)} Euro im Monat. Erhöhe die Menge, dann siehst du den Preis.`}</p>;
+  if (target === null) return <p className="price-note">{t("k_first")}</p>;
   const display = shown === null || Math.abs(shown - target) < 0.005 ? target : Math.round(shown);
   const cons = quote.lines.find((l) => l.key === "consulting")?.amount ?? 0;
   return (
@@ -326,9 +326,11 @@ function TextStep(ctx: Ctx) {
         <Row dabei={d} role="radio" on={sel.overlay === "simple"} title={t("k_ov_simple_t")} info={t("k_ov_simple_i")} {...priceOf(ctx, "overlay:simple", ro)} onClick={() => change("overlay:simple", true, { overlay: "simple" })} />
         <Row dabei={d} role="radio" on={sel.overlay === "anim"} title={t("k_ov_anim_t")} info={t("k_ov_anim_i")} {...priceOf(ctx, "overlay:anim", ro)} onClick={() => change("overlay:anim", true, { overlay: "anim" })} />
       </Q>
-      <div className="sw-list" style={{ marginTop: 6 }}>
-        <Row dabei={d} role="switch" on={sel.color} title={t("k_color_t")} info={t("k_color_i")} {...priceOf(ctx, "color")} onClick={() => change("color", !sel.color, { color: !sel.color })} />
-      </div>
+      <Q title={t("k_color_q")} info={t("k_color_qi")}>
+        <div className="sw-list">
+          <Row dabei={d} role="switch" on={sel.color} title={t("k_color_t")} {...priceOf(ctx, "color")} onClick={() => change("color", !sel.color, { color: !sel.color })} />
+        </div>
+      </Q>
     </>
   );
 }
@@ -407,7 +409,7 @@ function ResultStep({ offer, t, cat, sel, quote, ui, cid }: { offer: Props["offe
   };
 
   if (!quote) return <p className="step-intro">{t("k_wait")}</p>;
-  if (quote.monthly === null) return <p className="callout warn">Ab {eur(cat.minMonthly)} Euro im Monat. Geh einen Schritt zurück und erhöhe die Menge.</p>;
+  if (quote.monthly === null) return <p className="callout warn">{t("k_first")}</p>;
 
   const bedarf = quote.billing === "bedarf";
   const split = quote.perShort != null && quote.perLong != null;

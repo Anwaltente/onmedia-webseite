@@ -499,10 +499,6 @@ function ConfigEditor({ cfg, set, replace }: { cfg: Config; set: SetFn; replace:
         <div className="panel">
           <h2>Regeln</h2>
           <div className="item">
-            <Chk {...P} path={["settings", "minMonthly", "enabled"]} label="Mindestzusammenarbeit pro Monat" />
-            <Num {...P} path={["settings", "minMonthly", "value"]} label="Euro pro Monat (Verkauf)" />
-          </div>
-          <div className="item">
             <Chk {...P} path={["settings", "startDiscount", "enabled"]} label="Startrabatt für den ersten Monat" />
             <div className="grid">
               <Num {...P} path={["settings", "startDiscount", "marginReductionPts"]} label="Marge sinkt um Prozentpunkte" />
@@ -568,7 +564,6 @@ function ConfigEditor({ cfg, set, replace }: { cfg: Config; set: SetFn; replace:
           <h2>Texte</h2>
           <div className="grid">
             <Txt {...P} path={["texts", "disclaimer"]} label="Hinweis unter dem Preis" area />
-            <Txt {...P} path={["texts", "belowMin"]} label="Hinweis unter der Mindestzusammenarbeit" area hint="{min} wird durch den Betrag ersetzt" />
             <Txt {...P} path={["texts", "nothingSelected"]} label="Hinweis ohne Auswahl" area />
             <Txt {...P} path={["texts", "summaryIntro"]} label="Einleitung Zusammenfassung" area />
             <Txt {...P} path={["texts", "consent"]} label="Einwilligungshinweis" area hint='Das Wort "Datenschutzerklärung" wird zum Link' />
@@ -680,7 +675,6 @@ function Simulator({ cfg, defSel, dirty }: { cfg: Config; defSel: Selection; dir
             <div><small>Erster Monat (Startrabatt)</small><br /><b>{eur(q.monthlySellFirstMonth)}</b></div>
             <div><small>Einmalig, Verkauf</small><br /><b>{eur(q.onceSell)}</b></div>
           </div>
-          {q.belowMin && <p className="callout warn">Unter der Mindestzusammenarbeit von {q.minMonthly} Euro: Der Kunde sähe keinen Preis.</p>}
           {q.volumeDiscountPct > 0 && <p className="callout">Mengenrabatt: {q.volumeDiscountPct} Prozent.</p>}
           <div className="scroll">
             <table>
@@ -1071,7 +1065,7 @@ function SiteEditor({ cfg, set }: { cfg: Config; set: SetFn }) {
 
       {sec === "terms" && (
         <div className="panel"><h2>Lieferzeiten und Bedingungen</h2>
-          <p>Gelten automatisch auf der ganzen Webseite und im Konfigurator. Mindestabnahme und Mindestlaufzeit pflegst du unter Konfigurator, Regeln.</p>
+          <p>Gelten automatisch auf der ganzen Webseite und im Konfigurator. Die Mindestlaufzeit pflegst du unter Konfigurator, Regeln.</p>
           <div className="grid">
             <Num {...P} path={["site", "terms", "starterFirstDraftHours"]} label="Starter: erster Entwurf (Stunden)" />
             <Num {...P} path={["site", "terms", "starterTotalDays"]} label="Starter: fertig inkl. Korrektur (Werktage)" />

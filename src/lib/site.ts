@@ -42,7 +42,7 @@ export function instagramUrl(c: Pick<InstaChannel, "url" | "handle">): string {
   return /^[A-Za-z0-9._]{1,30}$/.test(h) ? `https://www.instagram.com/${h}/` : "";
 }
 
-export type HomeSectionId = "hero" | "audience" | "flow" | "services" | "proof" | "reliability" | "portal" | "faq" | "cta" | "trial" | "pricing";
+export type HomeSectionId = "hero" | "audience" | "flow" | "services" | "proof" | "reliability" | "portal" | "faq" | "cta" | "trial" | "pricing" | "about";
 
 export type SiteConfig = {
   terms: Terms;
@@ -67,6 +67,8 @@ export type SiteConfig = {
   trial: { title: string; lead: string; steps: string[]; button: string };
   faq: { title: string; items: Faq[] };
   cta: { title: string; text: string; primary: string; secondary: string };
+  /** Über mich: Logo, Name, Textblöcke und aufklappbare Historie. */
+  about: { title: string; logo: string; name: string; role: string; blocks: { title: string; text: string }[]; historyTitle: string; history: { years: string; text: string }[] };
   /** Hinweis auf den Kundenbereich auf der Startseite. */
   portal: { title: string; lead: string; steps: string[]; points: string[]; button: string };
   references: Reference[];
@@ -316,7 +318,7 @@ export const seedSite: SiteConfig = {
   },
   sections: [
     { id: "hero", enabled: true }, { id: "audience", enabled: true }, { id: "flow", enabled: true }, { id: "services", enabled: true },
-    { id: "proof", enabled: true }, { id: "trial", enabled: true }, { id: "pricing", enabled: true }, { id: "reliability", enabled: true }, { id: "portal", enabled: true }, { id: "faq", enabled: true }, { id: "cta", enabled: true },
+    { id: "proof", enabled: true }, { id: "trial", enabled: true }, { id: "pricing", enabled: true }, { id: "reliability", enabled: true }, { id: "portal", enabled: true }, { id: "about", enabled: false }, { id: "faq", enabled: true }, { id: "cta", enabled: true },
   ],
   hero: {
     eyebrow: "Videoschnitt für Social Media und YouTube",
@@ -449,6 +451,23 @@ export const seedSite: SiteConfig = {
     note: "Der Konfigurator zeigt einen Richtwert, den genauen Preis stimmen wir danach mit dir ab. Aufwendige Animationen, Express, Veröffentlichung, Beratung und weitere Korrekturschleifen sind Zusatzoptionen und nicht im Grundpreis enthalten. Dazu kommt eine einmalige Einrichtung ab {einrichtungAb} Euro.",
   },
   cta: { title: "Preis berechnen", text: "Dauert eine Minute.", primary: "Preis berechnen", secondary: "Kostenloses Probevideo" },
+  about: {
+    title: "Über mich",
+    logo: "/logo.png",
+    name: "Oliver Naumann",
+    role: "Video Cutter & Creative Director",
+    blocks: [
+      { title: "Aus Leidenschaft wurde Handwerk.", text: "Schon mit 13 Jahren habe ich meine ersten Videos gedreht und auf YouTube veröffentlicht. Was als Hobby begann, wurde schnell zum Beruf. Seit meinem 18. Lebensjahr arbeite ich professionell im Bereich Video und Content und unterstütze heute Unternehmen und Agenturen bei der Postproduktion." },
+      { title: "Nicht nur ein Cutter. Dein Ansprechpartner.", text: "Mit ON-Media bekommst du nicht einfach einen einzelnen Cutter. Ich bin dein zentraler Ansprechpartner für den Videoschnitt und kümmere mich darum, dass deine Projekte zuverlässig umgesetzt werden." },
+      { title: "Mehr Kapazität, wenn du sie brauchst.", text: "Egal ob einzelne Reels, regelmäßiger Social Media Content oder größere Video-Projekte: ON-Media kann deinen gesamten Schnittbedarf abdecken. Dabei hast du einen festen Ansprechpartner und kannst dich darauf verlassen, dass deine Projekte zuverlässig umgesetzt werden." },
+    ],
+    historyTitle: "Meine Historie",
+    history: [
+      { years: "2023-2026", text: "Vollzeit selbstständig" },
+      { years: "2021-2023", text: "Selbstständig als Nebentätigkeit, Medien Studium" },
+      { years: "2016-2021", text: "Video Entdecker aus Leidenschaft" },
+    ],
+  },
   references: [
     {
       ...ref("driftbrothers", "Red Bull Driftbrothers", "Red Bull Driftbrothers", "Motorsport", "2022", "Schnitt der Videos für YouTube, Instagram und TikTok: Event-Vlogs, Auto-Reviews, Werkstatt-Updates.", "https://www.youtube.com/@redbulldriftbrothers", ["YouTube", "Instagram", "TikTok"]),

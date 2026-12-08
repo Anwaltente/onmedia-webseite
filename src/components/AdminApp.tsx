@@ -787,7 +787,7 @@ const SITE_SECTIONS = [
 ] as const;
 
 const SECTION_NAMES: Record<string, string> = {
-  hero: "Hero", audience: "Für wen", flow: "So läuft es", services: "Leistungen", proof: "Referenzen und Belege", reliability: "Zuverlässigkeit", portal: "Kundenbereich-Hinweis", faq: "FAQ", cta: "Abschluss", trial: "Probevideo", pricing: "Preise und Rahmen",
+  hero: "Hero", audience: "Für wen", flow: "So läuft es", services: "Leistungen", proof: "Referenzen und Belege", reliability: "Zuverlässigkeit", portal: "Kundenbereich-Hinweis", faq: "FAQ", cta: "Abschluss", trial: "Probevideo", pricing: "Preise und Rahmen", about: "Über mich",
 };
 
 /** Eine Zeile pro Eintrag. */
@@ -960,6 +960,11 @@ function SiteEditor({ cfg, set }: { cfg: Config; set: SetFn }) {
           <div className="panel"><h2>Preise und Rahmen</h2><div className="grid">{T(["pricing", "title"], "Titel")}</div>{T(["pricing", "lead"], "Einleitung", true)}<Lines {...P} path={["site", "pricing", "facts"]} label="Eckdaten (Liste, {minMonthly} und {minTermMonths} sind erlaubt)" />
             {s.pricing.tiers.map((x, i) => <div key={i} className="item"><div className="grid">{T(["pricing", "tiers", i, "title"], `Einstieg ${i + 1}: Titel`)}{T(["pricing", "tiers", i, "button"], "Button")}</div>{T(["pricing", "tiers", i, "text"], "Text", true)}</div>)}
             {T(["pricing", "note"], "Hinweis unter den Einstiegen", true)}</div>
+          <div className="panel"><h2>Über mich</h2><p>Sichtbar schaltest du oben bei den Abschnitten der Startseite.</p>
+            <div className="grid">{T(["about", "title"], "Titel")}{T(["about", "name"], "Name")}{T(["about", "role"], "Funktion")}{T(["about", "historyTitle"], "Titel der aufklappbaren Historie")}</div>
+            <Img {...P} path={["site", "about", "logo"]} label="Logo (leer = ON-Media Logo)" />
+            {s.about.blocks.map((x, i) => <div key={i} className="item">{T(["about", "blocks", i, "title"], `Textblock ${i + 1}: Überschrift`)}{T(["about", "blocks", i, "text"], "Text", true)}</div>)}
+            {s.about.history.map((x, i) => <div key={i} className="item"><div className="grid">{T(["about", "history", i, "years"], `Historie ${i + 1}: Jahre`)}{T(["about", "history", i, "text"], "Text")}</div></div>)}</div>
           <div className="panel"><h2>Abschluss</h2><div className="grid">{T(["cta", "title"], "Titel")}{T(["cta", "text"], "Text", true)}{T(["cta", "primary"], "Hauptbutton")}{T(["cta", "secondary"], "Nebenbutton")}</div></div>
         </>
       )}

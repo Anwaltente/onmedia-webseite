@@ -20,6 +20,7 @@ import ExportPanel from "@/components/site/ExportPanel";
 import Dock from "@/components/site/Dock";
 import { SITE_URL } from "@/lib/site-url";
 import AudienceTabs from "@/components/site/AudienceTabs";
+import AboutSection from "@/components/site/AboutSection";
 
 export const dynamic = "force-dynamic";
 
@@ -47,13 +48,13 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
   const offer = K.prices.firstMonthPct > 0 ? tx(L, "h_offer", { pct: String(K.prices.firstMonthPct).replace(".", ","), frist: tx(L, "h_offer_frist") }) : "";
 
   const hasProof = site.references.length + site.instagram.length + site.testimonials.length + site.stats.length > 0;
-  const ORDER: HomeSectionId[] = ["hero", "trial", "flow", "proof", "audience", "services", "pricing", "reliability", "portal", "faq", "cta"];
+  const ORDER: HomeSectionId[] = ["hero", "trial", "flow", "proof", "audience", "services", "pricing", "reliability", "portal", "about", "faq", "cta"];
   const rank = (id: HomeSectionId) => (ORDER.includes(id) ? ORDER.indexOf(id) : ORDER.length);
   const shown = site.sections.filter((x) => (x.id !== "proof" || hasProof) && (x.id !== "trial" || site.promos.trial.enabled)).sort((a, b) => rank(a.id) - rank(b.id));
   const teaser = site.references.find((r) => r.id === "driftbrothers" && r.thumb) ?? site.references.find((r) => r.thumb);
   const DOCK: Record<HomeSectionId, [string, string]> = {
     hero: ["start", L.dockHero], audience: ["fuer-wen", L.dockAudience], flow: ["so-laeuft-es", L.dockFlow], services: ["leistungen", L.dockServices],
-    proof: ["referenzen", L.dockProof], reliability: ["zuverlaessigkeit", L.dockReliability], portal: ["kundenbereich", L.dockPortal], trial: ["probevideo", L.dockTrial], pricing: ["preise", L.dockPricing], faq: ["faq", L.dockFaq], cta: ["export", L.dockCta],
+    proof: ["referenzen", L.dockProof], reliability: ["zuverlaessigkeit", L.dockReliability], portal: ["kundenbereich", L.dockPortal], trial: ["probevideo", L.dockTrial], pricing: ["preise", L.dockPricing], about: ["ueber-mich", site.about.title], faq: ["faq", L.dockFaq], cta: ["export", L.dockCta],
   };
   const t = site.terms;
 
@@ -183,6 +184,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
         </div>
       </section>
     ),
+    about: <AboutSection key="about" a={site.about} />,
     faq: (
       <section className="sec" id="faq" key="faq">
         <div className="wrap narrow">

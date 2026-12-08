@@ -51,15 +51,15 @@ export const KONFIGURATOR = {
   prices: DEFAULT_PRICES,
   /** Ab dieser Menge (Videos pro Monat) erscheint der Agentur-Kasten. */
   agenturVolumenAb: 20,
-  defaults: { qtyShort: 7, qtyLong: 1, longMinutes: 10, platforms: ["instagram"] as string[] },
+  defaults: { qtyShort: 7, qtyLong: 1, longMinutes: 10, platforms: [] as string[] },
   quantity: { short: { min: 0, max: 100, presets: [7, 10, 30] }, long: { min: 0, max: 30, presets: [1, 2, 5] }, longMinutes: { min: 5, max: 120, step: 5, presets: [10, 20, 50] } },
   rounding: "euro" as "euro" | "half",
   /** Mengenrabatt: voll auf Grundpreiszeilen, halb auf Optionszeilen je Video. Kurz und Lang zusammen gezählt. */
   volumeTiers: [{ fromVideos: 30, discountPct: 5 }, { fromVideos: 60, discountPct: 10 }, { fromVideos: 100, discountPct: 15 }],
   /** kind: short = Kurzvideo-Topf, long = Langvideo-Topf. */
   platforms: [
-    { id: "instagram", label: "Instagram", kind: "short" }, { id: "tiktok", label: "TikTok", kind: "short" }, { id: "yt_shorts", label: "YouTube Shorts", kind: "short" },
-    { id: "youtube", label: "YouTube", kind: "long" }, { id: "website", label: "Webseite", kind: "long" }, { id: "intern", label: "Interne Firmenvideos und Schulungen", kind: "long" },
+    { id: "instagram", label: "Kurzvideo", kind: "short" },
+    { id: "youtube", label: "Langvideo", kind: "long" },
   ] as { id: string; label: string; kind: "short" | "long" }[],
   /** Persönliches Angebot (Cal.com hervorgehoben): ab diesem Gesamtpreis pro Monat, ab dieser Videozahl oder bei White Label. */
   personalOffer: { priceOver: 1000, videosFrom: 20 },

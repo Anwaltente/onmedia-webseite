@@ -254,13 +254,10 @@ function WhoStep(ctx: Ctx) {
 function WhereStep({ t, cat, sel, patch, shortOn, longOn, agency, agencyLinks, agencyT }: Ctx & { agency: boolean; agencyLinks: Links; agencyT: { text: string; cal: string; whatsapp: string } }) {
   const q = cat.quantity;
   const toggle = (id: string) => patch({ platforms: sel.platforms.includes(id) ? sel.platforms.filter((x) => x !== id) : [...sel.platforms, id] });
-  const group = (kind: "short" | "long", title: string, info: string) => (
-    <div className="grp">
-      <h2>{title}</h2>
-      <p className="group-info">{info}</p>
-      <div className="chips">{cat.platforms.filter((p) => p.kind === kind).map((p) => <Chip key={p.id} label={p.label} on={sel.platforms.includes(p.id)} onClick={() => toggle(p.id)} />)}</div>
-    </div>
-  );
+  const group = (kind: "short" | "long", info: string) => {
+    const p = cat.platforms.find((x) => x.kind === kind)!;
+    return <Row dabei={t("k_dabei")} role="switch" on={sel.platforms.includes(p.id)} title={p.label} info={info} price="" onClick={() => toggle(p.id)} />;
+  };
   const vars = { pct: cat.bedarf.markupPct, min: cat.bedarf.minBilling, max: cat.bedarf.maxPerDelivery };
   const setBilling = (billing: SelV3["billing"]) => { if (billing === sel.billing) return; evt("konfigBillingToggle", { modus: billing, vorher: sel.billing, videos: (shortOn ? sel.qtyShort : 0) + (longOn ? sel.qtyLong : 0) }); patch({ billing }); };
   return (
@@ -269,9 +266,11 @@ function WhereStep({ t, cat, sel, patch, shortOn, longOn, agency, agencyLinks, a
         <Row dabei={t("k_dabei")} role="radio" on={sel.billing === "monat"} title={t("k_bill_month")} info={t("k_bill_month_i")} price="" onClick={() => setBilling("monat")} />
         <Row dabei={t("k_dabei")} role="radio" on={sel.billing === "bedarf"} title={t("k_bill_need")} info={fill(t("k_bill_need_i"), vars)} price="" onClick={() => setBilling("bedarf")} />
       </Q>
-            {group("short", t("k_short_t"), t("k_short_i"))}
-      {group("long", t("k_long_t"), t("k_long_i"))}
-      {!shortOn && !longOn && <p className="group-info">{t("k_pick")}</p>}
+      <Q title={t("k_kind_q")} info={t("k_kind_i")}>
+        {group("short", t("k_kind_short_i"))}
+        {group("long", t("k_kind_long_i"))}
+      </Q>
+      {!shortOn && !longOn && <p className="group-info">{t("k_pick2")}</p>}
       {(shortOn || longOn) && sel.billing !== "bedarf" && <h2 className="qty-h">{t("k_qty_t")}</h2>}
       {shortOn && sel.billing !== "bedarf" && <NumberSlider label={t("k_qshort")} value={sel.qtyShort} min={q.short.min} max={q.short.max} step={1} presets={q.short.presets} unit=" Stück" onChange={(v) => patch({ qtyShort: v })} />}
       {longOn && (

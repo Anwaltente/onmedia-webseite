@@ -1,4 +1,5 @@
 import type { InstaChannel } from "@/lib/site";
+import { optImg } from "@/lib/img";
 import { instagramUrl } from "@/lib/site";
 import Logo from "./Logo";
 
@@ -32,7 +33,7 @@ export default function InstagramGrid({ channels, L }: { channels: InstaChannel[
             <>
               {c.image
                 /* eslint-disable-next-line @next/next/no-img-element */
-                ? <img src={c.image} alt="" loading="lazy" decoding="async" />
+                ? <img src={optImg(c.image, 384)} alt="" loading="lazy" decoding="async" />
                 : <i className="ig-ph" style={{ background: `linear-gradient(${130 + i * 20}deg, hsl(${18 + (hue(c.id) % 40)} 55% 34%), hsl(${(hue(c.id) % 40) + 348} 30% 15%))` }}><Camera /></i>}
               <span className="ig-cap">
                 <b>{c.name}</b>

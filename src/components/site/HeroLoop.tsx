@@ -22,7 +22,7 @@ export default function HeroLoop({ t }: { t: { before: string; after: string; ca
     const r = box.current!.getBoundingClientRect();
     setPos(Math.min(100, Math.max(0, ((e.clientX - r.left) / r.width) * 100)));
   };
-  const img = <picture><source media="(max-width: 600px)" srcSet={posterSmall} /><img src={poster} alt="" width={900} height={1350} fetchPriority="low" decoding="async" draggable={false} /></picture>;
+  const img = <picture><source media="(max-width: 600px)" srcSet={posterSmall} /><img src={poster} alt="" width={900} height={1350} fetchPriority="high" decoding="async" draggable={false} /></picture>;
   return (
     <div
       className="hl" ref={box} style={{ ["--pos" as string]: `${pos}%` }}

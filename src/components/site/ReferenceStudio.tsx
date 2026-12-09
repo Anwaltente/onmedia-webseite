@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { optImg } from "@/lib/img";
 import type { Reference } from "@/lib/site";
 import VideoEmbed, { ytThumb } from "./VideoEmbed";
 import BeforeAfter from "./BeforeAfter";
@@ -64,7 +65,7 @@ export default function ReferenceStudio({ refs, L }: { refs: Reference[]; L: Rec
           <>
             {r.thumb
               /* eslint-disable-next-line @next/next/no-img-element */
-              ? <img key={r.id} className="rs2-img" src={r.thumb} alt={`${name}, Vorschau`} decoding="async" />
+              ? <img key={r.id} className="rs2-img" src={optImg(r.thumb, 828)} alt={`${name}, Vorschau`} loading="lazy" decoding="async" />
               : <div key={r.id} className="rs2-img rs2-poster" style={{ background: tint(r, i) }} />}
             <div className="rs2-shade" />
             {refs.length > 1 && (
@@ -119,7 +120,7 @@ export default function ReferenceStudio({ refs, L }: { refs: Reference[]; L: Rec
             <span className="rs2-thumb">
               {c.thumb
                 /* eslint-disable-next-line @next/next/no-img-element */
-                ? <img src={c.thumb} alt="" loading="lazy" decoding="async" />
+                ? <img src={optImg(c.thumb, 256)} alt="" loading="lazy" decoding="async" />
                 : <i style={{ background: tint(c, x) }} />}
             </span>
             <b>{c.client || c.title}</b>

@@ -165,8 +165,8 @@ export async function record(body: any, vid: string, country: string, host: stri
   } else if (type === "leave" && idOk(body.pid)) {
     await st.leave(body.pid, num(body.dur, 6 * 3600), num(body.scroll, 100));
   } else if (type === "ev" && idOk(body.pid)) {
-    const kind = body.k === "sec" ? "sec" : body.k === "submit" ? "submit" : body.k === "evt" ? "evt" : "click";
-    await st.addEv({ at, pid: body.pid, vid, type: kind, label: clip(body.label, kind === "evt" ? 160 : 80), path: clip(body.path, 120) });
+    const kind = body.k === "sec" ? "sec" : body.k === "submit" ? "submit" : body.k === "evt" ? "evt" : body.k === "kfg" ? "kfg" : "click";
+    await st.addEv({ at, pid: body.pid, vid, type: kind, label: clip(body.label, kind === "evt" ? 160 : kind === "kfg" ? 700 : 80), path: clip(body.path, 120) });
   } else if (type === "conf" && idOk(body.cid)) {
     const sel = body.sel && typeof body.sel === "object" ? body.sel : {};
     if (JSON.stringify(sel).length > 4000) return;

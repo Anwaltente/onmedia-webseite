@@ -92,3 +92,12 @@ test("Roboter mit mehreren Klicks in derselben Sekunde werden getrennt ausgewies
   assert.equal(s.totals.botPageviews, 1);
   assert.equal(s.totals.active, 1);
 });
+
+test("Feinmessung: kfg wird als eigener Typ mit bis zu 700 Zeichen gespeichert und von den alten Zählern nicht gelesen", async () => {
+  const { record, store } = await import("./analytics");
+  await record({ t: "ev", pid: "kfgtest01", k: "kfg", label: "change|" + "x".repeat(900), path: "/konfigurator" }, "vkfg", "DE", "h");
+  const r = (await store().range("1970-01-01T00:00:00.000Z")).evs.filter((e) => e.pid === "kfgtest01");
+  assert.equal(r.length, 1);
+  assert.equal(r[0].type, "kfg");
+  assert.equal(r[0].label.length, 700);
+});

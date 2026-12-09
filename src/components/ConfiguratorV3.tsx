@@ -5,7 +5,8 @@ import ThemeToggle from "@/components/site/ThemeToggle";
 import type { Catalog } from "@/lib/konfigurator.public";
 import type { SelV3 } from "@/lib/pricing-v3";
 import type { PublicQuote } from "@/lib/types";
-import { evt, getPid, newId, send } from "@/lib/track";
+import { evt, getPid, kfg, newId, send } from "@/lib/track";
+import { useKfg } from "./useKfg";
 import { TEXT_DEFAULTS } from "@/lib/texts";
 import { eur, waHref } from "@/lib/v2-texts";
 import { configSummary, personalReason } from "@/lib/summary";
@@ -74,7 +75,8 @@ export default function ConfiguratorV3({ cat, initial, ui, offer, t: texts }: Pr
           body: JSON.stringify({ selection: sel, toggle: toggle ? { ...toggle, pid: getPid() } : undefined }),
         });
         if (res.ok) { const d = await res.json(); setQuote(d.quote); setDeltas(d.deltas); setUnits(d.units ?? {}); }
-      } catch { /* letzter Preis bleibt stehen */ }
+        else kfg("quote_fail", { status: res.status });
+      } catch (e) { if (!ctrl.signal.aborted) kfg("quote_fail", { fehler: String((e as Error)?.message ?? e) }); /* letzter Preis bleibt stehen */ }
       finally { if (!ctrl.signal.aborted) setLoading(false); }
     }, 140);
     return () => { clearTimeout(t); ctrl.abort(); };
@@ -99,6 +101,7 @@ export default function ConfiguratorV3({ cat, initial, ui, offer, t: texts }: Pr
 
   const videos = (shortOn ? sel.qtyShort : 0) + (longOn ? sel.qtyLong : 0);
   const canNext = step !== "where" || videos > 0;
+  useKfg({ cid, sel, step, idx, quote, loading, canNext });
   const go = (i: number) => {
     if (step === "where" && sel.billing === "bedarf" && i > idx) evt("konfigBedarfMenge", { menge: videos });
     setStepIdx(i);

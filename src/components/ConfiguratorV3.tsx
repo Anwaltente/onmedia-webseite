@@ -177,7 +177,7 @@ function PriceView({ t, quote, loading, ui, compact }: { t: T; quote: PublicQuot
   const target = quote ? (split ? (compact ? Math.min(quote.perShort!, quote.perLong!) : quote.perShort!) : quote.perVideo) : null;
   const shown = useCountUp(target);
   if (!quote) return <p className="price-note">{t("k_wait")}</p>;
-  if (target === null) return <p className="price-note">{t("k_first")}</p>;
+  if (target === null) return <p className="price-note">{t("k_noprice")}</p>;
   const display = shown === null || Math.abs(shown - target) < 0.005 ? target : Math.round(shown);
   const cons = quote.lines.find((l) => l.key === "consulting")?.amount ?? 0;
   return (
@@ -224,7 +224,7 @@ function priceOf(ctx: Ctx, key: string, ref?: string): { price: string; lines?: 
   const u = key ? units[key] : { short: 0, long: 0 }, r = ref ? units[ref] : undefined;
   if (!u) return { price: "" };
   const parts: string[] = [], lines: PLine[] = [];
-  const one = (v: number, base: number | undefined, name: string) => { const raw = v - (base ?? 0), d = Math.abs(raw) < 0.005 ? 0 : Math.sign(raw) * Math.max(1, Math.round(Math.abs(raw))); if (d !== 0) { parts.push(`${signed(d)} € pro ${name}`); lines.push({ amt: `${signed(d)} €`, unit: name }); } };
+  const one = (v: number, base: number | undefined, name: string) => { const raw = v - (base ?? 0), d = Math.abs(raw) < 0.005 ? 0 : Math.sign(raw) * Math.max(1, Math.round(Math.abs(raw))); if (d !== 0) { const ca = Math.abs(Math.abs(raw) - Math.abs(d)) > 0.05 ? "ca. " : ""; parts.push(`${ca}${signed(d)} € pro ${name}`); lines.push({ amt: `${ca}${signed(d)} €`, unit: name }); } };
   if (shortOn) one(u.short, r?.short, longOn ? "Kurzvideo" : "Video");
   if (longOn) one(u.long, r?.long, longOn && shortOn ? "Langvideo" : "Video");
   const month = Math.round((deltas[key] ?? 0) - (ref ? deltas[ref] ?? 0 : 0));
@@ -269,11 +269,10 @@ function WhereStep({ t, cat, sel, patch, shortOn, longOn, agency, agencyLinks, a
         <Row dabei={t("k_dabei")} role="radio" on={sel.billing === "monat"} title={t("k_bill_month")} info={t("k_bill_month_i")} price="" onClick={() => setBilling("monat")} />
         <Row dabei={t("k_dabei")} role="radio" on={sel.billing === "bedarf"} title={t("k_bill_need")} info={fill(t("k_bill_need_i"), vars)} price="" onClick={() => setBilling("bedarf")} />
       </Q>
-      <Q title={t("k_kind_q")} info={t("k_kind_i")}>
+      <Q title={t("k_kind_q")}>
         {group("short", t("k_kind_short_i"))}
         {group("long", t("k_kind_long_i"))}
       </Q>
-      {!shortOn && !longOn && <p className="group-info">{t("k_pick2")}</p>}
       {(shortOn || longOn) && sel.billing !== "bedarf" && <h2 className="qty-h">{t("k_qty_t")}</h2>}
       {shortOn && sel.billing !== "bedarf" && <NumberSlider label={t("k_qshort")} value={sel.qtyShort} min={q.short.min} max={q.short.max} step={1} presets={q.short.presets} unit=" Stück" onChange={(v) => patch({ qtyShort: v })} />}
       {longOn && (

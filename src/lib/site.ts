@@ -412,7 +412,7 @@ export const seedSite: SiteConfig = {
       { id: "f6", enabled: true, q: "Muss ich selbst filmen?", a: "Ja, den Dreh machen wir nicht. Du bekommst eine Anleitung zum Selbstfilmen." },
       { id: "f7", enabled: true, q: "Welche Formate liefert ihr?", a: "Hochkant für Reels, Shorts und TikTok. Querformat für YouTube und Web." },
       { id: "f8", enabled: true, q: "Gibt es ein Probevideo?", a: "Ja, kostenlos. Ohne Zusammenarbeit darfst du es nicht nutzen." },
-      { id: "f9", enabled: true, q: "Was passiert mit meinen Daten?", a: "Nur, was du im Formular angibst. Kein Tracking, keine Werbe-Cookies. Mehr in der Datenschutzerklärung." },
+      { id: "f9", enabled: true, q: "Was passiert mit meinen Daten?", a: "Nur, was du im Formular angibst. Die Nutzung der Seite messen wir anonymisiert und ohne Cookies. Mehr in der Datenschutzerklärung." },
       { id: "f10", enabled: true, q: "Arbeitet ihr für Agenturen ohne euren Namen?", a: "Ja, als White Label." },
       { id: "f16", enabled: true, q: "Ist das eine Flatrate?", a: "Nein. Du wählst: fester Monatspreis für eine feste Menge, oder \"Nach Bedarf\" mit Preis pro Video." },
       { id: "f20", enabled: true, q: "Muss ich jeden Monat Videos abgeben?", a: "Nein. Mit \"Nach Bedarf\" gibst du Videos ab, wann du willst, und zahlst pro Video. Abgerechnet wird nur in Monaten mit Abgabe, mindestens {bedarfMin} Euro." },

@@ -5,7 +5,7 @@
 export const TEXT_DEFS: [string, string, string, string][] = [
   // Startseite: Hero
   ["h_headline", "Startseite: Hero", "Überschrift (%perVideo% = Preis pro Video)", "Professioneller Videoschnitt ab %perVideo% € pro Video."],
-  ["h_sub", "Startseite: Hero", "Unterzeile", "Du lieferst das Material, wir liefern fertige Videos. Ohne eigenen Cutter, mit Preis vorab und fester Lieferzeit. Für Creator und Agenturen mit regelmäßigem Content."],
+  ["h_sub", "Startseite: Hero", "Unterzeile", "Du hast keine Zeit zum Schneiden? Clip hochladen, Entwurf nach 48 Stunden. Preis vorab, kostenloses Probevideo."],
   ["h_offer", "Startseite: Hero", "Erstmonatsrabatt, Hero und Konfigurator (%pct% = Prozent, %frist% = Frist)", "%pct% % Rabatt im ersten Monat, wenn du dich %frist% entscheidest."],
   ["h_offer_frist", "Startseite: Hero", "Frist für den Erstmonatsrabatt", "innerhalb von 14 Tagen nach dem Probevideo"],
   ["h_probe", "Startseite: Hero", "Hauptbutton", "Kostenloses Probevideo anfordern"],
@@ -14,7 +14,7 @@ export const TEXT_DEFS: [string, string, string, string][] = [
   ["h_norisk", "Startseite: Hero", "Hinweis unter den Buttons", "Kein Risiko für dich."],
   ["h_chip1", "Startseite: Hero", "Kennzeichen 1", "Preis vorab"], ["h_chip2", "Startseite: Hero", "Kennzeichen 2", "Entwurf nach 48 h"], ["h_chip3", "Startseite: Hero", "Kennzeichen 3", "Eine Korrektur inklusive"],
   ["h_mini1", "Startseite: Hero", "Mini-Ablauf 1", "Material schicken"], ["h_mini2", "Startseite: Hero", "Mini-Ablauf 2", "Entwurf in 48 h"], ["h_mini3", "Startseite: Hero", "Mini-Ablauf 3", "Fertig nach 3 Werktagen"],
-  ["h_foot", "Startseite: Hero", "Fußnote", "Der Konfigurator zeigt einen Richtwert."],
+  ["h_foot", "Startseite: Hero", "Fußnote", "Preis pro Video netto, bei monatlicher Abnahme."],
   ["l_before", "Startseite: Vorher/Nachher", "Beschriftung links", "Rohmaterial"], ["l_after", "Startseite: Vorher/Nachher", "Beschriftung rechts", "Fertig geschnitten"],
   ["l_cap1", "Startseite: Vorher/Nachher", "Untertitel-Probe Teil 1", "Material schicken."], ["l_cap2", "Startseite: Vorher/Nachher", "Untertitel-Probe Teil 2 (orange)", "Video"], ["l_cap3", "Startseite: Vorher/Nachher", "Untertitel-Probe Teil 3", "bekommen."],
   // Beweisleiste
@@ -37,7 +37,7 @@ export const TEXT_DEFS: [string, string, string, string][] = [
   ["a_wa", "Konfigurator: Agentur-Kasten", "Button WhatsApp", "Per WhatsApp schreiben"], ["a_or", "Konfigurator: Agentur-Kasten", "Zeile darunter", "Oder weiter mit dem Konfigurator"],
   // Konfigurator: Schritte
   ["k_who_t", "Konfigurator: Schritte", "Schritt 1: Titel", "Für wen schneiden wir?"], ["k_who_i", "Konfigurator: Schritte", "Schritt 1: Einleitung", "Eine kurze Frage vorweg, damit wir dir die richtigen Fragen stellen."],
-  ["k_where_t", "Konfigurator: Schritte", "Schritt 2: Titel", "Was sollen wir schneiden?"], ["k_where_i", "Konfigurator: Schritte", "Schritt 2: Einleitung", "Wähle, ob du Kurzvideos, Langvideos oder beides brauchst. Danach richten sich die weiteren Fragen."],
+  ["k_where_t", "Konfigurator: Schritte", "Schritt 2: Titel", "Was sollen wir schneiden?"], ["k_where_i", "Konfigurator: Schritte", "Schritt 2: Einleitung", "Wähle Kurzvideo, Langvideo oder beides."],
   ["k_cut_t", "Konfigurator: Schritte", "Schritt 3: Titel", "Material und Wirkung"], ["k_cut_i", "Konfigurator: Schritte", "Schritt 3: Einleitung", "Hier legst du fest, wie dein Material aussieht und wie das Video wirken soll."],
   ["k_text_t", "Konfigurator: Schritte", "Schritt 4: Titel", "Text und Grafik"], ["k_text_i", "Konfigurator: Schritte", "Schritt 4: Einleitung", "Alles, was im Bild an Schrift und Grafik dazukommt."],
   
@@ -62,9 +62,8 @@ export const TEXT_DEFS: [string, string, string, string][] = [
   ["k_bedarf_first", "Konfigurator: Nach Bedarf", "Erster Monat im Beispiel (%sum% = Euro)", "Erster Monat im Beispiel: %sum% Euro"],
   ["k_bedarf_rules", "Konfigurator: Nach Bedarf", "Regeln unter dem Preis (%min% = Mindestabrechnung, %max% = Obergrenze)", "Mindestens %min% Euro in Monaten mit Abgabe. 48 Stunden Entwurf gelten bis %max% Videos pro Abgabe."],
   ["k_bedarf_hint", "Konfigurator: Nach Bedarf", "Hinweis Vorlaufzeit (%max% = Obergrenze)", "Bei mehr als %max% Videos auf einmal melde dich bitte zwei Werktage vorher."],
-  ["k_kind_q", "Konfigurator: Fragen", "Videoart: Frage", "Welche Videos brauchst du?"], ["k_kind_i", "Konfigurator: Fragen", "Videoart: Erklärung", "Du kannst Kurzvideos, Langvideos oder beides wählen."],
+  ["k_kind_q", "Konfigurator: Fragen", "Videoart: Frage", "Welche Videos brauchst du?"],
   ["k_kind_short_i", "Konfigurator: Fragen", "Kurzvideo: Erklärung", "Hochkant, bis etwa 1 Minute, zum Beispiel für Instagram oder TikTok."], ["k_kind_long_i", "Konfigurator: Fragen", "Langvideo: Erklärung", "Länger als eine Minute, zum Beispiel für YouTube, deine Webseite oder interne Schulungen."],
-  ["k_pick2", "Konfigurator: Fragen", "Hinweis ohne Videoart", "Wähle Kurzvideo, Langvideo oder beides, dann geht es weiter."],
   ["k_pick", "Konfigurator: Fragen", "Hinweis ohne Plattform", "Wähle mindestens eine Plattform, dann geht es weiter."],
   ["k_qshort", "Konfigurator: Fragen", "Regler Kurzvideos", "Wie viele Kurzvideos pro Monat?"], ["k_qlong", "Konfigurator: Fragen", "Regler Langvideos Anzahl", "Wie viele Langvideos pro Monat?"], ["k_qlen", "Konfigurator: Fragen", "Regler Länge", "Wie lang ist ein Langvideo ungefähr?"],
   ["k_once", "Konfigurator: Fragen", "Hinweis Plattformen", "Ein Video zählt nur einmal, egal auf wie vielen Plattformen es läuft."],
@@ -74,7 +73,7 @@ export const TEXT_DEFS: [string, string, string, string][] = [
   ["k_eff_q", "Konfigurator: Fragen", "Wirkung: Frage", "Wie soll dein Video wirken?"],
   ["k_calm_t", "Konfigurator: Fragen", "Ruhig: Titel", "Ruhig und sachlich"], ["k_calm_i", "Konfigurator: Fragen", "Ruhig: Erklärung", "Sauber geschnitten, ohne viel Tempo."],
   ["k_dyn_t", "Konfigurator: Fragen", "Schnell: Titel", "Schnell und energiegeladen"], ["k_dyn_i", "Konfigurator: Fragen", "Schnell: Erklärung", "Schnelle Schnitte und Zooms, die das Tempo hochhalten."],
-  ["k_story_t", "Konfigurator: Fragen", "Geschichte: Titel", "Er soll eine Geschichte erzählen"], ["k_story_i", "Konfigurator: Fragen", "Geschichte: Erklärung", "Schnitt mit Spannungsbogen, Tempo und Übergängen."],
+  ["k_story_t", "Konfigurator: Fragen", "Geschichte: Titel", "Es soll eine Geschichte erzählen"], ["k_story_i", "Konfigurator: Fragen", "Geschichte: Erklärung", "Schnitt mit Spannungsbogen, Tempo und Übergängen."],
   ["k_story_off", "Konfigurator: Fragen", "Geschichte: Hinweis ohne mehrere Aufnahmen", "Dafür brauchen wir mehrere Aufnahmen. Wähle oben „Mehrere Aufnahmen“."],
   ["k_sub_q", "Konfigurator: Fragen", "Untertitel: Frage", "Sollen Untertitel ins Video?"], ["k_sub_i", "Konfigurator: Fragen", "Untertitel: Erklärung", "Die meisten schauen Kurzvideos ohne Ton. Untertitel halten sie dran."],
   ["k_sub_none", "Konfigurator: Fragen", "Ohne Untertitel", "Ohne Untertitel"], ["k_sub_std_t", "Konfigurator: Fragen", "Untertitel Standard: Titel", "Standard"], ["k_sub_std_i", "Konfigurator: Fragen", "Untertitel Standard: Erklärung", "Sauberer Text in ruhiger Schrift."],
@@ -99,8 +98,8 @@ export const TEXT_DEFS: [string, string, string, string][] = [
   ["d_text", "Danke-Seite", "Nächster Schritt: Text (%frist% = Lieferfrist)", "Schick uns 1 bis 3 Clips als Link oder per WhatsApp. Dein Probevideo bekommst du %frist%."],
   ["d_wa", "Danke-Seite", "Button WhatsApp", "Per WhatsApp schicken"], ["d_home", "Danke-Seite", "Link zur Startseite", "Zur Startseite"],
   // Konfigurator: Preisanzeige und Ergebnis
-  ["k_dabei", "Konfigurator: Ergebnis", "Gewählte Antwort", "dabei"], ["k_free", "Konfigurator: Ergebnis", "Kein Unterschied im Preis", "ohne Aufpreis"],
-  ["k_wait", "Konfigurator: Ergebnis", "Preis wird berechnet", "Einen Moment, wir rechnen …"], ["k_first", "Konfigurator: Ergebnis", "Hinweis ohne Auswahl", "Wähle zuerst, ob du Kurzvideos, Langvideos oder beides brauchst."],
+  ["k_dabei", "Konfigurator: Ergebnis", "Gewählte Antwort", "Ausgewählt"], ["k_free", "Konfigurator: Ergebnis", "Kein Unterschied im Preis", "ohne Aufpreis"],
+  ["k_wait", "Konfigurator: Ergebnis", "Preis wird berechnet", "Einen Moment, wir rechnen …"], ["k_first", "Konfigurator: Ergebnis", "Hinweis ohne Auswahl (Zusammenfassung)", "Wähle zuerst, ob du Kurzvideos, Langvideos oder beides brauchst."], ["k_noprice", "Konfigurator: Ergebnis", "Preisfeld, solange noch nichts gewählt ist", "Dein Richtwert erscheint hier."],
   ["k_sentence", "Konfigurator: Ergebnis", "Satz unter dem Preis", "Unverbindlich. Du bekommst zuerst ein kostenloses Probevideo."],
   ["k_wl_price", "Konfigurator: Ergebnis", "Hinweis bei White Label", "Richtpreis. Für Agenturen machen wir ein individuelles Angebot, lass uns kurz sprechen."],
   ["k_pub2_t", "Konfigurator: Fragen", "Hochladeservice: Titel", "Hochladeservice"], ["k_pub2_i", "Konfigurator: Fragen", "Hochladeservice: Erklärung", "Wir laden dein Video hoch, mit Titel und Text. Der Preis gilt je Video, egal auf wie vielen Plattformen."],

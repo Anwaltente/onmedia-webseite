@@ -31,7 +31,7 @@ test("Auswertung: Kampagne gewinnt, Dauer pro Sitzung, Konfigurator und Anfrage"
       pv({ pid: "p4", vid: "c", path: "/", dur: 40 }),
       pv({ pid: "p5", vid: "c", path: "/danke" }),
     ],
-    evs: [],
+    evs: [{ id: 1, at: now, pid: "e1", vid: "c", type: "submit", label: "Individuelle Anfrage", path: "/individuelle-anfrage" } as any],
     confs: [{ cid: "c1", vid: "a", at: now, upd: now, camp: "", sel: defaultSelection(seedConfig) as any, step: "summary", steps: ["kinds", "quantity", "summary"], monthly: 400, submitted: false }],
   };
   const s = buildStats(rows, camp, 7);
@@ -41,6 +41,9 @@ test("Auswertung: Kampagne gewinnt, Dauer pro Sitzung, Konfigurator und Anfrage"
   assert.equal(s.totals.bounceRate, 33);
   assert.equal(s.totals.confStarted, 1);
   assert.equal(s.totals.requests, 1);
+  // Nur /danke ohne Absenden ist keine Anfrage
+  const nur = buildStats({ ...rows, evs: [] }, camp, 7);
+  assert.equal(nur.totals.requests, 0);
   const labels = s.channels.map((c) => c.label);
   assert.deepEqual(labels.sort(), ["Direkt", "Instagram Mai", "google.com"].sort());
   assert.equal(s.channels.find((c) => c.label === "Instagram Mai")!.confStarted, 1);

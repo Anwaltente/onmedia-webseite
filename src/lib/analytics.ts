@@ -309,7 +309,7 @@ export function buildStats(rows: Rows, campaigns: Campaign[], days: number, labe
     const s = sessions.get(c.vid);
     if (s) { s.conf = true; if (c.submitted) s.submitted = true; }
   }
-  for (const p of pvs) if (p.path === "/danke") { const s = sessions.get(p.vid); if (s) s.submitted = true; }
+  // /danke allein zählt nicht: die Seite kann man auch direkt aufrufen. Gezählt wird nur ein echtes Absenden (submit-Ereignis oder abgeschickter Konfigurator).
 
   const all = [...sessions.values()];
   // Aktiv: mindestens 3 Sekunden, ein Klick oder ein Scroll. Der Rest ist Sofort-Abbruch oder nicht erkannte Technik.

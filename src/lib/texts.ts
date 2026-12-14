@@ -36,7 +36,6 @@ export const TEXT_DEFS: [string, string, string, string][] = [
   ["a_text", "Konfigurator: Agentur-Kasten", "Text", "Du bist Agentur und suchst feste Kapazität? Sprich kurz mit mir."], ["a_cal", "Konfigurator: Agentur-Kasten", "Button Gespräch", "15 Min Gespräch buchen"],
   ["a_wa", "Konfigurator: Agentur-Kasten", "Button WhatsApp", "Per WhatsApp schreiben"], ["a_or", "Konfigurator: Agentur-Kasten", "Zeile darunter", "Oder weiter mit dem Konfigurator"],
   // Konfigurator: Schritte
-  ["k_who_t", "Konfigurator: Schritte", "Schritt 1: Titel", "Für wen schneiden wir?"], ["k_who_i", "Konfigurator: Schritte", "Schritt 1: Einleitung", "Eine kurze Frage vorweg, damit wir dir die richtigen Fragen stellen."],
   ["k_where_t", "Konfigurator: Schritte", "Schritt 2: Titel", "Was sollen wir schneiden?"], ["k_where_i", "Konfigurator: Schritte", "Schritt 2: Einleitung", "Wähle Kurzvideo, Langvideo oder beides."],
   ["k_cut_t", "Konfigurator: Schritte", "Schritt 3: Titel", "Material und Wirkung"], ["k_cut_i", "Konfigurator: Schritte", "Schritt 3: Einleitung", "Hier legst du fest, wie dein Material aussieht und wie das Video wirken soll."],
   ["k_text_t", "Konfigurator: Schritte", "Schritt 4: Titel", "Text und Grafik"], ["k_text_i", "Konfigurator: Schritte", "Schritt 4: Einleitung", "Alles, was im Bild an Schrift und Grafik dazukommt."],
@@ -45,10 +44,6 @@ export const TEXT_DEFS: [string, string, string, string][] = [
   ["k_delivery_t", "Konfigurator: Schritte", "Schritt 7: Titel", "Lieferung und Service"], ["k_delivery_i", "Konfigurator: Schritte", "Schritt 7: Einleitung", "Wie du dein Video bekommst und wie wir dich begleiten."],
   
   // Konfigurator: Fragen
-  ["k_who_q", "Konfigurator: Fragen", "Für wen: Frage", "Für dich selbst oder für deine Kunden?"],
-  ["k_self_t", "Konfigurator: Fragen", "Für mich selbst: Titel", "Für mich selbst"], ["k_self_i", "Konfigurator: Fragen", "Für mich selbst: Erklärung", "Für deinen eigenen Kanal, dein Unternehmen oder deine Marke."],
-  ["k_cust_t", "Konfigurator: Fragen", "Für meine Kunden: Titel", "Für meine Kunden"], ["k_cust_i", "Konfigurator: Fragen", "Für meine Kunden: Erklärung", "Du bist Agentur oder Freelancer und gibst die Videos an deine Kunden weiter."],
-  ["k_wl_t", "Konfigurator: Fragen", "White Label: Titel", "White Label"], ["k_wl_i", "Konfigurator: Fragen", "White Label: Satz", "Wir liefern unter deinem Namen, deine Kunden erfahren nichts von uns."],
   ["k_short_t", "Konfigurator: Fragen", "Kurzvideos: Titel", "Kurzvideos"], ["k_short_i", "Konfigurator: Fragen", "Kurzvideos: Erklärung", "Hochkant, bis etwa 1 Minute."],
   ["k_long_t", "Konfigurator: Fragen", "Langvideos: Titel", "Langvideos"], ["k_long_i", "Konfigurator: Fragen", "Langvideos: Erklärung", "Länger als eine Minute, zum Beispiel für YouTube, deine Webseite oder interne Schulungen."],
   ["k_bill_t", "Konfigurator: Nach Bedarf", "Frage Abrechnung", "Abrechnung"],

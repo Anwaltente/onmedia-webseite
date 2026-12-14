@@ -24,14 +24,14 @@ type Props = {
   /** Beschriftungen aus der Konfiguration (Weiter, Zurück, Preiseinheit, Pflichtfelder). */
   ui: { next: string; back: string; unit: string; from: string; consent: string; disclaimer: string };
 };
-type StepKey = "who" | "where" | "cut" | "text" | "delivery" | "result";
-const STEPS: StepKey[] = ["who", "where", "cut", "text", "delivery", "result"];
+type StepKey = "where" | "cut" | "text" | "delivery" | "result";
+const STEPS: StepKey[] = ["where", "cut", "text", "delivery", "result"];
 type Deltas = Record<string, number>;
 type Units = Record<string, { short: number; long: number }>;
 type Links = { cal: string; whatsapp: string };
 
 const TITLE_KEYS: Record<StepKey, [string, string]> = {
-  who: ["k_who_t", "k_who_i"], where: ["k_where_t", "k_where_i"], cut: ["k_cut_t", "k_cut_i"], text: ["k_text_t", "k_text_i"],
+  where: ["k_where_t", "k_where_i"], cut: ["k_cut_t", "k_cut_i"], text: ["k_text_t", "k_text_i"],
   delivery: ["k_delivery_t", "k_delivery_i"], result: ["k_result2_t", ""],
 };
 type T = (key: string) => string;
@@ -136,7 +136,6 @@ export default function ConfiguratorV3({ cat, initial, ui, offer, t: texts }: Pr
             <h1 className="step-title" ref={headingRef} tabIndex={-1}>{title}</h1>
             {intro && <p className="step-intro">{intro}</p>}
             {step === "where" && offer && sel.billing !== "bedarf" && <p className="callout offer">{offer.text}</p>}
-            {step === "who" && <WhoStep {...ctx} />}
             {step === "where" && <WhereStep {...ctx} agency={showAgency && !sel.white} agencyLinks={agencyLinks} agencyT={agencyT} />}
             {step === "cut" && <CutStep {...ctx} />}
             {step === "text" && <TextStep {...ctx} />}
@@ -235,24 +234,6 @@ function Q({ title, info, children }: { title: string; info?: string; children: 
 }
 
 /* ---------------------------------------------------------------- Schritte */
-
-function WhoStep(ctx: Ctx) {
-  const { sel, change, t } = ctx;
-  return (
-    <>
-      <Q title={t("k_who_q")}>
-        <Row dabei={t("k_dabei")} role="radio" on={!sel.white} title={t("k_self_t")} info={t("k_self_i")} price="" onClick={() => change("white", false, { white: false })} />
-        <Row dabei={t("k_dabei")} role="radio" on={sel.white} title={t("k_cust_t")} info={t("k_cust_i")} price="" onClick={() => { evt("whiteLabelSelect", { ort: "schritt1" }); change("white", true, { white: true }); }} />
-      </Q>
-      {sel.white && (
-        <div className="agency-box" role="note">
-          <p><b>{t("k_wl_t")}</b></p>
-          <p style={{ margin: 0 }}>{t("k_wl_i")}</p>
-        </div>
-      )}
-    </>
-  );
-}
 
 function WhereStep({ t, cat, sel, patch, shortOn, longOn, agency, agencyLinks, agencyT }: Ctx & { agency: boolean; agencyLinks: Links; agencyT: { text: string; cal: string; whatsapp: string } }) {
   const q = cat.quantity;

@@ -141,7 +141,7 @@ export const N = {
     submit: "Probevideo anfordern", sending: "Wird gesendet",
     close: "Schließen",
     okTitle: "Danke.",
-    ok: "Ich melde mich persönlich bei dir. [TODO: Antwortzeit festlegen]",
+    ok: "Ich melde mich persönlich bei dir, innerhalb von 1 Werktag.",
     error: "Das hat leider nicht geklappt. Bitte versuch es noch einmal oder schreib an info@onmedia-edit.de.",
     errName: "Bitte gib deinen Namen an.",
     errMail: "Bitte gib eine gültige Mailadresse an.",

@@ -1,10 +1,9 @@
 /**
  * Allgemeine Geschäftsbedingungen (Standardtext). Im Admin unter Rechtstexte änderbar.
- * Stand 15. Dezember 2026 (neue Fassung für Probevideo, Monatspakete und Kontingente). Entwurf, nicht rechtlich geprüft.
- * Offene Stellen sind im Text als [TODO: ...] markiert.
+ * Stand 15. Dezember 2026 (neue Fassung für Probevideo, Monatspakete und Kontingente). Nicht rechtlich geprüft.
  */
 export const AGB_TEXT = [
-  "Entwurf, Stand 15. Dez. 2026\nAnbieter: Oliver Naumann, ON Media, Gödelitzer Weg 1, 04720 Döbeln. Kontakt: info@onmedia-edit.de, Telefon +49 (0) 1520 5490550. Stand: Dezember 2026.",
+  "Anbieter: Oliver Naumann, ON Media, Gödelitzer Weg 1, 04720 Döbeln. Kontakt: info@onmedia-edit.de, Telefon +49 (0) 1520 5490550. Stand: Dezember 2026.",
   "## § 1 Geltungsbereich",
   "(1) Diese Allgemeinen Geschäftsbedingungen (AGB) gelten für alle Verträge zwischen Oliver Naumann, ON Media (nachfolgend Anbieter) und seinen Kunden über Videoschnitt und Postproduktion, einschließlich Probevideos, Monatspaketen und Kontingenten.",
   "(2) Der Anbieter schließt Verträge ausschließlich mit Unternehmern im Sinne des § 14 BGB, juristischen Personen des öffentlichen Rechts und Sondervermögen des öffentlichen Rechts. Mit Verbrauchern kommen keine Verträge zustande.",

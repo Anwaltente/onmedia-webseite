@@ -31,7 +31,7 @@ export async function POST(req: Request) {
   };
   // Zusammenfassung zuerst in die Nachricht, damit Admin und Mail sie ohne Umbau zeigen.
   const head = [
-    `Neue Seite /new, ich bin: ${WHO.find((w) => w.id === who)?.label ?? "nicht angegeben"}`,
+    `Neue Startseite, ich bin: ${WHO.find((w) => w.id === who)?.label ?? "nicht angegeben"}`,
     `Interesse: ${INTERESTS.find((i) => i.id === interest)?.label ?? interest}`,
     lead.link && `Material oder Profil: ${lead.link}`,
     `Quelle: ${lead.utm_source || "-"} / ${lead.utm_medium || "-"} / ${lead.utm_campaign || "-"} (Stelle: ${lead.stelle || "-"})`,

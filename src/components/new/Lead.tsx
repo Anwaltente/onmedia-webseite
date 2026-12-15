@@ -68,7 +68,7 @@ export function LeadProvider({ children }: { children: React.ReactNode }) {
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error ?? F.error);
       // "submit" ist das Ereignis, das die Statistik als Anfrage zählt. form_submit trägt Zielgruppe, Paket und Quelle.
-      send({ t: "ev", pid: newId(), k: "submit", path: "/new", label: "Probevideo (neue Seite)" });
+      send({ t: "ev", pid: newId(), k: "submit", path: location.pathname, label: "Probevideo (neue Seite)" });
       evt("form_submit", { zielgruppe: who || "offen", paket: interest, utm_source: utm.utm_source, utm_medium: utm.utm_medium, utm_campaign: utm.utm_campaign });
       setDone(true);
       setF((s) => ({ ...s, name: "", company: "", email: "", phone: "", link: "", message: "", consent: false }));

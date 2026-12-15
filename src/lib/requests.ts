@@ -19,7 +19,7 @@ export type StoredRequest = {
   selection?: Selection;
   /** Anfrage ist die Bitte um ein kostenloses Probevideo. */
   trial?: boolean;
-  /** Neue Seite /new: Zielgruppe, Paket, Material und Quelle (UTM) für die Auswertung. */
+  /** Neue Startseite: Zielgruppe, Paket, Material und Quelle (UTM) für die Auswertung. */
   lead?: { who: string; interest: string; link: string; stelle: string; utm_source: string; utm_medium: string; utm_campaign: string };
   /** Konfigurator V2: Auswahl und interner Aufwand (Minuten und Stufe sieht nur ON-Media). */
   v2?: { sel: SelV3; white: boolean; quelle: string; profil: string; save?: boolean; billing?: "monat" | "bedarf"; perVideo?: number | null; estimate?: number | null; markupPct?: number | null };

@@ -6,7 +6,7 @@ import { V2 } from "@/lib/v2-texts";
  * Vorher/Nachher zum Schieben, Start in der Mitte. Links Rohmaterial, rechts fertig geschnitten.
  * Mit heroLoop.src (stummes Video, 5 bis 8 Sekunden) läuft dasselbe Bild als Loop unter dem Regler; ohne Datei steht das Standbild.
  */
-export default function HeroLoop({ t }: { t: { before: string; after: string; cap: [string, string, string] } }) {
+export default function HeroLoop({ t, lazy }: { t: { before: string; after: string; cap: [string, string, string] }; lazy?: boolean }) {
   const { src, poster, posterSmall } = V2.heroLoop;
   const { before, after } = t;
   const box = useRef<HTMLDivElement>(null);
@@ -22,7 +22,7 @@ export default function HeroLoop({ t }: { t: { before: string; after: string; ca
     const r = box.current!.getBoundingClientRect();
     setPos(Math.min(100, Math.max(0, ((e.clientX - r.left) / r.width) * 100)));
   };
-  const img = <picture><source media="(max-width: 600px)" srcSet={posterSmall} /><img src={poster} alt="" width={900} height={1350} fetchPriority="high" decoding="async" draggable={false} /></picture>;
+  const img = <picture><source media="(max-width: 600px)" srcSet={posterSmall} /><img src={poster} alt="" width={900} height={1350} fetchPriority={lazy ? "auto" : "high"} loading={lazy ? "lazy" : undefined} decoding="async" draggable={false} /></picture>;
   return (
     <div
       className="hl" ref={box} style={{ ["--pos" as string]: `${pos}%` }}

@@ -19,6 +19,8 @@ export type StoredRequest = {
   selection?: Selection;
   /** Anfrage ist die Bitte um ein kostenloses Probevideo. */
   trial?: boolean;
+  /** Neue Seite /new: Zielgruppe, Paket, Material und Quelle (UTM) für die Auswertung. */
+  lead?: { who: string; interest: string; link: string; stelle: string; utm_source: string; utm_medium: string; utm_campaign: string };
   /** Konfigurator V2: Auswahl und interner Aufwand (Minuten und Stufe sieht nur ON-Media). */
   v2?: { sel: SelV3; white: boolean; quelle: string; profil: string; save?: boolean; billing?: "monat" | "bedarf"; perVideo?: number | null; estimate?: number | null; markupPct?: number | null };
   /** Interne Fassung mit Einkauf, Marge, Gewinn. Nur im Admin sichtbar. */
@@ -66,7 +68,7 @@ const safe = (v: unknown) => {
 };
 
 export function toCsv(rows: StoredRequest[]): string {
-  const head = ["ID", "Eingang", "Art", "Status", "Name", "Firma", "Mail", "Telefon", "Nachricht", "Abrechnung", "Preis pro Video", "Geschätzte Menge", "Aufschlag Nach Bedarf", "Videos", "Richtwert pro Monat", "Einmalig", "Einkauf pro Monat", "Gewinn pro Monat", "Notiz", "Auswahl"];
+  const head = ["ID", "Eingang", "Art", "Status", "Name", "Firma", "Mail", "Telefon", "Nachricht", "Abrechnung", "Preis pro Video", "Geschätzte Menge", "Aufschlag Nach Bedarf", "Videos", "Richtwert pro Monat", "Einmalig", "Einkauf pro Monat", "Gewinn pro Monat", "Notiz", "Auswahl", "Zielgruppe", "Interesse", "Material", "utm_source", "utm_medium", "utm_campaign"];
   const lines = rows.map((r) =>
     [
       r.id,
@@ -89,6 +91,12 @@ export function toCsv(rows: StoredRequest[]): string {
       r.quote?.monthlyProfit ?? "",
       r.note ?? "",
       r.selection ? JSON.stringify(r.selection) : "",
+      r.lead?.who ?? "",
+      r.lead?.interest ?? "",
+      r.lead?.link ?? "",
+      r.lead?.utm_source ?? "",
+      r.lead?.utm_medium ?? "",
+      r.lead?.utm_campaign ?? "",
     ]
       .map(safe)
       .join(";"),

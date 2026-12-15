@@ -33,7 +33,7 @@ export function SiteHeader({ site, studio }: { site: SiteConfig; studio?: boolea
   );
 }
 
-export function SiteFooter({ site, dock }: { site: SiteConfig; dock?: boolean }) {
+export function SiteFooter({ site, dock, offer }: { site: SiteConfig; dock?: boolean; offer?: React.ReactNode }) {
   const c = site.contact;
   return (
     <footer className="foot" style={dock ? { paddingBottom: 72 } : undefined}>
@@ -55,7 +55,7 @@ export function SiteFooter({ site, dock }: { site: SiteConfig; dock?: boolean })
         </div>
         <div>
           <strong>{site.labels.footOffer}</strong>
-          <p><a href="/konfigurator">{site.labels.footPrice}</a><br /><a href="/individuelle-anfrage">{site.labels.footCustom}</a><br /><a href="/kunde">{site.labels.footPortal}</a></p>
+          {offer ?? <p><a href="/konfigurator">{site.labels.footPrice}</a><br /><a href="/individuelle-anfrage">{site.labels.footCustom}</a><br /><a href="/kunde">{site.labels.footPortal}</a></p>}
         </div>
         <div>
           <strong>{site.labels.footLegal}</strong>

@@ -1416,3 +1416,58 @@ h2.qty-h { margin: 22px 0 6px; font-size: clamp(18px, 4.6vw, 22px); }
 .about-hist li b { color: var(--accent-text); font-variant-numeric: tabular-nums; }
 .about-hist li span { color: var(--mute); }
 @media (max-width: 720px) { .about { grid-template-columns: 1fr; } .about-hist li { grid-template-columns: 96px 1fr; } }
+
+/* ---------- Neue Seite /new (nur Klassen mit nw-, bestehende Seiten bleiben unberührt) ---------- */
+.nw-hero { padding-top: clamp(24px, 6vw, 72px); }
+.nw-hero .lead { margin-bottom: 22px; }
+.nw-hero .hero-cta { display: flex; flex-wrap: wrap; gap: 12px; }
+.nw-center { display: grid; justify-items: center; gap: 14px; }
+.nw-slogan { margin: 0; font-size: clamp(20px, 3vw, 28px); font-weight: 700; letter-spacing: -0.02em; text-align: center; }
+.nw-steps { list-style: none; margin: 18px 0; padding: 0; display: grid; gap: 18px; }
+.nw-steps li { display: flex; gap: 14px; align-items: flex-start; }
+.nw-steps li > b { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; background: var(--accent); color: var(--accent-ink); }
+.nw-steps h3 { margin: 0 0 4px; }
+.nw-steps p { margin: 0; color: var(--mute); }
+.nw-steps .nw-time { color: var(--accent-text); font-weight: 600; margin-bottom: 4px; }
+@media (min-width: 860px) { .nw-steps.nw-cols { grid-template-columns: repeat(3, 1fr); gap: 28px; } }
+.nw-pk h3 { margin: 6px 0 14px; }
+.nw-cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
+@media (min-width: 720px) { .nw-cards.two { grid-template-columns: 1fr 1fr; } .nw-cards.three { grid-template-columns: repeat(3, 1fr); } }
+.nw-card { display: grid; gap: 6px; align-content: start; position: relative; }
+.nw-card[data-rec="true"] { border-color: var(--accent); }
+.nw-card h4 { margin: 0; font-size: 24px; letter-spacing: -0.02em; }
+.nw-card p { margin: 0; }
+.nw-card ul { margin: 10px 0 14px; padding: 0; list-style: none; display: grid; gap: 6px; color: var(--mute); }
+.nw-card li::before { content: "✓"; color: var(--accent-text); margin-right: 8px; }
+.nw-card .btn { justify-self: start; margin-top: auto; }
+.nw-rec { position: absolute; right: 16px; top: 16px; padding: 4px 10px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-size: 13px; font-weight: 700; }
+.nw-vid { color: var(--mute); }
+.nw-price b { font-size: 40px; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+.nw-price span, .nw-per { color: var(--mute); font-size: 15px; }
+.nw-hint { margin: 16px 0 0; }
+.nw-svc li { list-style: none; display: grid; gap: 6px; align-content: start; }
+.nw-svc p { margin: 0; color: var(--mute); }
+.nw-badge { justify-self: start; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--line); color: var(--mute); font-size: 13px; font-weight: 600; }
+.nw-long .nle-panel { background: transparent; box-shadow: none; }
+.nw-long h2 { font-size: clamp(22px, 3.4vw, 30px); }
+.nw-long p { color: var(--mute); max-width: 62ch; }
+.nw-times dd { font-size: clamp(20px, 3vw, 26px); }
+.nw-linkbtn { background: none; border: 0; padding: 0; font: inherit; color: inherit; text-decoration: underline; cursor: pointer; min-height: 44px; text-align: left; }
+.field select { width: 100%; min-height: 52px; padding: 12px 16px; border-radius: var(--radius-sm); border: 1.5px solid var(--line); background: var(--surface); font-size: 17px; color: var(--ink); }
+.field select:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px var(--accent-soft); }
+.nw-dlg { border: 1px solid var(--line); border-radius: 20px; padding: 0; background: var(--bg); color: var(--ink); width: min(560px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); overflow: auto; }
+.nw-dlg::backdrop { background: rgba(0, 0, 0, 0.62); }
+.nw-dlg-in { position: relative; padding: 22px 20px 24px; }
+.nw-x { position: absolute; right: 12px; top: 12px; }
+.nw-form { margin-top: 0; }
+.nw-form h2, .nw-ok h2 { margin: 0 44px 4px 0; font-size: 26px; letter-spacing: -0.02em; }
+.nw-lead { margin: 0; color: var(--mute); }
+.nw-ok { display: grid; gap: 14px; justify-items: start; padding-top: 6px; }
+.nw-ok p { margin: 0; color: var(--mute); }
+/* Auf /new sitzt der Hauptbutton auch auf dem Handy im Kopf, der Name weicht dafür dem Logo. */
+.shell.studio.nw .top .btn.small { display: inline-flex; align-items: center; justify-content: center; }
+@media (max-width: 480px) { .nw .logo-link span { display: none; } .shell.studio.nw .top .btn.small { padding: 0 14px; font-size: 14px; } }
+body:has(dialog.nw-dlg[open]) { overflow: hidden; } /* Hintergrund scrollt nicht, solange das Formular offen ist */
+.nw-hero .hero-cta { max-width: 560px; }
+@media (min-width: 720px) { .nw-hero .hero-cta .btn { flex: 0 0 auto; min-width: 240px; } }
+.nw-card .btn { justify-self: stretch; padding-inline: 12px; font-size: 16px; }

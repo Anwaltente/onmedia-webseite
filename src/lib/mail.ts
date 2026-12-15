@@ -17,7 +17,7 @@ export function requestMailText(r: StoredRequest): string {
     `Mail des Kunden: ${c.email}`,
     `Name: ${c.name}`,
   ] : [
-    r.trial ? "Neue Probevideo-Anfrage aus dem Konfigurator" : r.kind === "konfigurator" ? "Neue Anfrage aus dem Konfigurator" : "Neue individuelle Anfrage",
+    r.lead ? "Neue Probevideo-Anfrage von der neuen Seite (/new)" : r.trial ? "Neue Probevideo-Anfrage aus dem Konfigurator" : r.kind === "konfigurator" ? "Neue Anfrage aus dem Konfigurator" : "Neue individuelle Anfrage",
     ...(r.v2?.billing === "bedarf" ? ["ABRECHNUNG: NACH BEDARF (Preis pro Video, kein festes Kontingent)"] : r.v2 ? ["Abrechnung: Monatsmenge"] : []),
     "",
     `Name: ${c.name}`,

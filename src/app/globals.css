@@ -1503,3 +1503,41 @@ body:has(.nw) { scroll-padding-top: 84px; }
 @media (min-width: 960px) { .nw-hero h1 { font-size: clamp(42px, 4.8vw, 68px); } .nw-hero .hero-cta .btn { min-width: 0; padding-inline: 26px; } }
 .nw-hint { text-align: center; }
 .nw-hint .btn { white-space: normal; }
+
+/* ---- /new: Formular auf dem Desktop ohne Scrollen, auf dem Handy scrollt es ---- */
+@media (min-width: 900px) {
+  .nw-dlg { width: min(980px, calc(100vw - 48px)); }
+  .nw-dlg-in { padding: 26px 32px 28px; }
+  .nw-form { grid-template-columns: 1fr 1fr; gap: 12px 20px; }
+  .nw-form > h2, .nw-form > .nw-lead, .nw-form > .check, .nw-form > .error, .nw-form > button[type="submit"] { grid-column: 1 / -1; }
+  .nw-form > button[type="submit"] { justify-self: start; min-width: 260px; }
+  .nw-form .field input, .nw-form .field select { min-height: 46px; padding-block: 8px; }
+  .nw-form .field textarea { min-height: 46px; height: 46px; }
+  .nw-form .field:has(textarea) { grid-row: span 1; }
+}
+@media (min-width: 900px) and (min-height: 760px) { .nw-form .field textarea { height: 78px; } }
+
+/* ---- /new: Feinschliff fürs Handy ---- */
+@media (max-width: 720px) {
+  .nw .sec { padding: 36px 0; }
+  .nw .sec h2 { font-size: 28px; margin-bottom: 10px; }
+  .nw .lead { font-size: 17px; margin-bottom: 18px; }
+  .nw-hero { padding-top: 20px; }
+  .nw-hero .hero-chips { gap: 6px; margin-top: 14px; }
+  .nw-hero .hero-chips li { padding: 6px 11px; font-size: 13px; }
+  .nw-hero .hero-cta .btn { width: 100%; justify-content: center; }
+  .nw-pk .reftabs-bar { display: flex; }
+  .nw-pk .reftabs-bar button { flex: 1; padding: 0 10px; justify-content: center; }
+  .nw-card { padding: 18px; }
+  .nw-card ul { margin: 6px 0 12px; gap: 4px; font-size: 15px; }
+  .nw-price b { font-size: 34px; }
+  .nw-times { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .nw-times div { padding: 14px; }
+  .nw-times dd { font-size: 18px; }
+  .nw-svc { gap: 10px; }
+  .nw-svc li { padding: 16px; }
+  .nw-steps { gap: 14px; margin: 14px 0; }
+  .nw-long .nle-panel, #probevideo .nle-panel.pad, .nw .about { padding: 18px; }
+  .nw-dlg { max-height: calc(100dvh - 16px); width: calc(100vw - 16px); }
+  .nw-hint .btn { width: 100%; justify-content: center; }
+}

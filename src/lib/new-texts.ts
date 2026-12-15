@@ -124,7 +124,7 @@ export const N = {
       { q: "Wie sind die Preise so günstig?", a: "Kein Agentur Wasserkopf, keine teuren Büros, optimierte Schnitt Workflows und voller Fokus auf das Ergebnis." },
       { q: "Wie unterscheidet ihr euch von Freelancern und großen Agenturen?", a: "Fester Ablauf, Preis vorab, feste Lieferzeiten, Statusübersicht und ein fester Ansprechpartner, ohne die Kosten einer Full Service Agentur." },
       { q: "Für wen ist das?", a: "Unternehmen und Selbstständige, Agenturen, YouTuber und Podcaster (gewerblich)." },
-      { q: "Was passiert mit meinen Daten?", a: "Nur, was du im Formular angibst. Die Nutzung der Seite messen wir anonymisiert und ohne Cookies. Mehr in der Datenschutzerklärung." },
+      { q: "Was passiert mit meinen Daten?", a: process.env.NEXT_PUBLIC_META_PIXEL_ID ? "Das, was du im Formular angibst. Die Nutzung der Seite messen wir anonymisiert und ohne Cookies. Werbemessung über Meta gibt es nur, wenn du im Cookie Banner zustimmst. Mehr in der Datenschutzerklärung." : "Nur, was du im Formular angibst. Die Nutzung der Seite messen wir anonymisiert und ohne Cookies. Mehr in der Datenschutzerklärung." },
       { q: "Was ist der Kundenbereich?", a: "Dort reichst du Videos ein, siehst den Status und lädst fertige Videos herunter. Du siehst nur deine eigenen Videos und Dokumente. Der Zugang ist passwortgeschützt." },
     ],
   },

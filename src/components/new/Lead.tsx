@@ -1,4 +1,5 @@
 "use client";
+import { pixelLead } from "@/components/site/MetaPixel";
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { CTA, INTERESTS, N, WHO, type Interest, type Who } from "@/lib/new-texts";
 import { evt, newId, send } from "@/lib/track";
@@ -70,6 +71,7 @@ export function LeadProvider({ children }: { children: React.ReactNode }) {
       // "submit" ist das Ereignis, das die Statistik als Anfrage zählt. form_submit trägt Zielgruppe, Paket und Quelle.
       send({ t: "ev", pid: newId(), k: "submit", path: location.pathname, label: "Probevideo (neue Seite)" });
       evt("form_submit", { zielgruppe: who || "offen", paket: interest, utm_source: utm.utm_source, utm_medium: utm.utm_medium, utm_campaign: utm.utm_campaign });
+      pixelLead();
       setDone(true);
       setF((s) => ({ ...s, name: "", company: "", email: "", phone: "", link: "", message: "", consent: false }));
     } catch (err) {

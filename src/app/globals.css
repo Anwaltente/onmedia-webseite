@@ -1541,3 +1541,11 @@ body:has(.nw) { scroll-padding-top: 84px; }
   .nw-dlg { max-height: calc(100dvh - 16px); width: calc(100vw - 16px); }
   .nw-hint .btn { width: 100%; justify-content: center; }
 }
+
+/* Einwilligung für das Meta Pixel (nur sichtbar, wenn eine Pixel-ID gesetzt ist) */
+.consent { position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 80; max-width: 760px; margin: 0 auto; padding: 16px 18px; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: var(--radius-sm); box-shadow: var(--shadow); display: grid; gap: 12px; font-size: 15px; line-height: 1.5; }
+.consent p { margin: 0; }
+.consent a { color: var(--accent-text); text-decoration: underline; }
+.consent div { display: flex; gap: 10px; }
+.consent .btn { flex: 1; justify-content: center; }
+@media (min-width: 720px) { .consent { grid-template-columns: 1fr auto; align-items: center; } .consent .btn { flex: none; min-width: 130px; } }

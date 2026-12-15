@@ -9,7 +9,8 @@ import ReferenceTabs from "@/components/site/ReferenceTabs";
 import AboutSection from "@/components/site/AboutSection";
 import { LeadButton, LeadProvider } from "@/components/new/Lead";
 import Packages from "@/components/new/Packages";
-import { CTA, N } from "@/lib/new-texts";
+import Dock from "@/components/site/Dock";
+import { CTA, DOCK, N } from "@/lib/new-texts";
 import { tx } from "@/lib/texts";
 import { V2 } from "@/lib/v2-texts";
 
@@ -51,33 +52,32 @@ export default async function NewHome() {
 
         <main>
           <section className="hero v2 nw-hero" id="start">
-            <div className="wrap">
-              <h1>{N.h1}</h1>
-              <p className="lead">{N.sub}</p>
-              <div className="hero-cta">
-                <LeadButton stelle="hero" className="btn hero-primary" />
-                <a className="btn ghost" href="#pakete">{N.seePackages}</a>
+            <div className="wrap nw-hero-grid">
+              <div className="nw-hero-copy">
+                <h1>{N.h1}</h1>
+                <p className="lead">{N.sub}</p>
+                <div className="hero-cta">
+                  <LeadButton stelle="hero" className="btn hero-primary" />
+                  <a className="btn ghost" href="#pakete">{N.seePackages}</a>
+                </div>
+                <ul className="hero-chips">{N.benefits.map((b) => <li key={b}>{b}</li>)}</ul>
               </div>
-              <ul className="hero-chips">{N.benefits.map((b) => <li key={b}>{b}</li>)}</ul>
+              <figure className="nw-hero-vis">
+                <div className="nle-panel">
+                  <div className="nle-title"><span className="dots"><i /><i /><i /></span><span>{tx(L, "p_client")}</span></div>
+                  <HeroLoop t={{ before: tx(L, "l_before"), after: tx(L, "l_after"), cap: [tx(L, "l_cap1"), tx(L, "l_cap2"), tx(L, "l_cap3")] }} />
+                </div>
+                <figcaption><b>{tx(L, "p_client")}</b>{tx(L, "p_line")}</figcaption>
+              </figure>
             </div>
+            <div className="wrap"><ul className="ps-logos nw-logos" aria-label="Kunden">{["p_logo1", "p_logo2", "p_logo3", "p_logo4"].map((k) => <li key={k}>{tx(L, k)}</li>)}</ul></div>
           </section>
 
-          <section className="sec" id="vorher-nachher">
-            <div className="wrap nw-center">
-              <HeroLoop lazy t={{ before: tx(L, "l_before"), after: tx(L, "l_after"), cap: [tx(L, "l_cap1"), tx(L, "l_cap2"), tx(L, "l_cap3")] }} />
-              <p className="nw-slogan">{N.slogan}</p>
-            </div>
-          </section>
-
-          <section className="sec" id="referenz">
+          <section className="sec" id="pakete">
             <div className="wrap">
-              <div className="proof-strip">
-                <a className="ps-img" href="#referenzen" aria-label={`${tx(L, "p_client")}: zu den Referenzen`}>
-                  <img src={V2.heroLoop.posterSmall} alt="" width={480} height={720} loading="lazy" decoding="async" />
-                  <span><b>{tx(L, "p_client")}</b>{tx(L, "p_line")}</span>
-                </a>
-                <ul className="ps-logos" aria-label="Kunden">{["p_logo1", "p_logo2", "p_logo3", "p_logo4"].map((k) => <li key={k}>{tx(L, k)}</li>)}</ul>
-              </div>
+              <h2>{N.pk.title}</h2>
+              <p className="lead">{N.pk.lead}</p>
+              <Packages />
             </div>
           </section>
 
@@ -87,16 +87,8 @@ export default async function NewHome() {
                 <h2>{N.trial.title}</h2>
                 <ol className="nw-steps">{N.trial.steps.map((s, i) => <li key={s.t}><b>{i + 1}</b><div><h3>{s.t}</h3><p>{s.x}</p></div></li>)}</ol>
                 <p className="fine">{N.trial.note}</p>
-                <LeadButton stelle="probevideo" />
+                <LeadButton stelle="probevideo" className="btn nw-seen" />
               </div>
-            </div>
-          </section>
-
-          <section className="sec" id="pakete">
-            <div className="wrap">
-              <h2>{N.pk.title}</h2>
-              <p className="lead">{N.pk.lead}</p>
-              <Packages />
             </div>
           </section>
 
@@ -184,7 +176,7 @@ export default async function NewHome() {
               <div className="nle-panel export">
                 <div className="export-body">
                   <h2>{N.end.title}</h2>
-                  <div className="cta-row center"><LeadButton stelle="abschluss">{CTA}</LeadButton></div>
+                  <div className="cta-row center"><LeadButton stelle="abschluss" className="btn nw-seen">{CTA}</LeadButton></div>
                   <p className="export-contact">
                     {site.contact.whatsapp && <a href={site.contact.whatsapp} target="_blank" rel="noopener noreferrer">{L.whatsapp}</a>}
                     {site.contact.email && <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>}
@@ -196,7 +188,9 @@ export default async function NewHome() {
           </section>
         </main>
 
+        <Dock items={DOCK} cta={CTA} trial={CTA} slot={<LeadButton stelle="leiste" className="btn small dock-cta dock-trial" />} />
         <SiteFooter
+          dock
           site={site}
           offer={<p><LeadButton stelle="footer" className="nw-linkbtn">{CTA}</LeadButton><br /><a href="/kunde">{L.footPortal}</a></p>}
         />

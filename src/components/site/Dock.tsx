@@ -16,7 +16,7 @@ const jump = (top: number) => {
   h.style.scrollBehavior = "auto"; window.scrollTo(0, top); h.style.scrollBehavior = old;
 };
 
-export default function Dock({ items, cta, trial }: { items: Item[]; cta: string; trial: string }) {
+export default function Dock({ items, cta, trial, slot }: { items: Item[]; cta: string; trial: string; slot?: React.ReactNode }) {
   const p = useScrollProgress();
   const [segs, setSegs] = useState<Seg[]>([]);
   const [active, setActive] = useState(items[0]?.id);
@@ -71,7 +71,7 @@ export default function Dock({ items, cta, trial }: { items: Item[]; cta: string
   // Die zwei Buttons erscheinen über der Leiste, aber nur wenn kein anderer Button dieser Art gerade im Bild ist.
   const [ctaVisible, setCtaVisible] = useState(false);
   useEffect(() => {
-    const els = [...document.querySelectorAll<HTMLElement>(".hero-cta a, .tb-foot a, #export .btn")];
+    const els = [...document.querySelectorAll<HTMLElement>(".hero-cta .btn, .tb-foot a, #export .btn, .nw-seen")];
     const inView = new Set<Element>();
     const io = new IntersectionObserver((es) => {
       es.forEach((e) => (e.isIntersecting ? inView.add(e.target) : inView.delete(e.target)));
@@ -84,8 +84,10 @@ export default function Dock({ items, cta, trial }: { items: Item[]; cta: string
   return (
     <>
     <div className="dock-ctas" data-show={ctaVisible} aria-hidden={!ctaVisible}>
+      {slot ?? <>
       <a className="btn small dock-cta dock-trial" tabIndex={ctaVisible ? 0 : -1} href="/konfigurator" onClick={() => evt("stickyBarClick", { ziel: "preis" })}>{cta}</a>
       <a className="btn small ghost dock-cta" tabIndex={ctaVisible ? 0 : -1} href="/konfigurator" onClick={() => { evt("stickyBarClick", { ziel: "probe" }); evt("probeClick", { ort: "leiste" }); }}>{trial}</a>
+      </>}
     </div>
     <div className="dock" role="region" aria-label="Seiten-Timeline">
       <button className="dock-play" aria-pressed={playing} aria-label={playing ? "Anhalten" : "Seite abspielen"} onClick={() => setPlaying((v) => !v)}>

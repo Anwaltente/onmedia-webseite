@@ -25,12 +25,14 @@ export const WHO: { id: Who; label: string }[] = [
   { id: "longform", label: "YouTuber oder Podcaster" },
 ];
 
+export const DOCK = [["start", "Start"], ["pakete", "Pakete"], ["probevideo", "Testen"], ["ablauf", "Ablauf"], ["referenzen", "Referenzen"], ["leistungen", "Leistungen"], ["kundenbereich", "Kundenbereich"], ["ueber-mich", "Über mich"], ["faq", "FAQ"]].map(([id, label]) => ({ id, label }));
+
 export const N = {
   navPackages: "Pakete", navFlow: "Ablauf", navRefs: "Referenzen", navFaq: "FAQ", navPortal: "Kundenbereich",
   h1: "Deine Social Media Videos. Fertig geschnitten.",
   sub: "Du filmst mit dem Smartphone, wir übernehmen den Rest. Monatspakete ab 299 € für Unternehmen, Kontingente für Agenturen.",
   seePackages: "Pakete ansehen",
-  benefits: ["Probevideo kostenlos und unverbindlich", "Monatlich kündbar", "Fester Ansprechpartner", "Entwurf in 48 Stunden"],
+  benefits: ["Monatlich kündbar", "Fester Ansprechpartner", "Entwurf in 48 Stunden"],
   slogan: "Du filmst, wir schneiden.",
   teaserLabel: "Referenz",
   trial: {
@@ -48,12 +50,13 @@ export const N = {
     tabs: { unternehmen: "Für Unternehmen", agentur: "Für Agenturen" },
     tabsAria: "Zielgruppe wählen",
     hint: "Mehr als 16 Videos oder Sonderwünsche? Schreib uns.",
+    kontingent: "Kontingent heißt: Du kaufst Videos im Voraus und rufst sie ab, wann du sie brauchst. 12 Monate gültig, ohne Abnahmezwang.",
     biz: {
       title: "Für Unternehmen und Selbstständige",
       includes: ["Fester Ansprechpartner", "Ideen und Impulse für deine Clips", "Schnitt", "Untertitel", "Eine Korrekturschleife pro Video", "Entwurf in 48 Stunden", "Monatlich kündbar"],
       cards: [
-        { id: "starter" as const, name: "Starter", videos: "8 Videos pro Monat", price: "299 €", per: "ca. 37 € pro Video", rec: false },
-        { id: "pro" as const, name: "Pro", videos: "16 Videos pro Monat", price: "529 €", per: "ca. 33 € pro Video", rec: true },
+        { id: "starter" as const, name: "Starter", videos: "8 Videos pro Monat", price: "299 €", rec: true },
+        { id: "pro" as const, name: "Pro", videos: "16 Videos pro Monat", price: "529 €", rec: false },
       ],
       suffix: "pro Monat zzgl. MwSt.",
       recLabel: "Empfehlung",
@@ -62,9 +65,9 @@ export const N = {
       title: "Für Agenturen und Produktionsfirmen",
       includes: ["12 Monate gültig", "Kein monatlicher Abnahmezwang", "White Label möglich", "Planbarer Einkaufspreis"],
       cards: [
-        { id: "k10" as const, name: "10 Videos", price: "350 €", per: "35 € pro Video" },
-        { id: "k20" as const, name: "20 Videos", price: "650 €", per: "32,50 € pro Video" },
-        { id: "k30" as const, name: "30 Videos", price: "950 €", per: "31,67 € pro Video" },
+        { id: "k10" as const, name: "10 Videos", price: "350 €" },
+        { id: "k20" as const, name: "20 Videos", price: "650 €" },
+        { id: "k30" as const, name: "30 Videos", price: "900 €" },
       ],
       suffix: "einmalig zzgl. MwSt.",
     },
@@ -101,7 +104,7 @@ export const N = {
       { k: "Entwurf", v: "48 Stunden" },
       { k: "Fertig mit Korrektur", v: "3 Werktage" },
       { k: "Express", v: "24 Stunden gegen Aufpreis" },
-      { k: "Korrekturschleife", v: "eine inklusive" },
+      { k: "Korrekturschleife", v: "1 inklusive" },
     ],
     note: "Die Frist startet, wenn das Material vollständig ist.",
   },

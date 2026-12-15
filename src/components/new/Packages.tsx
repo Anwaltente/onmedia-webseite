@@ -28,13 +28,12 @@ export default function Packages() {
                   <h4>{c.name}</h4>
                   <p className="nw-vid">{c.videos}</p>
                   <p className="nw-price"><b>{c.price}</b> <span>{P.biz.suffix}</span></p>
-                  <p className="nw-per">{c.per}</p>
                   <ul>{P.biz.includes.map((x) => <li key={x}>{x}</li>)}</ul>
-                  <LeadButton stelle={`paket_${c.id}`} interest={c.id} who="unternehmen" />
+                  <LeadButton stelle={`paket_${c.id}`} interest={c.id} who="unternehmen" className="btn nw-seen" />
                 </article>
               ))}
             </div>
-            <p className="fine nw-hint">{P.hint}</p>
+            <div className="nw-hint"><LeadButton stelle="sonderwunsch" interest="offen" className="btn ghost">{P.hint}</LeadButton></div>
           </>
         ) : (
           <>
@@ -44,12 +43,12 @@ export default function Packages() {
                 <article key={c.id} className="nle-panel pad nw-card">
                   <h4>{c.name}</h4>
                   <p className="nw-price"><b>{c.price}</b> <span>{P.agency.suffix}</span></p>
-                  <p className="nw-per">{c.per}</p>
                   <ul>{P.agency.includes.map((x) => <li key={x}>{x}</li>)}</ul>
-                  <LeadButton stelle={`paket_${c.id}`} interest={c.id} who="agentur" />
+                  <LeadButton stelle={`paket_${c.id}`} interest={c.id} who="agentur" className="btn nw-seen" />
                 </article>
               ))}
             </div>
+            <p className="fine nw-hint">{P.kontingent}</p>
           </>
         )}
       </div>

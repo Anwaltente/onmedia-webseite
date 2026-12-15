@@ -1471,3 +1471,33 @@ body:has(dialog.nw-dlg[open]) { overflow: hidden; } /* Hintergrund scrollt nicht
 .nw-hero .hero-cta { max-width: 560px; }
 @media (min-width: 720px) { .nw-hero .hero-cta .btn { flex: 0 0 auto; min-width: 240px; } }
 .nw-card .btn { justify-self: stretch; padding-inline: 12px; font-size: 16px; }
+
+/* ---- /new: Kopf als schwebende Leiste, Hero mit Referenz ---- */
+.nw .top { top: 10px; margin: 10px 12px 0; border: 1px solid var(--line); border-radius: 999px; background: color-mix(in srgb, var(--surface) 94%, transparent); box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28); }
+@media (min-width: 1160px) { .nw .top { max-width: 1120px; margin-inline: auto; } }
+.nw .top-inner { padding: 8px 8px 8px 14px; gap: 10px; }
+.nw .top .spacer { display: none; }
+.nw .top-cta { margin-left: auto; }
+.nw .site-nav { margin: 0 auto; gap: 28px; }
+.nw .site-nav a { position: relative; color: var(--mute); transition: color 0.2s; }
+.nw .site-nav a:hover { color: var(--ink); }
+@media (min-width: 900px) { .nw .top-cta { margin-left: 0; } }
+.nw-hero { position: relative; padding: clamp(28px, 6vw, 72px) 0 clamp(36px, 6vw, 64px); }
+.nw-hero::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(560px 460px at 78% 34%, var(--accent-soft), transparent 70%); }
+.nw-hero-grid { position: relative; display: grid; gap: 36px; align-items: center; }
+@media (min-width: 960px) { .nw-hero-grid { grid-template-columns: 1.05fr 0.95fr; gap: 64px; } }
+.nw-hero h1 { font-size: clamp(36px, 7.4vw, 72px); line-height: 1.02; letter-spacing: -0.035em; text-wrap: balance; margin: 0 0 20px; max-width: 12em; }
+.nw-hero .lead { max-width: 30em; }
+.nw-hero-vis { margin: 0; display: grid; gap: 14px; }
+.nw-hero-vis .nle-panel { box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45); }
+.nw-hero-vis .hl { width: 100%; aspect-ratio: 4 / 5; border: 0; border-radius: 0; }
+@media (min-width: 960px) { .nw-hero-vis .hl { aspect-ratio: 1 / 1.08; } }
+.nw-hero-vis figcaption { display: grid; gap: 2px; font-size: 15px; line-height: 1.35; color: var(--mute); }
+.nw-hero-vis figcaption b { color: var(--ink); font-size: 16px; }
+.nw-logos { position: relative; margin-top: 30px; justify-content: flex-start; }
+body:has(.nw) { scroll-padding-top: 84px; }
+.nw .dock-ctas[data-show="false"] { visibility: hidden; }
+.nw .dock-ctas .btn { max-width: 280px; }
+.nw-hint { margin-top: 18px; }
+.nw-hero h1 { font-size: clamp(34px, 8.4vw, 56px); }
+@media (min-width: 960px) { .nw-hero h1 { font-size: clamp(42px, 4.8vw, 68px); } .nw-hero .hero-cta .btn { min-width: 0; padding-inline: 26px; } }

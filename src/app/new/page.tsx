@@ -70,7 +70,6 @@ export default async function NewHome() {
                 <figcaption><b>{tx(L, "p_client")}</b>{tx(L, "p_line")}</figcaption>
               </figure>
             </div>
-            <div className="wrap"><ul className="ps-logos nw-logos" aria-label="Kunden">{["p_logo1", "p_logo2", "p_logo3", "p_logo4"].map((k) => <li key={k}>{tx(L, k)}</li>)}</ul></div>
           </section>
 
           <section className="sec" id="pakete">

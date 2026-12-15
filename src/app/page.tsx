@@ -10,10 +10,16 @@ import AboutSection from "@/components/site/AboutSection";
 import { LeadButton, LeadProvider } from "@/components/new/Lead";
 import Packages from "@/components/new/Packages";
 import Dock from "@/components/site/Dock";
+import MobileMenu from "@/components/new/MobileMenu";
 import { CTA, DOCK, N } from "@/lib/new-texts";
 import { tx } from "@/lib/texts";
 import { V2 } from "@/lib/v2-texts";
 import { SITE_URL } from "@/lib/site-url";
+
+const MENU = [
+  { href: "#pakete", label: N.navPackages }, { href: "#ablauf", label: N.navFlow }, { href: "#referenzen", label: N.navRefs },
+  { href: "#leistungen", label: "Leistungen" }, { href: "#ueber-mich", label: "Über mich" }, { href: "#faq", label: N.navFaq }, { href: "/kunde", label: N.navPortal },
+];
 
 export const dynamic = "force-dynamic";
 
@@ -51,7 +57,8 @@ export default async function NewHome() {
             </nav>
             <span className="spacer" />
             <LeadButton stelle="header" className="btn small top-cta" />
-            <ThemeToggle />
+            <span className="top-theme"><ThemeToggle /></span>
+            <MobileMenu links={MENU} />
           </div>
         </header>
 

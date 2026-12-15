@@ -1467,7 +1467,7 @@ h2.qty-h { margin: 22px 0 6px; font-size: clamp(18px, 4.6vw, 22px); }
 /* Auf /new sitzt der Hauptbutton auch auf dem Handy im Kopf, der Name weicht dafür dem Logo. */
 .shell.studio.nw .top .btn.small { display: inline-flex; align-items: center; justify-content: center; }
 @media (max-width: 480px) { .nw .logo-link span { display: none; } .shell.studio.nw .top .btn.small { padding: 0 14px; font-size: 14px; } }
-body:has(dialog.nw-dlg[open]) { overflow: hidden; } /* Hintergrund scrollt nicht, solange das Formular offen ist */
+body:has(dialog.nw-dlg[open], dialog.nw-menu[open]) { overflow: hidden; } /* Hintergrund scrollt nicht, solange das Formular offen ist */
 .nw-hero .hero-cta { max-width: 560px; }
 @media (min-width: 720px) { .nw-hero .hero-cta .btn { flex: 0 0 auto; min-width: 240px; } }
 .nw-card .btn { justify-self: stretch; padding-inline: 12px; font-size: 16px; }
@@ -1549,3 +1549,26 @@ body:has(.nw) { scroll-padding-top: 84px; }
 .consent div { display: flex; gap: 10px; }
 .consent .btn { flex: 1; justify-content: center; }
 @media (min-width: 720px) { .consent { grid-template-columns: 1fr auto; align-items: center; } .consent .btn { flex: none; min-width: 130px; } }
+
+/* Handy-Navigation: Burger und Vollbild-Menü, nur unter 900 px. Dort entfällt die Zeitleiste unten, der Hauptbutton schwebt allein. */
+.nw-burger { flex: none; }
+.nw-menu { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: var(--bg); color: var(--ink); }
+.nw-menu[open] { display: flex; flex-direction: column; animation: nwMenuIn 0.22s var(--ease-out); }
+.nw-menu::backdrop { background: rgba(0, 0, 0, 0.5); }
+@keyframes nwMenuIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+.nw-menu-top { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; }
+.nw-menu-links { display: flex; flex-direction: column; padding: 8px 20px; overflow-y: auto; flex: 1; }
+.nw-menu-links a { display: flex; align-items: center; justify-content: space-between; min-height: 60px; font-size: 26px; font-weight: 600; letter-spacing: -0.01em; color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--line); }
+.nw-menu-links a::after { content: "→"; color: var(--mute); font-weight: 400; font-size: 22px; }
+.nw-menu-links a:active { color: var(--accent-text); }
+.nw-menu-foot { padding: 16px 20px calc(20px + env(safe-area-inset-bottom)); display: grid; gap: 14px; }
+.nw-menu-cta { width: 100%; min-height: 56px; justify-content: center; font-size: 18px; }
+.nw-menu-theme { display: flex; align-items: center; justify-content: space-between; color: var(--mute); font-size: 15px; }
+@media (max-width: 899px) {
+  .nw .top-theme { display: none; }
+  .nw { --dockH: 0px; }
+  .nw .dock { display: none; }
+  .nw .dock-ctas { bottom: calc(10px + env(safe-area-inset-bottom)); }
+}
+@media (min-width: 900px) { .nw-burger, .nw-menu { display: none !important; } }
+@media (prefers-reduced-motion: reduce) { .nw-menu[open] { animation: none; } }

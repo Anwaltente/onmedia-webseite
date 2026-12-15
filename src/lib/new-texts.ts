@@ -117,7 +117,7 @@ export const N = {
       { q: "Was ist im Paket enthalten?", a: "Schnitt, Untertitel, Impulse zum Aufbau deiner Clips, ein fester Ansprechpartner, eine Korrekturschleife pro Video." },
       { q: "Muss ich selbst filmen?", a: "Ja, mit dem Smartphone. Auf Wunsch gibt es eine kurze Anleitung." },
       { q: "Wie schnell bekomme ich meine Videos?", a: "Entwurf nach 48 Stunden, fertig nach 3 Werktagen. Express in 24 Stunden gegen Aufpreis. Die Frist startet, wenn das Material vollständig ist." },
-      { q: "Was ist, wenn ich einen Monat weniger Videos abgebe?", a: "[TODO Oliver: Regel festlegen, Vorschlag: nicht genutzte Videos verfallen am Monatsende.]" },
+      { q: "Was ist, wenn ich einen Monat weniger Videos abgebe?", a: "Nicht genutzte Videos verfallen am Monatsende. Wir weisen dich aber rechtzeitig darauf hin." },
       { q: "Kann ich kündigen?", a: "Ja, Monatspakete sind monatlich kündbar." },
       { q: "Wie funktionieren die Kontingente für Agenturen?", a: "Du kaufst Videos im Voraus, sie sind 12 Monate gültig. Kein Abnahmezwang." },
       { q: "Kann ich in meinem Namen verkaufen?", a: "Ja, White Label ohne Nennung meines Namens ist möglich." },

@@ -1572,3 +1572,52 @@ body:has(.nw) { scroll-padding-top: 84px; }
 }
 @media (min-width: 900px) { .nw-burger, .nw-menu { display: none !important; } }
 @media (prefers-reduced-motion: reduce) { .nw-menu[open] { animation: none; } }
+
+/* ---------- Bewegung und Bedienung der neuen Startseite (nur mit erlaubter Bewegung) ---------- */
+.nw a, .nw button, .nw summary, .nw label, .nw select { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.nw) { scroll-behavior: smooth; }
+  /* Einstieg: Text steigt kurz auf. Das Bild und die Überschrift bleiben sofort sichtbar, damit der erste Eindruck nicht später kommt. */
+  .nw-hero-copy .lead, .nw-hero-copy .hero-cta, .nw-hero-copy .hero-chips { animation: nwRise 0.55s var(--ease) backwards; }
+  .nw-hero-copy .lead { animation-delay: 0.05s; } .nw-hero-copy .hero-cta { animation-delay: 0.12s; } .nw-hero-copy .hero-chips { animation-delay: 0.2s; }
+  .nw-hero-copy h1 { animation: nwSlide 0.5s var(--ease) backwards; }
+  .nw-hero-vis { animation: nwSlide 0.7s var(--ease) 0.08s backwards; }
+  .consent { animation: nwRise 0.45s var(--ease) 0.6s backwards; }
+  .nw-dlg[open] { animation: nwPop 0.28s var(--ease); }
+  .nw-dlg[open]::backdrop { animation: nwFade 0.28s ease; }
+  /* Karten und Hinweise reagieren auf Berührung und Maus */
+  .nw .nw-card, .nw .nle-panel { transition: transform 0.25s var(--ease), border-color 0.25s, box-shadow 0.25s; }
+  .nw .btn { transition: transform 0.18s var(--ease), filter 0.18s, background 0.2s, box-shadow 0.2s; }
+  @media (hover: hover) {
+    .nw .nw-card:hover { transform: translateY(-4px); border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); }
+    .nw .btn:not(:disabled):hover { filter: brightness(1.06); }
+  }
+  /* FAQ klappt weich auf, wo der Browser es kann */
+  @supports (interpolate-size: allow-keywords) {
+    .nw .faq { interpolate-size: allow-keywords; }
+    .nw .faq::details-content { block-size: 0; overflow: clip; transition: block-size 0.3s var(--ease), content-visibility 0.3s allow-discrete; }
+    .nw .faq[open]::details-content { block-size: auto; }
+  }
+  /* Beim Scrollen einblenden, nur wo der Browser Scroll-Animationen kennt. Sonst ist alles sofort da. */
+  @supports (animation-timeline: view()) {
+    .nw main > .sec .wrap > :is(h2, .lead, .fine, .nw-cards, .nle-panel, .nw-steps, .faq-rail, .nw-times, .nw-longform, .about, .nw-more),
+    .nw .nw-card, .nw .nw-steps > li, .nw .faq {
+      animation: nwRise linear backwards; animation-timeline: view(); animation-range: entry 0% entry 32%;
+    }
+    .nw .nw-cards > :nth-child(2) { animation-range: entry 6% entry 38%; }
+    .nw .nw-cards > :nth-child(3) { animation-range: entry 12% entry 44%; }
+    .nw .nw-steps > li:nth-child(2) { animation-range: entry 8% entry 40%; }
+    .nw .nw-steps > li:nth-child(3) { animation-range: entry 16% entry 48%; }
+  }
+}
+@keyframes nwRise { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: none; } }
+@keyframes nwSlide { from { transform: translateY(16px); } to { transform: none; } }
+@keyframes nwPop { from { opacity: 0; transform: translateY(14px) scale(0.98); } to { opacity: 1; transform: none; } }
+@keyframes nwFade { from { opacity: 0; } to { opacity: 1; } }
+.consent { padding-bottom: calc(16px + env(safe-area-inset-bottom)); bottom: 0; left: 0; right: 0; max-width: none; border-radius: 16px 16px 0 0; }
+@media (min-width: 720px) { .consent { left: 12px; right: 12px; bottom: 12px; max-width: 760px; border-radius: 16px; padding-bottom: 16px; } }
+.nw-dlg { overscroll-behavior: contain; }
+.nw input, .nw select, .nw textarea { font-size: max(16px, 1em); }
+
+.consent p { font-size: 14px; line-height: 1.45; }
+.consent .btn.small { min-height: 44px; font-size: 15px; padding: 0 14px; }

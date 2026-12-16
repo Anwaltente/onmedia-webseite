@@ -1,7 +1,10 @@
 "use client";
 import { pixelLead } from "@/components/site/MetaPixel";
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
-import { CTA, INTERESTS, N, WHO, type Interest, type Who } from "@/lib/new-texts";
+import { INTERESTS, WHO, type Interest, type Who } from "@/lib/new-texts";
+import { useN } from "./Texts";
+import { nw } from "@/lib/nw-track";
+import { visitorCtx } from "@/lib/consent";
 import { evt, newId, send } from "@/lib/track";
 
 /** Ein Dialog für alle Buttons der Seite. Jeder Button öffnet ihn, das Paket ist vorbelegt. */
@@ -9,7 +12,6 @@ type Open = (o: { stelle: string; interest?: Interest; who?: Who }) => void;
 const Ctx = createContext<Open>(() => {});
 export const useLead = () => useContext(Ctx);
 
-const F = N.form;
 const UTM_KEYS = ["utm_source", "utm_medium", "utm_campaign"] as const;
 type Utm = Record<(typeof UTM_KEYS)[number], string>;
 const EMPTY_UTM: Utm = { utm_source: "", utm_medium: "", utm_campaign: "" };
@@ -27,6 +29,7 @@ function readUtm(): Utm {
 }
 
 export function LeadProvider({ children }: { children: React.ReactNode }) {
+  const F = useN().form;
   const dlg = useRef<HTMLDialogElement>(null);
   const [stelle, setStelle] = useState("");
   const [interest, setInterest] = useState<Interest>("offen");
@@ -36,6 +39,7 @@ export function LeadProvider({ children }: { children: React.ReactNode }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
+  const t0 = useRef(0), sent = useRef(false), tries = useRef(0), lastField = useRef(""), cur = useRef<{ id: string; t: number; v: string } | null>(null), spent = useRef(0);
 
   const open = useCallback<Open>((o) => {
     const i = o.interest ?? "offen";
@@ -45,6 +49,7 @@ export function LeadProvider({ children }: { children: React.ReactNode }) {
     setUtm(readUtm());
     setError(null);
     setDone(false);
+    t0.current = performance.now(); sent.current = false; tries.current = 0; lastField.current = ""; spent.current = 0;
     dlg.current?.showModal();
     evt("form_open", { stelle: o.stelle, paket: i });
   }, []);
@@ -54,23 +59,48 @@ export function LeadProvider({ children }: { children: React.ReactNode }) {
   const set = (k: "name" | "company" | "email" | "phone" | "link" | "message" | "website") => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setF((s) => ({ ...s, [k]: e.target.value }));
   const pickInterest = (v: Interest) => { setInterest(v); const w = INTERESTS.find((x) => x.id === v)?.who; if (w) setWho(w); };
 
+  // Feldmessung: nur Name des Feldes, Dauer, Länge und ob etwas geändert wurde. Nie der Inhalt.
+  const onFocus = (e: React.FocusEvent<HTMLFormElement>) => {
+    const el = e.target as unknown as HTMLInputElement;
+    if (!el.id?.startsWith("nw-")) return;
+    cur.current = { id: el.id.slice(3), t: performance.now(), v: el.value };
+    lastField.current = el.id.slice(3);
+  };
+  const onBlur = (e: React.FocusEvent<HTMLFormElement>) => {
+    const c = cur.current;
+    if (!c) return;
+    const el = e.target as unknown as HTMLInputElement;
+    const ms = Math.round(performance.now() - c.t);
+    spent.current += ms;
+    nw("fld", { f: c.id, ms, len: el.value?.length ?? 0, ch: el.value !== c.v ? 1 : 0 });
+    cur.current = null;
+  };
+  const onClosed = () => {
+    if (sent.current || done) return;
+    const filled = [f.name, f.email, f.phone, f.company, f.link, f.message].filter((x) => x.trim()).length;
+    nw("fabandon", { last: lastField.current || "keins", sec: Math.round((performance.now() - t0.current) / 1000), filled, stelle, tries: tries.current });
+  };
+
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!f.name.trim()) return setError(F.errName);
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.email.trim())) return setError(F.errMail);
-    if (!f.consent) return setError(F.errConsent);
+    tries.current++;
+    const bad = !f.name.trim() ? "name" : !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.email.trim()) ? "mail" : !f.consent ? "datenschutz" : "";
+    if (bad) { nw("ferr", { w: bad, n: tries.current }); return setError(bad === "name" ? F.errName : bad === "mail" ? F.errMail : F.errConsent); }
     setBusy(true);
     setError(null);
     try {
       const res = await fetch("/api/new/lead", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ contact: f, website: f.website, who, interest, link: f.link, stelle, utm }),
+        body: JSON.stringify({ contact: f, website: f.website, who, interest, link: f.link, stelle, utm, ctx: visitorCtx() }),
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.error ?? F.error);
+      if (!res.ok) { nw("ferr", { w: "server", st: res.status }); throw new Error(data.error ?? F.error); }
+      sent.current = true;
       // "submit" ist das Ereignis, das die Statistik als Anfrage zählt. form_submit trägt Zielgruppe, Paket und Quelle.
       send({ t: "ev", pid: newId(), k: "submit", path: location.pathname, label: "Probevideo (neue Seite)" });
+      const ctx = visitorCtx();
       evt("form_submit", { zielgruppe: who || "offen", paket: interest, utm_source: utm.utm_source, utm_medium: utm.utm_medium, utm_campaign: utm.utm_campaign });
+      nw("lead", { zg: who || "offen", paket: interest, stelle, sec: Math.round((performance.now() - t0.current) / 1000), tries: tries.current, typing: Math.round(spent.current / 1000), n: ctx?.n, d: ctx?.d, ft_src: ctx?.ft.src, ft_med: ctx?.ft.med, ft_camp: ctx?.ft.camp, ft_ref: ctx?.ft.ref });
       pixelLead();
       setDone(true);
       setF((s) => ({ ...s, name: "", company: "", email: "", phone: "", link: "", message: "", consent: false }));
@@ -85,7 +115,7 @@ export function LeadProvider({ children }: { children: React.ReactNode }) {
   return (
     <Ctx.Provider value={open}>
       {children}
-      <dialog ref={dlg} className="nw-dlg" aria-labelledby="nw-dlg-t" onClick={(e) => { if (e.target === dlg.current) close(); }}>
+      <dialog ref={dlg} className="nw-dlg" aria-labelledby="nw-dlg-t" onClose={onClosed} onClick={(e) => { if (e.target === dlg.current) close(); }}>
         <div className="nw-dlg-in">
           <button type="button" className="icon-btn nw-x" onClick={close} aria-label={F.close}>
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
@@ -97,7 +127,7 @@ export function LeadProvider({ children }: { children: React.ReactNode }) {
               <button type="button" className="btn" onClick={close}>{F.close}</button>
             </div>
           ) : (
-            <form className="form nw-form" onSubmit={submit} noValidate>
+            <form className="form nw-form" onSubmit={submit} onFocus={onFocus} onBlur={onBlur} noValidate>
               <h2 id="nw-dlg-t">{F.title}</h2>
               <p className="nw-lead">{F.lead}</p>
               <div className="field"><label htmlFor="nw-name">{F.name}</label><input id="nw-name" autoComplete="name" required value={f.name} onChange={set("name")} /></div>
@@ -136,9 +166,10 @@ export function LeadProvider({ children }: { children: React.ReactNode }) {
 /** Button oder Link, der den Dialog öffnet und den Klick mit Stelle und Paket meldet. */
 export function LeadButton({ stelle, interest, who, className = "btn", children }: { stelle: string; interest?: Interest; who?: Who; className?: string; children?: React.ReactNode }) {
   const open = useLead();
+  const cta = useN().cta;
   return (
     <button type="button" className={className} onClick={() => { evt("cta_click", { stelle, paket: interest ?? "keins" }); open({ stelle, interest, who }); }}>
-      {children ?? CTA}
+      {children ?? cta}
     </button>
   );
 }

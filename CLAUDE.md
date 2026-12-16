@@ -19,8 +19,11 @@ Siehe README, Abschnitt "Auf einem anderen Rechner weiterarbeiten". Kurz: `git c
 - Nichts erfinden: keine Zahlen, Referenzen oder Versprechen, die der Inhaber nicht genannt hat.
 - Preise sind netto, Richtwerte. Einkauf und Marge verlassen nie den Server (`sanitize.ts`).
 
-## Besuchermessung (eigene, ohne Cookies)
+## Besuchermessung (eigene, ohne Cookies, mit Einwilligung genauer)
 - Code: `src/lib/analytics.ts`, `src/components/Tracker.tsx`, Admin-Reiter "Statistik". Besucher = Hash aus Tag, IP und Browser, IP wird nicht gespeichert. Admin-Besuche und Do-Not-Track werden nicht gemessen.
+- Startseite (Feinmessung): `src/components/new/NwTrack.tsx` und `src/lib/nw-track.ts` melden gebündelt (Typ `nw`): Scrolltiefe, Zeit je Abschnitt, Paketkarten, FAQ, Formularfelder (nur Name, Dauer, Länge, nie Inhalt), Abbruch, Wiederholungsklicks, Web Vitals, Fehler. Auswertung: `src/lib/analytics-neu.ts`, Admin-Reiter Statistik, Ansicht "Startseite".
+- Einwilligung: `src/lib/consent.ts` und `MetaPixel.tsx`. Schlüssel `om-consent-v2` im lokalen Speicher. Nur mit "Zustimmen": Meta Pixel (`NEXT_PUBLIC_META_PIXEL_ID`) und eine zufällige Besucher-Kennung (`om-vx`) mit Besuchsnummer und Erstkontakt, die bei der Anfrage mitgespeichert werden. Wer neue Kennungen oder Dienste einbaut, ergänzt `CookieInfo.tsx` und den Datenschutztext (Seed in `site.ts` und live per Skript).
+- Texte der Startseite: Standard in `src/lib/new-texts.ts`, Änderungen im Admin unter Startseite > "Startseite (aktuell)" (`site.neu`, Pfad als Schlüssel). Neue Texte also immer in `N` anlegen, dann sind sie im Admin editierbar.
 - Werbelinks: `/go/<kürzel>` leitet weiter und setzt die Kampagne, verwaltet im Admin unter Statistik.
 - Bericht als PDF: `npm run report` (letzte 24 Stunden), `npm run report -- 72` (72 Stunden). Braucht `.env.production.local` und Chrome. Er nennt nur Zahlen, die Deutung kommt danach.
 - Roboter: mehrere Klicks in derselben Sekunde werden herausgerechnet. Besucher ohne Aktivität (0 Sekunden) sind nur teilweise Roboter, deshalb gibt es die Zahl "Davon aktiv".

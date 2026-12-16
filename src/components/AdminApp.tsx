@@ -1,4 +1,5 @@
 "use client";
+import { fieldName, flattenTexts, groupOf } from "@/lib/new-texts";
 import AdminAnalytics from "./AdminAnalytics";
 import AdminKonfiguratorV2 from "./AdminKonfiguratorV2";
 import { Fragment, useCallback, useEffect, useRef, useState } from "react";
@@ -781,7 +782,7 @@ function Versions({ onRestored }: { onRestored: () => void }) {
 /* ------------------------------------------------------------ Webseite (Inhalte ohne Preise) */
 
 const SITE_SECTIONS = [
-  ["start", "Start und Reihenfolge"], ["audience", "Zielgruppen"], ["flow", "Ablauf und Leistungen"], ["refs", "Referenzen (YouTube)"], ["instagram", "Instagram"],
+  ["neu", "Startseite (aktuell)"], ["start", "Alte Startseite (/new)"], ["audience", "Zielgruppen"], ["flow", "Ablauf und Leistungen"], ["refs", "Referenzen (YouTube)"], ["instagram", "Instagram"],
   ["voices", "Kundenstimmen"], ["stats", "Kennzahlen"], ["rel", "Zuverlässigkeit"], ["faq", "FAQ"], ["terms", "Lieferzeiten"],
   ["promo", "Aktionen"], ["contact", "Kontakt"], ["legal", "Rechtstexte"], ["seo", "SEO und Design"], ["labels", "Beschriftungen"], ["media", "Medien"],
 ] as const;
@@ -789,6 +790,41 @@ const SITE_SECTIONS = [
 const SECTION_NAMES: Record<string, string> = {
   hero: "Hero", audience: "Für wen", flow: "So läuft es", services: "Leistungen", proof: "Referenzen und Belege", reliability: "Zuverlässigkeit", portal: "Kundenbereich-Hinweis", faq: "FAQ", cta: "Abschluss", trial: "Probevideo", pricing: "Preise und Rahmen", about: "Über mich",
 };
+
+/** Alle Texte der aktuellen Startseite. Leer lassen oder zurücksetzen = Standardtext aus dem Code. Referenzen, Über mich, Kundenbereich, Kontakt und Rechtstexte stehen in den anderen Reitern. */
+function NeuTexts({ cfg, set }: { cfg: Config; set: SetFn }) {
+  const over = ((cfg.site as any).neu ?? {}) as Record<string, string>;
+  const fields = flattenTexts();
+  const groups = [...new Set(fields.map(([k]) => groupOf(k)))];
+  const [open, setOpen] = useState<string>(groups[0]);
+  return (
+    <>
+      <p className="callout">Hier stehen alle Texte der Startseite. Geänderte Felder sind markiert. Mit "Zurücksetzen" gilt wieder der Standardtext. Preise stehen auch in den Texten (zum Beispiel "299 €"), ändere sie bei Bedarf an allen Stellen: Pakete, FAQ und Hero. Danach oben speichern und veröffentlichen.</p>
+      {groups.map((g) => {
+        const rows = fields.filter(([k]) => groupOf(k) === g);
+        const changed = rows.filter(([k, d]) => over[k]?.trim() && over[k] !== d).length;
+        return (
+          <div key={g} className="panel">
+            <button type="button" className="row" style={{ justifyContent: "space-between", width: "100%", background: "none", border: 0, padding: 0, color: "inherit", cursor: "pointer" }} onClick={() => setOpen(open === g ? "" : g)} aria-expanded={open === g}>
+              <h2 style={{ margin: 0 }}>{g}{changed ? ` (${changed} geändert)` : ""}</h2><span>{open === g ? "−" : "+"}</span>
+            </button>
+            {open === g && rows.map(([k, d]) => {
+              const v = over[k]?.trim() ? over[k] : d;
+              const edited = v !== d;
+              const long = d.length > 70;
+              return (
+                <label key={k} className="f"><span>{fieldName(k)}{edited ? " (geändert)" : ""}</span>
+                  {long ? <textarea value={v} onChange={(e) => set(["site", "neu", k], e.target.value)} /> : <input type="text" value={v} onChange={(e) => set(["site", "neu", k], e.target.value)} />}
+                  {edited && <small>Standard: {d} <button type="button" className="btn small ghost" style={{ marginLeft: 8 }} onClick={() => set(["site", "neu", k], "")}>Zurücksetzen</button></small>}
+                </label>
+              );
+            })}
+          </div>
+        );
+      })}
+    </>
+  );
+}
 
 /** Eine Zeile pro Eintrag. */
 function Lines({ cfg, set, path, label, hint }: { cfg: Config; set: SetFn; path: Path; label: string; hint?: string }) {
@@ -927,7 +963,7 @@ function InstagramEditor({ cfg, set }: { cfg: Config; set: SetFn }) {
 }
 
 function SiteEditor({ cfg, set }: { cfg: Config; set: SetFn }) {
-  const [sec, setSec] = useState<(typeof SITE_SECTIONS)[number][0]>("start");
+  const [sec, setSec] = useState<(typeof SITE_SECTIONS)[number][0]>("neu");
   const P = { cfg, set };
   const s = cfg.site;
   const T = (path: Path, label: string, area?: boolean, hint?: string) => <Txt {...P} path={["site", ...path]} label={label} area={area} hint={hint} />;
@@ -935,6 +971,8 @@ function SiteEditor({ cfg, set }: { cfg: Config; set: SetFn }) {
     <>
       <p className="callout">Platzhalter wie <code>{"{expressHours}"}</code> werden aus dem Reiter Lieferzeiten gefüllt. So steht jede Zahl nur einmal da.</p>
       <div className="tabs">{SITE_SECTIONS.map(([id, label]) => <button key={id} className="tab" aria-selected={sec === id} onClick={() => setSec(id)}>{label}</button>)}</div>
+
+      {sec === "neu" && <NeuTexts cfg={cfg} set={set} />}
 
       {sec === "start" && (
         <>

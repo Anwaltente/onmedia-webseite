@@ -11,38 +11,64 @@ import { LeadButton, LeadProvider } from "@/components/new/Lead";
 import Packages from "@/components/new/Packages";
 import Dock from "@/components/site/Dock";
 import MobileMenu from "@/components/new/MobileMenu";
-import { CTA, DOCK, N } from "@/lib/new-texts";
+import NwTrack from "@/components/new/NwTrack";
+import { DOCK, mergeTexts } from "@/lib/new-texts";
+import { TextsProvider } from "@/components/new/Texts";
 import { tx } from "@/lib/texts";
 import { V2 } from "@/lib/v2-texts";
 import { SITE_URL } from "@/lib/site-url";
 
-const MENU = [
-  { href: "#pakete", label: N.navPackages }, { href: "#ablauf", label: N.navFlow }, { href: "#referenzen", label: N.navRefs },
-  { href: "#leistungen", label: "Leistungen" }, { href: "#ueber-mich", label: "Über mich" }, { href: "#faq", label: N.navFaq }, { href: "/kunde", label: N.navPortal },
-];
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "ON-Media: Social Media Videos, fertig geschnitten",
-  description: "Du filmst, wir schneiden. Kostenloses Probevideo, monatlich kündbar, Entwurf in 48 Stunden.",
-  alternates: { canonical: "/" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const N = mergeTexts((await getPublished()).site.neu);
+  return {
+    title: N.seo.title, description: N.seo.description, alternates: { canonical: "/" },
+    openGraph: { type: "website", locale: "de_DE", siteName: "ON-Media", url: "/", title: N.seo.title, description: N.seo.description },
+    twitter: { card: "summary_large_image", title: N.seo.title, description: N.seo.description },
+  };
+}
 
 export default async function NewHome() {
-  const site = publicSite(await getPublished());
+  const cfg = await getPublished();
+  const site = publicSite(cfg);
+  const N = mergeTexts(cfg.site.neu);
+  const CTA = N.cta;
+  const show = (id: string) => site.sections.some((x) => x.id === id);
+  const MENU = [
+    { href: "#pakete", label: N.navPackages }, { href: "#ablauf", label: N.navFlow }, { href: "#referenzen", label: N.navRefs },
+    { href: "#leistungen", label: N.navServices }, ...(show("about") ? [{ href: "#ueber-mich", label: N.navAbout }] : []), { href: "#faq", label: N.navFaq }, { href: "/kunde", label: N.navPortal },
+  ];
   const L = site.labels;
   // Nur die Beschriftungen, die die Referenzen brauchen: So gelangen keine alten Texte (Preis, Rabatt, Konfigurator) in den Seitenquelltext.
   const RL = Object.fromEntries(["igChannels", "igIntro", "igOpen", "igTitle", "refBack", "refBeforeAfter", "refChannel", "refMore", "refNext", "refPrev", "refResult", "refSince", "refTitle", "refVideo", "refWatch", "tabAria", "tabInstagram", "tabYoutube"].map((k) => [k, L[k]]));
 
+  const offer = (name: string, price: number, desc: string) => ({ "@type": "Offer", name, price, priceCurrency: "EUR", priceSpecification: { "@type": "UnitPriceSpecification", price, priceCurrency: "EUR", valueAddedTaxIncluded: false }, description: desc, availability: "https://schema.org/InStock", url: SITE_URL + "/#pakete" });
+  const biz = N.pk.biz.cards, ag = N.pk.agency.cards;
   const ld = {
-    "@context": "https://schema.org", "@type": "ProfessionalService", name: "ON-Media", url: SITE_URL, logo: `${SITE_URL}/logo.png`, image: `${SITE_URL}/logo.png`,
-    description: N.sub, email: site.contact.email, telephone: site.contact.phone, areaServed: "DE", priceRange: "€€",
-    address: { "@type": "PostalAddress", streetAddress: "Gödelitzer Weg 1", postalCode: "04720", addressLocality: "Döbeln", addressCountry: "DE" },
+    "@context": "https://schema.org",
+    "@graph": [
+      { "@type": "WebSite", "@id": `${SITE_URL}/#website`, url: SITE_URL, name: "ON-Media", inLanguage: "de-DE", publisher: { "@id": `${SITE_URL}/#org` } },
+      {
+        "@type": "ProfessionalService", "@id": `${SITE_URL}/#org`, name: "ON-Media", url: SITE_URL, logo: `${SITE_URL}/logo.png`, image: `${SITE_URL}/logo.png`,
+        description: N.seo.description, email: site.contact.email, telephone: site.contact.phone, areaServed: "DE", priceRange: "€€",
+        founder: { "@type": "Person", name: site.about.name, jobTitle: site.about.role },
+        address: { "@type": "PostalAddress", streetAddress: "Gödelitzer Weg 1", postalCode: "04720", addressLocality: "Döbeln", addressCountry: "DE" },
+        ...(site.contact.social.length ? { sameAs: site.contact.social.map((x) => x.url) } : {}),
+        makesOffer: [
+          ...biz.map((c) => offer(`${c.name}, ${c.videos}`, Number(String(c.price).replace(/\D/g, "")), N.pk.biz.includes.join(", "))),
+          ...ag.map((c) => offer(`${c.name}`, Number(String(c.price).replace(/\D/g, "")), N.pk.agency.includes.join(", "))),
+        ].filter((o) => o.price > 0),
+      },
+      { "@type": "FAQPage", "@id": `${SITE_URL}/#faq`, mainEntity: N.faq.items.filter((f) => !f.a.includes("[TODO")).map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
+    ],
   };
 
   return (
+    <TextsProvider value={N}>
     <LeadProvider>
+      <NwTrack />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, "\\u003c") }} />
       <div className="shell studio nw">
         <header className="top">
@@ -77,7 +103,7 @@ export default async function NewHome() {
               <figure className="nw-hero-vis">
                 <div className="nle-panel">
                   <div className="nle-title"><span className="dots"><i /><i /><i /></span><span>{tx(L, "p_client")}</span></div>
-                  <HeroLoop t={{ before: tx(L, "l_before"), after: tx(L, "l_after"), cap: [tx(L, "l_cap1"), tx(L, "l_cap2"), tx(L, "l_cap3")] }} />
+                  <HeroLoop alt="Red Bull Driftbrothers: Rohmaterial und fertig geschnittenes Social Media Video im Vergleich" t={{ before: tx(L, "l_before"), after: tx(L, "l_after"), cap: [tx(L, "l_cap1"), tx(L, "l_cap2"), tx(L, "l_cap3")] }} />
                 </div>
                 <figcaption><b>{tx(L, "p_client")}</b>{tx(L, "p_line")}</figcaption>
               </figure>
@@ -151,6 +177,7 @@ export default async function NewHome() {
             </div>
           </section>
 
+          {show("portal") && (
           <section className="sec" id="kundenbereich">
             <div className="wrap">
               <div className="nle-panel portal-band">
@@ -170,8 +197,9 @@ export default async function NewHome() {
               </div>
             </div>
           </section>
+          )}
 
-          <AboutSection a={site.about} />
+          {show("about") && <AboutSection a={site.about} />}
 
           <section className="sec" id="faq">
             <div className="wrap narrow">
@@ -207,5 +235,6 @@ export default async function NewHome() {
         />
       </div>
     </LeadProvider>
+    </TextsProvider>
   );
 }

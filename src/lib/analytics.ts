@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import { buildNew } from "./analytics-neu";
 import { kv } from "./store";
 
 /**
@@ -167,6 +168,9 @@ export async function record(body: any, vid: string, country: string, host: stri
   } else if (type === "ev" && idOk(body.pid)) {
     const kind = body.k === "sec" ? "sec" : body.k === "submit" ? "submit" : body.k === "evt" ? "evt" : body.k === "kfg" ? "kfg" : "click";
     await st.addEv({ at, pid: body.pid, vid, type: kind, label: clip(body.label, kind === "evt" ? 160 : kind === "kfg" ? 700 : 80), path: clip(body.path, 120) });
+  } else if (type === "batch" && idOk(body.pid) && Array.isArray(body.items)) {
+    const path = clip(body.path, 120);
+    await Promise.all(body.items.slice(0, 25).filter((x: unknown) => typeof x === "string" && x).map((x: string) => st.addEv({ at, pid: body.pid, vid, type: "nw", label: clip(x, 400), path })));
   } else if (type === "conf" && idOk(body.cid)) {
     const sel = body.sel && typeof body.sel === "object" ? body.sel : {};
     if (JSON.stringify(sel).length > 4000) return;
@@ -404,6 +408,7 @@ export function buildStats(rows: Rows, campaigns: Campaign[], days: number, labe
     events: top(named, 60),
     sections: [...sections.entries()].map(([label, s]) => ({ label, count: s.size })).sort((a, b) => b.count - a.count),
     devices: top(dev), countries: top(country, 8),
+    neu: buildNew(pvs, evs, (vid) => sessions.get(vid)?.channel ?? "Direkt"),
     conf: {
       steps: [...stepCount.entries()].map(([id, count]) => ({ id, count })),
       kinds: top(choices.kinds), effort: top(choices.effort), options: top(choices.options, 12),

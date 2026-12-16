@@ -1,13 +1,12 @@
 "use client";
 import { useState } from "react";
-import { N } from "@/lib/new-texts";
+import { useN } from "./Texts";
 import { evt } from "@/lib/track";
 import { LeadButton } from "./Lead";
 
-const P = N.pk;
-
 /** Pakete mit Umschalter. Standard ist immer "Für Unternehmen". Jeder Kartenbutton öffnet das Formular mit vorbelegtem Paket. */
 export default function Packages() {
+  const P = useN().pk;
   const [tab, setTab] = useState<"unternehmen" | "agentur">("unternehmen");
   const pick = (t: typeof tab) => { setTab(t); evt("tab_wechsel", { zielgruppe: t }); };
   return (
@@ -23,7 +22,7 @@ export default function Packages() {
             <h3>{P.biz.title}</h3>
             <div className="nw-cards two">
               {P.biz.cards.map((c) => (
-                <article key={c.id} className="nle-panel pad nw-card" data-rec={c.rec}>
+                <article key={c.id} className="nle-panel pad nw-card" data-rec={c.rec} data-pkg={c.id}>
                   {c.rec && <span className="nw-rec">{P.biz.recLabel}</span>}
                   <h4>{c.name}</h4>
                   <p className="nw-vid">{c.videos}</p>
@@ -40,7 +39,7 @@ export default function Packages() {
             <h3>{P.agency.title}</h3>
             <div className="nw-cards three">
               {P.agency.cards.map((c) => (
-                <article key={c.id} className="nle-panel pad nw-card">
+                <article key={c.id} className="nle-panel pad nw-card" data-pkg={c.id}>
                   <h4>{c.name}</h4>
                   <p className="nw-price"><b>{c.price}</b> <span>{P.agency.suffix}</span></p>
                   <ul>{P.agency.includes.map((x) => <li key={x}>{x}</li>)}</ul>

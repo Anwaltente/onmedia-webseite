@@ -25,9 +25,12 @@ export async function POST(req: Request) {
 
   const who = WHO.some((w) => w.id === body?.who) ? (body.who as string) : "offen";
   const interest = INTERESTS.some((i) => i.id === body?.interest) ? (body.interest as string) : "offen";
+  const c = body?.ctx && typeof body.ctx === "object" ? body.ctx : null;
+  const int = (v: unknown, max: number) => Math.max(0, Math.min(max, Math.round(Number(v) || 0)));
+  const ctx = c ? { n: int(c.n, 9999), d: int(c.d, 9999), gap: int(c.gap, 9999), src: clean(c.ft?.src, 60), med: clean(c.ft?.med, 60), camp: clean(c.ft?.camp, 60), ref: clean(c.ft?.ref, 60), land: clean(c.ft?.land, 60) } : undefined;
   const lead = {
     who, interest, link: clean(body?.link, 300), stelle: clean(body?.stelle, 40),
-    utm_source: clean(body?.utm?.utm_source, 100), utm_medium: clean(body?.utm?.utm_medium, 100), utm_campaign: clean(body?.utm?.utm_campaign, 100),
+    utm_source: clean(body?.utm?.utm_source, 100), utm_medium: clean(body?.utm?.utm_medium, 100), utm_campaign: clean(body?.utm?.utm_campaign, 100), ctx,
   };
   // Zusammenfassung zuerst in die Nachricht, damit Admin und Mail sie ohne Umbau zeigen.
   const head = [
@@ -35,6 +38,7 @@ export async function POST(req: Request) {
     `Interesse: ${INTERESTS.find((i) => i.id === interest)?.label ?? interest}`,
     lead.link && `Material oder Profil: ${lead.link}`,
     `Quelle: ${lead.utm_source || "-"} / ${lead.utm_medium || "-"} / ${lead.utm_campaign || "-"} (Stelle: ${lead.stelle || "-"})`,
+    ctx && `Besuch Nr. ${ctx.n}, erster Besuch vor ${ctx.d} Tagen über: ${[ctx.src, ctx.med, ctx.camp, ctx.ref].filter(Boolean).join(" / ") || "Direkt"} (mit Zustimmung gemessen)`,
   ].filter(Boolean).join("\n");
   const contact = { ...parsed.contact, message: parsed.contact.message ? `${head}\n\n${parsed.contact.message}` : head };
 

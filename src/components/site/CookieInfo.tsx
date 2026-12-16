@@ -10,6 +10,7 @@ const ROWS: { name: string; what: string; time: string; when: string }[] = [
   { name: "om_cutter", what: "Hält Cutter im Cutter Bereich angemeldet.", time: "24 Stunden", when: "Nur nach der Anmeldung eines Cutters." },
   { name: "om_admin", what: "Hält uns im Admin Bereich angemeldet.", time: "8 Stunden", when: "Nur nach der Anmeldung im Admin Bereich." },
   ...(PIXEL ? [{ name: "_fbp (Meta)", what: "Meta Pixel: misst, ob Besucher über unsere Werbung auf Instagram oder Facebook auf die Seite kommen.", time: "bis zu 3 Monate", when: "Nur, wenn du dem Cookie Banner zustimmst." }] : []),
+  ...(PIXEL ? [{ name: "om-consent-v2, om-vx (lokaler Speicher, kein Cookie)", what: "Merkt sich deine Wahl im Cookie Banner. Mit deiner Zustimmung außerdem eine zufällige Kennung, Besuchsnummer und den ersten Kontakt (Werbelink oder Seite), damit wir wiedererkennen, ob du wiederkommst.", time: "bis du sie löschst oder widerrufst", when: "Die Wahl immer, die Kennung nur nach Zustimmung." }] : []),
   { name: "om-theme2 (lokaler Speicher, kein Cookie)", what: "Merkt sich, ob du die helle oder dunkle Ansicht gewählt hast.", time: "bis du ihn löschst", when: "Nur, wenn du die Ansicht selbst umschaltest." },
 ];
 

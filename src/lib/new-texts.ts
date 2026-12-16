@@ -28,7 +28,12 @@ export const WHO: { id: Who; label: string }[] = [
 export const DOCK = [["start", "Start"], ["pakete", "Pakete"], ["probevideo", "Testen"], ["ablauf", "Ablauf"], ["referenzen", "Referenzen"], ["leistungen", "Leistungen"], ["kundenbereich", "Kundenbereich"], ["ueber-mich", "Über mich"], ["faq", "FAQ"]].map(([id, label]) => ({ id, label }));
 
 export const N = {
-  navPackages: "Pakete", navFlow: "Ablauf", navRefs: "Referenzen", navFaq: "FAQ", navPortal: "Kundenbereich",
+  seo: {
+    title: "Videoschnitt für Social Media, Reels und YouTube | ON-Media",
+    description: "Du filmst, wir schneiden: Videoschnitt für Reels, Shorts und YouTube. Kostenloses Probevideo, Entwurf in 48 Stunden, monatlich kündbar. Pakete ab 299 € netto.",
+  },
+  cta: CTA,
+  navPackages: "Pakete", navFlow: "Ablauf", navRefs: "Referenzen", navFaq: "FAQ", navPortal: "Kundenbereich", navServices: "Leistungen", navAbout: "Über mich",
   h1: "Deine Social Media Videos. Fertig geschnitten.",
   sub: "Du filmst mit dem Smartphone, wir übernehmen den Rest. Monatspakete ab 299 € für Unternehmen, Kontingente für Agenturen.",
   seePackages: "Pakete ansehen",
@@ -124,7 +129,7 @@ export const N = {
       { q: "Wie sind die Preise so günstig?", a: "Kein Agentur Wasserkopf, keine teuren Büros, optimierte Schnitt Workflows und voller Fokus auf das Ergebnis." },
       { q: "Wie unterscheidet ihr euch von Freelancern und großen Agenturen?", a: "Fester Ablauf, Preis vorab, feste Lieferzeiten, Statusübersicht und ein fester Ansprechpartner, ohne die Kosten einer Full Service Agentur." },
       { q: "Für wen ist das?", a: "Unternehmen und Selbstständige, Agenturen, YouTuber und Podcaster (gewerblich)." },
-      { q: "Was passiert mit meinen Daten?", a: process.env.NEXT_PUBLIC_META_PIXEL_ID ? "Das, was du im Formular angibst. Die Nutzung der Seite messen wir anonymisiert und ohne Cookies. Werbemessung über Meta gibt es nur, wenn du im Cookie Banner zustimmst. Mehr in der Datenschutzerklärung." : "Nur, was du im Formular angibst. Die Nutzung der Seite messen wir anonymisiert und ohne Cookies. Mehr in der Datenschutzerklärung." },
+      { q: "Was passiert mit meinen Daten?", a: process.env.NEXT_PUBLIC_META_PIXEL_ID ? "Das, was du im Formular angibst. Die Nutzung der Seite messen wir anonymisiert und ohne Cookies. Wenn du im Cookie Banner zustimmst, messen wir genauer (zum Beispiel, ob du wiederkommst) und nutzen das Meta Pixel für unsere Werbung. Mehr in der Datenschutzerklärung." : "Nur, was du im Formular angibst. Die Nutzung der Seite messen wir anonymisiert und ohne Cookies. Mehr in der Datenschutzerklärung." },
       { q: "Was ist der Kundenbereich?", a: "Dort reichst du Videos ein, siehst den Status und lädst fertige Videos herunter. Du siehst nur deine eigenen Videos und Dokumente. Der Zugang ist passwortgeschützt." },
     ],
   },
@@ -148,3 +153,46 @@ export const N = {
     errConsent: "Bitte bestätige den Hinweis zum Datenschutz.",
   },
 };
+
+export type NType = typeof N;
+
+/** Verständliche Gruppen- und Feldnamen für den Admin. */
+export const GROUP_NAMES: Record<string, string> = {
+  seo: "Suchmaschine (Titel und Beschreibung)", cta: "Hauptbutton", h1: "Hero", sub: "Hero", seePackages: "Hero", benefits: "Hero", slogan: "Hero", teaserLabel: "Hero",
+  trial: "Erst testen, dann entscheiden", pk: "Pakete", flow: "Ablauf", refs: "Referenzen", services: "Leistungen", long: "Longform", times: "Lieferzeiten",
+  end: "Abschluss", faq: "FAQ", form: "Kontaktformular",
+  navPackages: "Navigation", navFlow: "Navigation", navRefs: "Navigation", navFaq: "Navigation", navPortal: "Navigation", navServices: "Navigation", navAbout: "Navigation",
+};
+const FIELD: Record<string, string> = { t: "Titel", x: "Text", q: "Frage", a: "Antwort", k: "Bezeichnung", v: "Wert", time: "Zeitangabe", name: "Name", videos: "Menge", price: "Preis", title: "Überschrift", lead: "Einleitung", note: "Hinweis", text: "Text", button: "Button", hint: "Hinweis unter den Karten", suffix: "Zusatz zum Preis" };
+
+/** Alle bearbeitbaren Texte als [Pfad, Standardtext]. Technische Schlüssel (id) bleiben draußen. */
+export function flattenTexts(o: unknown = N, path = ""): [string, string][] {
+  if (typeof o === "string") return [[path, o]];
+  if (Array.isArray(o)) return o.flatMap((v, i) => flattenTexts(v, path ? `${path}.${i}` : String(i)));
+  if (o && typeof o === "object") return Object.entries(o).filter(([k]) => k !== "id").flatMap(([k, v]) => flattenTexts(v, path ? `${path}.${k}` : k));
+  return [];
+}
+
+export const groupOf = (path: string) => GROUP_NAMES[path.split(".")[0]] ?? "Sonstiges";
+export function fieldName(path: string): string {
+  const parts = path.split(".");
+  const last = parts[parts.length - 1];
+  const idx = parts.findLast((x) => /^\d+$/.test(x));
+  const base = FIELD[last] ?? last;
+  return idx !== undefined && !/^\d+$/.test(last) ? `${Number(idx) + 1}. ${base}` : /^\d+$/.test(last) ? `${Number(last) + 1}. Eintrag` : base;
+}
+
+/** Standardtexte mit den im Admin gespeicherten Änderungen. Leere Änderungen gelten nicht, unbekannte Pfade werden ignoriert. */
+export function mergeTexts(over?: Record<string, string>): NType {
+  const out = JSON.parse(JSON.stringify(N)) as NType;
+  for (const [path, val] of Object.entries(over ?? {})) {
+    if (typeof val !== "string" || !val.trim()) continue;
+    const ks = path.split(".");
+    if (ks.includes("id")) continue;
+    let cur: any = out;
+    for (const k of ks.slice(0, -1)) cur = cur?.[k];
+    const last = ks[ks.length - 1];
+    if (cur && typeof cur[last] === "string") cur[last] = val;
+  }
+  return out;
+}

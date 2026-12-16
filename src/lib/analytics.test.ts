@@ -104,3 +104,17 @@ test("Feinmessung: kfg wird als eigener Typ mit bis zu 700 Zeichen gespeichert u
   assert.equal(r[0].type, "kfg");
   assert.equal(r[0].label.length, 700);
 });
+
+test("Startseite: Sammelmeldung wird gespeichert, Trichter und Formularauswertung stimmen", async () => {
+  await record({ t: "pv", pid: "nwpid0001", path: "/", ref: "", ua: "x" }, "vn1", "DE", "www.onmedia-edit.de");
+  await record({ t: "batch", pid: "nwpid0001", k: "nw", path: "/", items: ["scroll|p=50|ms=900", "fld|f=mail|ms=2000|len=12|ch=1", "fabandon|last=mail|sec=20|filled=2", "dwell|last=pakete|pakete=14|faq=3", "unfug", 7] }, "vn1", "DE", "www.onmedia-edit.de");
+  await record({ t: "ev", pid: "nwpid0001", k: "evt", path: "/", label: "cta_click|stelle=hero|paket=keins" }, "vn1", "DE", "www.onmedia-edit.de");
+  const s = await stats(1);
+  const n = s.neu;
+  assert.equal(n.funnel[0].count >= 1, true);
+  assert.equal(n.funnel[1].count >= 1, true);
+  assert.equal(n.scroll.find((x) => x.label === "50 %")?.count, 1);
+  assert.equal(n.form.fields[0].label, "mail");
+  assert.equal(n.form.abandoned, 1);
+  assert.equal(n.sections.find((x) => x.label === "pakete")?.avgSeconds, 14);
+});

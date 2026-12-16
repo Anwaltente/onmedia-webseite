@@ -1,6 +1,9 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import { SITE_URL } from "@/lib/site-url";
+import type { buildNew } from "@/lib/analytics-neu";
+
+type NeuStats = ReturnType<typeof buildNew>;
 
 type Row = { label: string; count: number };
 type Stats = {
@@ -10,6 +13,7 @@ type Stats = {
   pages: { path: string; views: number; avgSeconds: number; avgScroll: number }[];
   channels: { label: string; campaign: boolean; sessions: number; pageviews: number; avgSeconds: number; confStarted: number; requests: number }[];
   clicks: Row[]; events: Row[]; sections: Row[]; devices: Row[]; countries: Row[];
+  neu: NeuStats;
   conf: {
     steps: { id: string; count: number }[]; kinds: Row[]; effort: Row[]; options: Row[]; avgMonthly: number | null;
     billing: { toggles: number; switchers: number; monat: { started: number; submitted: number }; bedarf: { started: number; submitted: number }; leftAfterSwitch: { switched: number; left: number }; estimateAvg: number | null; estimates: Row[] };
@@ -42,7 +46,7 @@ function Bars({ rows, total }: { rows: Row[]; total?: number }) {
 }
 
 export default function AdminAnalytics() {
-  const [view, setView] = useState<"overview" | "conf" | "links">("overview");
+  const [view, setView] = useState<"neu" | "overview" | "conf" | "links">("neu");
   const [days, setDays] = useState(30);
   const [s, setS] = useState<Stats | null>(null);
   const [err, setErr] = useState("");
@@ -56,7 +60,7 @@ export default function AdminAnalytics() {
     <div>
       <div className="row" style={{ justifyContent: "space-between", marginBottom: 12 }}>
         <div className="tabs" style={{ margin: 0 }}>
-          {([["overview", "Übersicht"], ["conf", "Konfigurator-Sitzungen"], ["links", "Werbelinks"]] as const).map(([id, l]) => (
+          {([["neu", "Startseite"], ["overview", "Gesamt"], ["conf", "Konfigurator-Sitzungen"], ["links", "Werbelinks"]] as const).map(([id, l]) => (
             <button key={id} className="tab" aria-selected={view === id} onClick={() => setView(id)}>{l}</button>
           ))}
         </div>
@@ -67,9 +71,123 @@ export default function AdminAnalytics() {
         </label>
       </div>
       {err && <p className="error" role="alert">{err}</p>}
-      {view === "links" ? <Links channels={s?.channels ?? []} /> : !s ? <p>Lade …</p> : view === "overview" ? <Overview s={s} /> : <Conf s={s} />}
+      {view === "links" ? <Links channels={s?.channels ?? []} /> : !s ? <p>Lade …</p> : view === "neu" ? <NeuView s={s.neu} /> : view === "overview" ? <Overview s={s} /> : <Conf s={s} />}
       <p className="hint" style={{ marginTop: 16 }}>Gemessen wird ohne Cookies. Ein Besucher ist ein täglich wechselnder Hash aus IP und Browser, die IP selbst wird nicht gespeichert. Eine Sitzung ist deshalb ein Besucher an einem Tag. Deine eigenen Besuche zählen nicht, solange du im Admin angemeldet bist. Bots werden ausgefiltert. Messdaten werden nach 14 Monaten über "Bereinigung" gelöscht.</p>
     </div>
+  );
+}
+
+const pct = (a: number, b: number) => (b ? `${Math.round((a / b) * 100)} %` : "-");
+const ms = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(1).replace(".", ",")} s` : `${n} ms`);
+const ZG: Record<string, string> = { unternehmen: "Unternehmen", agentur: "Agentur", youtube: "YouTuber oder Podcaster", offen: "Nicht angegeben" };
+const STELLE: Record<string, string> = { hero: "Hero", kopf: "Kopfzeile", menue: "Handy-Menü", leiste: "Schwebender Button", probevideo: "Erst testen", pakete: "Paketkarte", longform: "Longform", abschluss: "Abschluss", sonder: "Sonderwunsch", kontakt: "Kontakt" };
+
+/** Startseite: Trichter, Quellen, Verhalten, Formular, Geschwindigkeit. Zahlen aus der anonymen Messung, Wiederkehrer nur mit Zustimmung. */
+function NeuView({ s }: { s: NeuStats }) {
+  if (!s?.hasData) return <p className="hint">Noch keine Besucher auf der Startseite im gewählten Zeitraum.</p>;
+  const top = s.funnel[0].count;
+  const fa = (rows: Row[]) => rows.map((r) => ({ ...r, label: ZG[r.label] ?? r.label }));
+  return (
+    <>
+      <section className="panel">
+        <h2>Trichter</h2>
+        <div className="table-wrap"><table>
+          <thead><tr><th>Schritt</th><th>Besucher</th><th>Vom Start</th><th>Vom Schritt davor</th></tr></thead>
+          <tbody>{s.funnel.map((f, i) => <tr key={f.label}><td>{f.label}</td><td>{f.count}</td><td>{pct(f.count, top)}</td><td>{i ? pct(f.count, s.funnel[i - 1].count) : "-"}</td></tr>)}</tbody>
+        </table></div>
+        <p className="hint">Messung ohne Cookies. Ein Besucher ist pro Tag ein Hash aus IP und Browser, ein Besucher an zwei Tagen zählt zweimal.</p>
+      </section>
+      <div className="grid" style={{ alignItems: "start" }}>
+        <section className="panel"><h2>Anfragen nach Zielgruppe</h2><Bars rows={fa(s.zielgruppen)} /></section>
+        <section className="panel"><h2>Anfragen nach Paket</h2><Bars rows={s.paketAnfragen} /></section>
+        <section className="panel"><h2>Anfragen nach Quelle</h2><Bars rows={s.quelleAnfragen} /></section>
+        <section className="panel"><h2>Auf welche Pakete geklickt</h2><Bars rows={s.paketClicks} /></section>
+      </div>
+      <section className="panel">
+        <h2>Quellen</h2>
+        <div className="table-wrap"><table>
+          <thead><tr><th>Quelle</th><th>Besucher</th><th>Geklickt</th><th>Anfragen</th><th>Klickrate</th></tr></thead>
+          <tbody>{s.sources.map((r) => <tr key={r.label}><td>{r.label}</td><td>{r.visitors}</td><td>{r.clickers}</td><td>{r.requests}</td><td>{pct(r.clickers, r.visitors)}</td></tr>)}</tbody>
+        </table></div>
+        <h3>Geräte</h3>
+        <div className="table-wrap"><table>
+          <thead><tr><th>Gerät</th><th>Besucher</th><th>Geklickt</th><th>Anfragen</th></tr></thead>
+          <tbody>{s.devices.map((r) => <tr key={r.label}><td>{r.label}</td><td>{r.visitors}</td><td>{r.clickers} ({pct(r.clickers, r.visitors)})</td><td>{r.requests}</td></tr>)}</tbody>
+        </table></div>
+      </section>
+      <section className="panel">
+        <h2>Welcher Button bringt etwas?</h2>
+        <div className="table-wrap"><table>
+          <thead><tr><th>Stelle</th><th>Klicks</th><th>Besucher</th><th>Formular geöffnet</th></tr></thead>
+          <tbody>{s.stellen.map((r) => <tr key={r.label}><td>{STELLE[r.label] ?? r.label}</td><td>{r.clicks}</td><td>{r.visitors}</td><td>{r.opens}</td></tr>)}</tbody>
+        </table></div>
+      </section>
+      <div className="grid" style={{ alignItems: "start" }}>
+        <section className="panel"><h2>Wie weit gescrollt (Besucher)</h2><Bars rows={s.scroll} total={Math.max(1, top)} />
+          <p className="hint">Erste Handlung nach im Schnitt {ms(s.first.avgMs)}. Meist per: {s.first.by.map((b) => `${b.label} (${b.count})`).join(", ") || "-"}.</p></section>
+        <section className="panel"><h2>Wo bleiben Besucher stehen?</h2>
+          <div className="table-wrap"><table>
+            <thead><tr><th>Abschnitt</th><th>Besucher</th><th>Ø Sekunden</th></tr></thead>
+            <tbody>{s.sections.slice(0, 14).map((r) => <tr key={r.label}><td>{r.label}</td><td>{r.visitors}</td><td>{r.avgSeconds}</td></tr>)}</tbody>
+          </table></div>
+          <h3>Dort zuletzt gesehen</h3><Bars rows={s.lastSec} />
+        </section>
+        <section className="panel"><h2>Paketkarten gesehen und geklickt</h2>
+          <div className="table-wrap"><table>
+            <thead><tr><th>Karte</th><th>Gesehen</th><th>Geklickt</th></tr></thead>
+            <tbody>{s.packages.map((r) => <tr key={r.label}><td>{r.label}</td><td>{r.seen}</td><td>{r.clicked}</td></tr>)}</tbody>
+          </table></div>
+          {s.tabSwitch.length > 0 && <><h3>Umschalter</h3><Bars rows={fa(s.tabSwitch)} /></>}
+        </section>
+        <section className="panel"><h2>FAQ aufgeklappt</h2><Bars rows={s.faq} /></section>
+        <section className="panel"><h2>Handy-Menü</h2><p className="hint">{s.menu.opens} Mal geöffnet.</p><Bars rows={s.menu.go} /></section>
+        <section className="panel"><h2>Wiederholte Klicks (Frust)</h2><Bars rows={s.rage} /><h3>Fehler im Browser</h3><Bars rows={s.errors} /></section>
+      </div>
+      <section className="panel">
+        <h2>Formular</h2>
+        <div className="an-tiles">
+          <div className="an-tile"><small>Geöffnet</small><strong>{s.form.opened}</strong></div>
+          <div className="an-tile"><small>Abgebrochen</small><strong>{s.form.abandoned}</strong><em>Ø {s.form.avgAbandonSeconds} Sek., {s.form.avgFilled} Felder gefüllt</em></div>
+          <div className="an-tile"><small>Abschicken dauerte</small><strong>{dur(s.form.avgSubmitSeconds)}</strong><em>Ø {s.form.avgTries} Versuche</em></div>
+        </div>
+        <div className="table-wrap"><table>
+          <thead><tr><th>Feld</th><th>Fokus</th><th>Ø Sekunden</th><th>Geändert</th><th>Ø Zeichen</th></tr></thead>
+          <tbody>{s.form.fields.map((r) => <tr key={r.label}><td>{r.label}</td><td>{r.focus}</td><td>{r.avgSeconds}</td><td>{r.changedPct} %</td><td>{r.avgLen}</td></tr>)}</tbody>
+        </table></div>
+        <div className="grid" style={{ alignItems: "start" }}>
+          <div><h3>Dort abgebrochen (letztes Feld)</h3><Bars rows={s.form.abandonLast} /></div>
+          <div><h3>Fehlermeldungen</h3><Bars rows={s.form.errors} /></div>
+        </div>
+        <p className="hint">Gespeichert werden nur Feldname, Dauer und Länge, nie der Inhalt.</p>
+      </section>
+      <section className="panel">
+        <h2>Geschwindigkeit bei echten Besuchern</h2>
+        <div className="table-wrap"><table>
+          <thead><tr><th>Gerät</th><th>Messungen</th><th>LCP (Ziel unter 2,5 s)</th><th>INP (unter 200 ms)</th><th>CLS (unter 0,1)</th><th>FCP</th><th>Server (TTFB)</th></tr></thead>
+          <tbody>{(["mobile", "desktop"] as const).map((k) => { const v = s.vitals[k]; return <tr key={k}><td>{k === "mobile" ? "Handy" : "Desktop"}</td><td>{v.n}</td><td>{v.n ? ms(v.lcp) : "-"}</td><td>{v.inp ? ms(v.inp) : "-"}</td><td>{v.n ? v.cls.toFixed(3) : "-"}</td><td>{v.fcp ? ms(v.fcp) : "-"}</td><td>{v.ttfb ? ms(v.ttfb) : "-"}</td></tr>; })}</tbody>
+        </table></div>
+        <p className="hint">Wert, den 3 von 4 Besuchern unterschreiten (75. Perzentil), wie bei Google.</p>
+      </section>
+      <section className="panel">
+        <h2>Einwilligung und Wiederkehrer</h2>
+        <div className="an-tiles">
+          <div className="an-tile"><small>Zugestimmt</small><strong>{s.consent.yes}</strong><em>{pct(s.consent.yes, s.consent.yes + s.consent.no)} der Entscheidungen</em></div>
+          <div className="an-tile"><small>Abgelehnt</small><strong>{s.consent.no}</strong><em>Entscheidung nach Ø {String(s.consent.avgSeconds).replace(".", ",")} Sek.</em></div>
+          <div className="an-tile"><small>Wiedererkannt</small><strong>{s.visitorsCtx.consented}</strong><em>{s.visitorsCtx.returning} kamen wieder, Ø {String(s.visitorsCtx.avgVisits).replace(".", ",")} Besuche</em></div>
+        </div>
+        {s.visitorsCtx.firstTouch.length > 0 && (
+          <div className="table-wrap"><table>
+            <thead><tr><th>Erster Kontakt über</th><th>Personen</th><th>Davon wiedergekommen</th></tr></thead>
+            <tbody>{s.visitorsCtx.firstTouch.map((r) => <tr key={r.label}><td>{r.label}</td><td>{r.people}</td><td>{r.returning}</td></tr>)}</tbody>
+          </table></div>
+        )}
+        <div className="grid" style={{ alignItems: "start" }}>
+          <div><h3>Anfragen nach erstem Kontakt</h3><Bars rows={s.visitorsCtx.leadsByFirstTouch} /></div>
+          <div><h3>Anfrage im wievielten Besuch</h3><Bars rows={s.visitorsCtx.leadsByVisit} /></div>
+        </div>
+        <p className="hint">Nur Besucher, die zugestimmt haben (Kennung im lokalen Speicher, kein Cookie).</p>
+      </section>
+    </>
   );
 }
 

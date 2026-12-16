@@ -28,7 +28,7 @@ function readUtm(): Utm {
   return out;
 }
 
-export function LeadProvider({ children }: { children: React.ReactNode }) {
+export function LeadProvider({ children, whatsapp }: { children: React.ReactNode; whatsapp?: string }) {
   const F = useN().form;
   const dlg = useRef<HTMLDialogElement>(null);
   const [stelle, setStelle] = useState("");
@@ -80,6 +80,15 @@ export function LeadProvider({ children }: { children: React.ReactNode }) {
     const filled = [f.name, f.email, f.phone, f.company, f.link, f.message].filter((x) => x.trim()).length;
     nw("fabandon", { last: lastField.current || "keins", sec: Math.round((performance.now() - t0.current) / 1000), filled, stelle, tries: tries.current });
   };
+
+  // WhatsApp mit Text je nach Auswahl: Paket (falls gewählt), sonst allgemein. Der Name nur, wenn er schon eingetragen ist.
+  const waHref = (() => {
+    if (!whatsapp) return "";
+    const label = INTERESTS.find((x) => x.id === interest)?.label;
+    const base = interest !== "offen" && label ? F.waPaket.replace("{paket}", label) : F.waGeneral;
+    const text = [base, f.name.trim() && F.waName.replace("{name}", f.name.trim())].filter(Boolean).join(" ");
+    return `${whatsapp}${whatsapp.includes("?") ? "&" : "?"}text=${encodeURIComponent(text)}`;
+  })();
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -155,6 +164,12 @@ export function LeadProvider({ children }: { children: React.ReactNode }) {
               </label>
               {error && <p className="error" role="alert">{error}</p>}
               <button type="submit" className="btn" disabled={busy}>{busy ? F.sending : F.submit}</button>
+              {waHref && (
+                <div className="nw-wa">
+                  <span>{F.waOr}</span>
+                  <a className="btn ghost" href={waHref} target="_blank" rel="noopener noreferrer" onClick={() => { evt("whatsapp_click", { stelle, paket: interest, zielgruppe: who || "offen" }); nw("wa", { stelle, paket: interest }); }}>{F.wa}</a>
+                </div>
+              )}
             </form>
           )}
         </div>

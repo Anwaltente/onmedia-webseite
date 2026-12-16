@@ -67,7 +67,7 @@ export default async function NewHome() {
 
   return (
     <TextsProvider value={N}>
-    <LeadProvider>
+    <LeadProvider whatsapp={site.contact.whatsapp}>
       <NwTrack />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, "\\u003c") }} />
       <div className="shell studio nw">

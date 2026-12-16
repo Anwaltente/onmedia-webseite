@@ -1621,3 +1621,8 @@ body:has(.nw) { scroll-padding-top: 84px; }
 
 .consent p { font-size: 14px; line-height: 1.45; }
 .consent .btn.small { min-height: 44px; font-size: 15px; padding: 0 14px; }
+
+.nw-wa { display: grid; gap: 8px; justify-items: center; text-align: center; }
+.nw-wa span { font-size: 14px; color: var(--mute); }
+.nw-wa .btn { width: 100%; justify-content: center; }
+@media (min-width: 900px) { .nw-wa { grid-column: 1 / -1; } }

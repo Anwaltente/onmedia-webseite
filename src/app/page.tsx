@@ -227,7 +227,7 @@ export default async function NewHome() {
           </section>
         </main>
 
-        <Dock items={DOCK} cta={CTA} trial={CTA} slot={<LeadButton stelle="leiste" className="btn small dock-cta dock-trial" />} />
+        <Dock sticky items={DOCK} cta={CTA} trial={CTA} slot={<LeadButton stelle="leiste" className="btn small dock-cta dock-trial" />} />
         <SiteFooter
           dock
           site={site}

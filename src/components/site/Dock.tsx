@@ -16,7 +16,7 @@ const jump = (top: number) => {
   h.style.scrollBehavior = "auto"; window.scrollTo(0, top); h.style.scrollBehavior = old;
 };
 
-export default function Dock({ items, cta, trial, slot }: { items: Item[]; cta: string; trial: string; slot?: React.ReactNode }) {
+export default function Dock({ items, cta, trial, slot, sticky }: { items: Item[]; cta: string; trial: string; slot?: React.ReactNode; sticky?: boolean }) {
   const p = useScrollProgress();
   const [segs, setSegs] = useState<Seg[]>([]);
   const [active, setActive] = useState(items[0]?.id);
@@ -71,6 +71,17 @@ export default function Dock({ items, cta, trial, slot }: { items: Item[]; cta: 
   // Die zwei Buttons erscheinen über der Leiste, aber nur wenn kein anderer Button dieser Art gerade im Bild ist.
   const [ctaVisible, setCtaVisible] = useState(false);
   useEffect(() => {
+    if (sticky) {
+      // Feste Regel: Der Button erscheint, sobald die Hero-Buttons aus dem Bild sind, und bleibt bis zum Abschluss. Kein Flackern zwischen den Abschnitten.
+      const hero = document.querySelector<HTMLElement>(".hero-cta"), end = document.getElementById("abschluss");
+      if (!hero) return;
+      let past = false, atEnd = false;
+      const upd = () => setCtaVisible(past && !atEnd);
+      const a = new IntersectionObserver(([e]) => { past = !e.isIntersecting && e.boundingClientRect.top < 0; upd(); });
+      const b = new IntersectionObserver(([e]) => { atEnd = e.isIntersecting || e.boundingClientRect.bottom < 0; upd(); }, { rootMargin: "0px 0px -20% 0px" }); // erreicht oder schon vorbei
+      a.observe(hero); if (end) b.observe(end);
+      return () => { a.disconnect(); b.disconnect(); };
+    }
     const els = [...document.querySelectorAll<HTMLElement>(".hero-cta .btn, .tb-foot a, #export .btn, .nw-seen")];
     const inView = new Set<Element>();
     const io = new IntersectionObserver((es) => {
@@ -79,7 +90,7 @@ export default function Dock({ items, cta, trial, slot }: { items: Item[]; cta: 
     }, { rootMargin: "0px 0px -72px 0px" }); // Bereich hinter der Leiste zählt nicht als sichtbar
     els.forEach((e) => io.observe(e));
     return () => io.disconnect();
-  }, []);
+  }, [sticky]);
 
   return (
     <>

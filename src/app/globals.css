@@ -1626,3 +1626,14 @@ body:has(.nw) { scroll-padding-top: 84px; }
 .nw-wa span { font-size: 14px; color: var(--mute); }
 .nw-wa .btn { width: 100%; justify-content: center; }
 @media (min-width: 900px) { .nw-wa { grid-column: 1 / -1; } }
+
+/* Schlankes Formular: zwei Felder, Hinweis, zwei Wege (Mail oder WhatsApp) */
+.nw-chosen { margin: 0; font-size: 15px; color: var(--mute); } .nw-chosen b { color: var(--ink); font-weight: 600; }
+.nw-note { margin: 0; font-size: 13px; color: var(--mute); text-align: center; } .nw-note a { color: var(--accent-text); text-decoration: underline; }
+.nw-wa .btn { min-height: 56px; font-size: 17px; gap: 10px; border-color: color-mix(in srgb, #25d366 60%, var(--line)); }
+.nw-wa .btn svg { color: #25d366; flex: none; }
+@media (min-width: 900px) {
+  .nw-dlg { width: min(520px, calc(100vw - 48px)); }
+  .nw-form { grid-template-columns: 1fr; gap: 14px; }
+  .nw-form > button[type="submit"] { justify-self: stretch; min-width: 0; }
+}

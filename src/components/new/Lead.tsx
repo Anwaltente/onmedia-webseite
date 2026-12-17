@@ -35,7 +35,7 @@ export function LeadProvider({ children, whatsapp }: { children: React.ReactNode
   const [interest, setInterest] = useState<Interest>("offen");
   const [who, setWho] = useState<Who | "">("");
   const [utm, setUtm] = useState<Utm>(EMPTY_UTM);
-  const [f, setF] = useState({ name: "", company: "", email: "", phone: "", link: "", message: "", consent: false, website: "" });
+  const [f, setF] = useState({ name: "", email: "", website: "" });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
@@ -56,7 +56,7 @@ export function LeadProvider({ children, whatsapp }: { children: React.ReactNode
 
   useEffect(() => { readUtm(); }, []); // UTM schon beim Landen merken
   const close = () => dlg.current?.close();
-  const set = (k: "name" | "company" | "email" | "phone" | "link" | "message" | "website") => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setF((s) => ({ ...s, [k]: e.target.value }));
+  const set = (k: "name" | "email" | "website") => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setF((s) => ({ ...s, [k]: e.target.value }));
   const pickInterest = (v: Interest) => { setInterest(v); const w = INTERESTS.find((x) => x.id === v)?.who; if (w) setWho(w); };
 
   // Feldmessung: nur Name des Feldes, Dauer, Länge und ob etwas geändert wurde. Nie der Inhalt.
@@ -77,7 +77,7 @@ export function LeadProvider({ children, whatsapp }: { children: React.ReactNode
   };
   const onClosed = () => {
     if (sent.current || done) return;
-    const filled = [f.name, f.email, f.phone, f.company, f.link, f.message].filter((x) => x.trim()).length;
+    const filled = [f.name, f.email].filter((x) => x.trim()).length;
     nw("fabandon", { last: lastField.current || "keins", sec: Math.round((performance.now() - t0.current) / 1000), filled, stelle, tries: tries.current });
   };
 
@@ -93,14 +93,14 @@ export function LeadProvider({ children, whatsapp }: { children: React.ReactNode
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     tries.current++;
-    const bad = !f.name.trim() ? "name" : !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.email.trim()) ? "mail" : !f.consent ? "datenschutz" : "";
-    if (bad) { nw("ferr", { w: bad, n: tries.current }); return setError(bad === "name" ? F.errName : bad === "mail" ? F.errMail : F.errConsent); }
+    const bad = !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.email.trim()) ? "mail" : "";
+    if (bad) { nw("ferr", { w: bad, n: tries.current }); return setError(F.errMail); }
     setBusy(true);
     setError(null);
     try {
       const res = await fetch("/api/new/lead", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ contact: f, website: f.website, who, interest, link: f.link, stelle, utm, ctx: visitorCtx() }),
+        body: JSON.stringify({ contact: { name: f.name, email: f.email, consent: true }, website: f.website, who, interest, stelle, utm, ctx: visitorCtx() }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) { nw("ferr", { w: "server", st: res.status }); throw new Error(data.error ?? F.error); }
@@ -112,7 +112,7 @@ export function LeadProvider({ children, whatsapp }: { children: React.ReactNode
       nw("lead", { zg: who || "offen", paket: interest, stelle, sec: Math.round((performance.now() - t0.current) / 1000), tries: tries.current, typing: Math.round(spent.current / 1000), n: ctx?.n, d: ctx?.d, ft_src: ctx?.ft.src, ft_med: ctx?.ft.med, ft_camp: ctx?.ft.camp, ft_ref: ctx?.ft.ref });
       pixelLead();
       setDone(true);
-      setF((s) => ({ ...s, name: "", company: "", email: "", phone: "", link: "", message: "", consent: false }));
+      setF((s) => ({ ...s, name: "", email: "" }));
     } catch (err) {
       setError(err instanceof Error ? err.message : F.error);
     } finally {
@@ -139,35 +139,18 @@ export function LeadProvider({ children, whatsapp }: { children: React.ReactNode
             <form className="form nw-form" onSubmit={submit} onFocus={onFocus} onBlur={onBlur} noValidate>
               <h2 id="nw-dlg-t">{F.title}</h2>
               <p className="nw-lead">{F.lead}</p>
-              <div className="field"><label htmlFor="nw-name">{F.name}</label><input id="nw-name" autoComplete="name" required value={f.name} onChange={set("name")} /></div>
-              <div className="field"><label htmlFor="nw-company">{F.company} <span>{F.optional}</span></label><input id="nw-company" autoComplete="organization" value={f.company} onChange={set("company")} /></div>
-              <div className="field"><label htmlFor="nw-mail">{F.mail}</label><input id="nw-mail" type="email" autoComplete="email" required value={f.email} onChange={set("email")} /></div>
-              <div className="field"><label htmlFor="nw-phone">{F.phone} <span>{F.optional}</span></label><input id="nw-phone" type="tel" autoComplete="tel" value={f.phone} onChange={set("phone")} /></div>
-              <div className="field"><label htmlFor="nw-who">{F.who}</label>
-                <select id="nw-who" value={who} onChange={(e) => setWho(e.target.value as Who | "")}>
-                  <option value="">{F.whoPick}</option>
-                  {WHO.map((w) => <option key={w.id} value={w.id}>{w.label}</option>)}
-                </select>
-              </div>
-              <div className="field"><label htmlFor="nw-int">{F.interest}</label>
-                <select id="nw-int" value={interest} onChange={(e) => pickInterest(e.target.value as Interest)}>
-                  {INTERESTS.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}
-                </select>
-              </div>
-              <div className="field"><label htmlFor="nw-link">{F.link} <span>{F.optional}</span></label><input id="nw-link" inputMode="url" autoComplete="off" value={f.link} onChange={set("link")} /></div>
-              <div className="field"><label htmlFor="nw-msg">{F.message} <span>{F.optional}</span></label><textarea id="nw-msg" value={f.message} onChange={set("message")} /></div>
+              <div className="field"><label htmlFor="nw-name">{F.name} <span>{F.optional}</span></label><input id="nw-name" autoComplete="name" value={f.name} onChange={set("name")} /></div>
+              <div className="field"><label htmlFor="nw-mail">{F.mail}</label><input id="nw-mail" type="email" autoComplete="email" inputMode="email" required value={f.email} onChange={set("email")} /></div>
+              {interest !== "offen" && <p className="nw-chosen">{F.chosen} <b>{INTERESTS.find((x) => x.id === interest)?.label}</b></p>}
               {UTM_KEYS.map((k) => <input key={k} type="hidden" name={k} value={utm[k]} />)}
               <div className="hp" aria-hidden="true"><label>Website<input tabIndex={-1} autoComplete="off" value={f.website} onChange={set("website")} /></label></div>
-              <label className="check">
-                <input type="checkbox" checked={f.consent} onChange={(e) => setF((s) => ({ ...s, consent: e.target.checked }))} />
-                <span>{pre}<a href="/datenschutz" target="_blank" rel="noopener">{F.privacy}</a>{post}</span>
-              </label>
               {error && <p className="error" role="alert">{error}</p>}
               <button type="submit" className="btn" disabled={busy}>{busy ? F.sending : F.submit}</button>
+              <p className="nw-note">{pre}<a href="/datenschutz" target="_blank" rel="noopener">{F.privacy}</a>{post}</p>
               {waHref && (
                 <div className="nw-wa">
                   <span>{F.waOr}</span>
-                  <a className="btn ghost" href={waHref} target="_blank" rel="noopener noreferrer" onClick={() => { evt("whatsapp_click", { stelle, paket: interest, zielgruppe: who || "offen" }); nw("wa", { stelle, paket: interest }); }}>{F.wa}</a>
+                  <a className="btn ghost" href={waHref} target="_blank" rel="noopener noreferrer" onClick={() => { evt("whatsapp_click", { stelle, paket: interest, zielgruppe: who || "offen" }); nw("wa", { stelle, paket: interest }); }}><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.700 6.700 0 0 1-3.300-2.900c-.2-.4.2-.4.700-1.300.1-.2 0-.3 0-.5l-.8-1.800c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.200 5.200 5.200 0 0 0 1.100 2.800 11.900 11.900 0 0 0 4.600 4.100c1.700.7 2.400.8 3.300.7.500-.1 1.500-.6 1.800-1.200s.2-1.100.2-1.200-.2-.2-.5-.3z"/></svg>{F.wa}</a>
                 </div>
               )}
             </form>

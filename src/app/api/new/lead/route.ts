@@ -20,7 +20,7 @@ export async function POST(req: Request) {
   if (!(await publicRateLimit("lead", await clientIp()))) {
     return Response.json({ error: "Gerade kommen viele Anfragen von dir. Versuch es in einer Stunde noch einmal." }, { status: 429 });
   }
-  const parsed = parseContact(body?.contact);
+  const parsed = parseContact({ ...body?.contact, name: clean(body?.contact?.name, 120) || "Ohne Namen", consent: true });
   if (!parsed.ok) return Response.json({ error: parsed.error }, { status: 400 });
 
   const who = WHO.some((w) => w.id === body?.who) ? (body.who as string) : "offen";
@@ -29,7 +29,7 @@ export async function POST(req: Request) {
   const int = (v: unknown, max: number) => Math.max(0, Math.min(max, Math.round(Number(v) || 0)));
   const ctx = c ? { n: int(c.n, 9999), d: int(c.d, 9999), gap: int(c.gap, 9999), src: clean(c.ft?.src, 60), med: clean(c.ft?.med, 60), camp: clean(c.ft?.camp, 60), ref: clean(c.ft?.ref, 60), land: clean(c.ft?.land, 60) } : undefined;
   const lead = {
-    who, interest, link: clean(body?.link, 300), stelle: clean(body?.stelle, 40),
+    who, interest, link: "", stelle: clean(body?.stelle, 40),
     utm_source: clean(body?.utm?.utm_source, 100), utm_medium: clean(body?.utm?.utm_medium, 100), utm_campaign: clean(body?.utm?.utm_campaign, 100), ctx,
   };
   // Zusammenfassung zuerst in die Nachricht, damit Admin und Mail sie ohne Umbau zeigen.

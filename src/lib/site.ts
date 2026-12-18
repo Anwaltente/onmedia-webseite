@@ -459,9 +459,8 @@ export const seedSite: SiteConfig = {
     name: "Oliver Naumann",
     role: "Video Cutter & Creative Director",
     blocks: [
-      { title: "Aus Leidenschaft wurde Handwerk.", text: "Schon mit 13 Jahren habe ich meine ersten Videos gedreht und auf YouTube veröffentlicht. Was als Hobby begann, wurde schnell zum Beruf. Seit meinem 18. Lebensjahr arbeite ich professionell im Bereich Video und Content und unterstütze heute Unternehmen und Agenturen bei der Postproduktion." },
-      { title: "Nicht nur ein Cutter. Dein Ansprechpartner.", text: "Mit ON-Media bekommst du nicht einfach einen einzelnen Cutter. Ich bin dein zentraler Ansprechpartner für den Videoschnitt und kümmere mich darum, dass deine Projekte zuverlässig umgesetzt werden." },
-      { title: "Mehr Kapazität, wenn du sie brauchst.", text: "Egal ob einzelne Reels, regelmäßiger Social Media Content oder größere Video-Projekte: ON-Media kann deinen gesamten Schnittbedarf abdecken. Dabei hast du einen festen Ansprechpartner und kannst dich darauf verlassen, dass deine Projekte zuverlässig umgesetzt werden." },
+      { title: "Aus Leidenschaft wurde Handwerk.", text: "Schon mit 13 Jahren habe ich meine ersten Videos gedreht und auf YouTube veröffentlicht. Aus dem Hobby wurde Beruf: Seit meinem 18. Lebensjahr arbeite ich professionell im Bereich Video und Content und unterstütze heute Unternehmen und Agenturen bei der Postproduktion." },
+      { title: "Nicht nur ein Cutter. Dein Ansprechpartner.", text: "Bei ON-Media bekommst du einen festen Ansprechpartner für deinen Videoschnitt, vom einzelnen Reel bis zum regelmäßigen Content. Ich sorge dafür, dass deine Projekte zuverlässig umgesetzt werden." },
     ],
     historyTitle: "Meine Historie",
     history: [

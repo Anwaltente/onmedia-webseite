@@ -80,7 +80,7 @@ export default function AdminAnalytics() {
 const pct = (a: number, b: number) => (b ? `${Math.round((a / b) * 100)} %` : "-");
 const ms = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(1).replace(".", ",")} s` : `${n} ms`);
 const ZG: Record<string, string> = { unternehmen: "Unternehmen", agentur: "Agentur", youtube: "YouTuber oder Podcaster", offen: "Nicht angegeben" };
-const STELLE: Record<string, string> = { hero: "Hero", kopf: "Kopfzeile", menue: "Handy-Menü", leiste: "Schwebender Button", probevideo: "Erst testen", pakete: "Paketkarte", longform: "Longform", abschluss: "Abschluss", sonder: "Sonderwunsch", kontakt: "Kontakt" };
+const STELLE: Record<string, string> = { hero: "Hero", kopf: "Kopfzeile", menue: "Handy-Menü", leiste: "Schwebender Button", probevideo: "Erst testen", ablauf: "Ablauf", pakete: "Paketkarte", longform: "Longform", abschluss: "Abschluss", sonder: "Sonderwunsch", kontakt: "Kontakt" };
 
 /** Startseite: Trichter, Quellen, Verhalten, Formular, Geschwindigkeit. Zahlen aus der anonymen Messung, Wiederkehrer nur mit Zustimmung. */
 function NeuView({ s }: { s: NeuStats }) {

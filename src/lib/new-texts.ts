@@ -25,7 +25,7 @@ export const WHO: { id: Who; label: string }[] = [
   { id: "longform", label: "YouTuber oder Podcaster" },
 ];
 
-export const DOCK = [["start", "Start"], ["pakete", "Pakete"], ["probevideo", "Testen"], ["ablauf", "Ablauf"], ["referenzen", "Referenzen"], ["leistungen", "Leistungen"], ["kundenbereich", "Kundenbereich"], ["ueber-mich", "Über mich"], ["faq", "FAQ"]].map(([id, label]) => ({ id, label }));
+export const DOCK = [["start", "Start"], ["pakete", "Pakete"], ["ablauf", "Ablauf"], ["referenzen", "Referenzen"], ["leistungen", "Leistungen"], ["kundenbereich", "Kundenbereich"], ["ueber-mich", "Über mich"], ["faq", "FAQ"]].map(([id, label]) => ({ id, label }));
 
 export const N = {
   seo: {
@@ -40,15 +40,6 @@ export const N = {
   benefits: ["Monatlich kündbar", "Fester Ansprechpartner", "Entwurf in 48 Stunden"],
   slogan: "Du filmst, wir schneiden.",
   teaserLabel: "Referenz",
-  trial: {
-    title: "Erst testen, dann entscheiden.",
-    steps: [
-      { t: "Rohmaterial schicken", x: "Du schickst uns Clips von deinem Smartphone." },
-      { t: "Probevideo ansehen", x: "Wir schneiden dir ein Probevideo, kostenlos und unverbindlich." },
-      { t: "Entscheiden", x: "Gefällt es dir, starten wir. Wenn nicht, bist du nichts schuldig." },
-    ],
-    note: "Eine Veröffentlichung des Probevideos ist erst nach Zusammenarbeit erlaubt.",
-  },
   pk: {
     title: "Pakete",
     lead: "Alle Preise zzgl. MwSt.",
@@ -58,7 +49,7 @@ export const N = {
     kontingent: "Kontingent heißt: Du kaufst Videos im Voraus und rufst sie ab, wann du sie brauchst. 12 Monate gültig, ohne Abnahmezwang.",
     biz: {
       title: "Für Unternehmen und Selbstständige",
-      includes: ["Fester Ansprechpartner", "Ideen und Impulse für deine Clips", "Schnitt", "Untertitel", "Eine Korrekturschleife pro Video", "Entwurf in 48 Stunden", "Monatlich kündbar"],
+      includes: ["Fester Ansprechpartner", "Ideen & Impulse fürs Filmen", "Schnitt", "Untertitel", "Eine Korrekturschleife pro Video", "Entwurf in 48 Stunden", "Monatlich kündbar"],
       cards: [
         { id: "starter" as const, name: "Starter", videos: "8 Videos pro Monat", price: "299 €", rec: true },
         { id: "pro" as const, name: "Pro", videos: "16 Videos pro Monat", price: "529 €", rec: false },
@@ -78,12 +69,13 @@ export const N = {
     },
   },
   flow: {
-    title: "So läuft es ab",
+    title: "Erst testen, dann entscheiden.",
     steps: [
-      { t: "Probevideo anfordern", time: "Tag 0", x: "Du füllst das kurze Formular aus. Ich melde mich persönlich bei dir." },
-      { t: "Material schicken", time: "Entwurf nach 48 Stunden", x: "Du schickst dein Material. Der Entwurf ist nach 48 Stunden da, fertig ist das Video nach 3 Werktagen." },
-      { t: "Paket starten", time: "Wenn es passt", x: "Du wählst dein Paket, wir schneiden deine Videos jeden Monat." },
+      { t: "Material schicken", time: "Tag 0", x: "Du schickst uns Clips von deinem Smartphone. Bei Bedarf helfen wir kurz bei Setup & Upload." },
+      { t: "Kostenloses Probevideo", time: "Entwurf nach 48 Stunden", x: "Wir schneiden dir ein Probevideo, kostenlos und unverbindlich. Fertig ist es nach 3 Werktagen." },
+      { t: "Bei Passung Paket starten", time: "Wenn es passt", x: "Gefällt es dir, starten wir. Wenn nicht, bist du nichts schuldig." },
     ],
+    note: "Eine Veröffentlichung des Probevideos ist erst nach Zusammenarbeit erlaubt. Express in 24 Stunden gegen Aufpreis, 1 Korrekturschleife pro Video inklusive. Die Frist startet, wenn das Material vollständig ist.",
   },
   refs: { title: "Referenzen" },
   services: {
@@ -94,7 +86,7 @@ export const N = {
       { t: "Untertitel", x: "Dein Video wirkt auch ohne Ton.", extra: false },
       { t: "Animation und Motion Graphics", x: "Titel und Grafiken, die auffallen.", extra: false },
       { t: "Thumbnails", x: "Vorschaubilder zum Anklicken.", extra: false },
-      { t: "Veröffentlichung und Beratung", x: "Wir laden für dich hoch und beraten dich per Chat.", extra: true },
+      { t: "Veröffentlichung und Beratung", x: "Wir laden für dich hoch, helfen kurz bei Setup & Upload und beantworten deine Fragen per Chat.", extra: true },
     ],
     extraLabel: "Optional gegen Aufpreis",
   },
@@ -103,34 +95,20 @@ export const N = {
     text: "Der Aufwand richtet sich nach deinem Rohmaterial, deshalb gibt es dafür keinen festen Paketpreis. Ein Langvideo je 10 Minuten liefern wir in 2 Werktagen. Referenzen: MrTogi und Angeln mit Stil.",
     button: "Anfrage stellen",
   },
-  times: {
-    title: "Lieferzeiten",
-    items: [
-      { k: "Entwurf", v: "48 Stunden" },
-      { k: "Fertig mit Korrektur", v: "3 Werktage" },
-      { k: "Express", v: "24 Stunden gegen Aufpreis" },
-      { k: "Korrekturschleife", v: "1 inklusive" },
-    ],
-    note: "Die Frist startet, wenn das Material vollständig ist.",
-  },
-  end: { title: "Teste es, bevor du dich entscheidest." },
+  end: { title: "Teste es, bevor du dich entscheidest.", chat: "Fragen vorab? Schreib mir direkt per Chat." },
   faq: {
     title: "Häufige Fragen",
     items: [
       { q: "Wie läuft das Probevideo ab?", a: "Du schickst Rohmaterial, ich schneide ein Probevideo, kostenlos und unverbindlich. Veröffentlicht wird erst nach Zusammenarbeit." },
       { q: "Was kostet es?", a: "Unternehmen: Starter 299 € oder Pro 529 € im Monat zzgl. MwSt., monatlich kündbar. Agenturen: Kontingente ab 350 €." },
-      { q: "Was ist im Paket enthalten?", a: "Schnitt, Untertitel, Impulse zum Aufbau deiner Clips, ein fester Ansprechpartner, eine Korrekturschleife pro Video." },
-      { q: "Muss ich selbst filmen?", a: "Ja, mit dem Smartphone. Auf Wunsch gibt es eine kurze Anleitung." },
+      { q: "Was ist im Paket enthalten?", a: "Schnitt, Untertitel, Ideen & Impulse fürs Filmen, ein fester Ansprechpartner und eine Korrekturschleife pro Video." },
+      { q: "Muss ich selbst filmen?", a: "Ja, mit dem Smartphone. Dazu gibt es Ideen & Impulse fürs Filmen und kurze Hilfe bei Setup & Upload." },
       { q: "Wie schnell bekomme ich meine Videos?", a: "Entwurf nach 48 Stunden, fertig nach 3 Werktagen. Express in 24 Stunden gegen Aufpreis. Die Frist startet, wenn das Material vollständig ist." },
       { q: "Was ist, wenn ich einen Monat weniger Videos abgebe?", a: "Nicht genutzte Videos verfallen am Monatsende. Wir weisen dich aber rechtzeitig darauf hin." },
-      { q: "Kann ich kündigen?", a: "Ja, Monatspakete sind monatlich kündbar." },
-      { q: "Wie funktionieren die Kontingente für Agenturen?", a: "Du kaufst Videos im Voraus, sie sind 12 Monate gültig. Kein Abnahmezwang." },
       { q: "Kann ich in meinem Namen verkaufen?", a: "Ja, White Label ohne Nennung meines Namens ist möglich." },
       { q: "Wie sind die Preise so günstig?", a: "Kein Agentur Wasserkopf, keine teuren Büros, optimierte Schnitt Workflows und voller Fokus auf das Ergebnis." },
-      { q: "Wie unterscheidet ihr euch von Freelancern und großen Agenturen?", a: "Fester Ablauf, Preis vorab, feste Lieferzeiten, Statusübersicht und ein fester Ansprechpartner, ohne die Kosten einer Full Service Agentur." },
-      { q: "Für wen ist das?", a: "Unternehmen und Selbstständige, Agenturen, YouTuber und Podcaster (gewerblich)." },
+      { q: "Wie unterscheidet ihr euch von Freelancern und großen Agenturen?", a: "Fester Ablauf, Preis vorab, feste Lieferzeiten und eine Statusübersicht, ohne die Kosten einer Full Service Agentur." },
       { q: "Was passiert mit meinen Daten?", a: process.env.NEXT_PUBLIC_META_PIXEL_ID ? "Das, was du im Formular angibst. Die Nutzung der Seite messen wir anonymisiert und ohne Cookies. Wenn du im Cookie Banner zustimmst, messen wir genauer (zum Beispiel, ob du wiederkommst) und nutzen das Meta Pixel für unsere Werbung. Mehr in der Datenschutzerklärung." : "Nur, was du im Formular angibst. Die Nutzung der Seite messen wir anonymisiert und ohne Cookies. Mehr in der Datenschutzerklärung." },
-      { q: "Was ist der Kundenbereich?", a: "Dort reichst du Videos ein, siehst den Status und lädst fertige Videos herunter. Du siehst nur deine eigenen Videos und Dokumente. Der Zugang ist passwortgeschützt." },
     ],
   },
   form: {
@@ -159,7 +137,7 @@ export type NType = typeof N;
 /** Verständliche Gruppen- und Feldnamen für den Admin. */
 export const GROUP_NAMES: Record<string, string> = {
   seo: "Suchmaschine (Titel und Beschreibung)", cta: "Hauptbutton", h1: "Hero", sub: "Hero", seePackages: "Hero", benefits: "Hero", slogan: "Hero", teaserLabel: "Hero",
-  trial: "Erst testen, dann entscheiden", pk: "Pakete", flow: "Ablauf", refs: "Referenzen", services: "Leistungen", long: "Longform", times: "Lieferzeiten",
+  pk: "Pakete", flow: "Ablauf", refs: "Referenzen", services: "Leistungen", long: "Longform",
   end: "Abschluss", faq: "FAQ", form: "Kontaktformular",
   navPackages: "Navigation", navFlow: "Navigation", navRefs: "Navigation", navFaq: "Navigation", navPortal: "Navigation", navServices: "Navigation", navAbout: "Navigation",
 };

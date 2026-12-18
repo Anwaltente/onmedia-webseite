@@ -118,21 +118,14 @@ export default async function NewHome() {
             </div>
           </section>
 
-          <section className="sec" id="probevideo">
-            <div className="wrap">
-              <div className="nle-panel pad">
-                <h2>{N.trial.title}</h2>
-                <ol className="nw-steps">{N.trial.steps.map((s, i) => <li key={s.t}><b>{i + 1}</b><div><h3>{s.t}</h3><p>{s.x}</p></div></li>)}</ol>
-                <p className="fine">{N.trial.note}</p>
-                <LeadButton stelle="probevideo" className="btn nw-seen" />
-              </div>
-            </div>
-          </section>
-
           <section className="sec" id="ablauf">
             <div className="wrap">
-              <h2>{N.flow.title}</h2>
-              <ol className="nw-steps nw-cols">{N.flow.steps.map((s, i) => <li key={s.t}><b>{i + 1}</b><div><h3>{s.t}</h3><p className="nw-time">{s.time}</p><p>{s.x}</p></div></li>)}</ol>
+              <div className="nle-panel pad">
+                <h2>{N.flow.title}</h2>
+                <ol className="nw-steps nw-cols">{N.flow.steps.map((s, i) => <li key={s.t}><b>{i + 1}</b><div><h3>{s.t}</h3><p className="nw-time">{s.time}</p><p>{s.x}</p></div></li>)}</ol>
+                <p className="fine">{N.flow.note}</p>
+                <LeadButton stelle="ablauf" className="btn nw-seen" />
+              </div>
             </div>
           </section>
 
@@ -166,14 +159,6 @@ export default async function NewHome() {
                 <p>{N.long.text}</p>
                 <LeadButton stelle="longform" interest="longform" who="longform" className="btn ghost">{N.long.button}</LeadButton>
               </div>
-            </div>
-          </section>
-
-          <section className="sec" id="lieferzeiten">
-            <div className="wrap">
-              <h2>{N.times.title}</h2>
-              <dl className="stats nw-times">{N.times.items.map((x) => <div key={x.k}><dt>{x.k}</dt><dd>{x.v}</dd></div>)}</dl>
-              <p className="fine">{N.times.note}</p>
             </div>
           </section>
 
@@ -216,6 +201,7 @@ export default async function NewHome() {
                 <div className="export-body">
                   <h2>{N.end.title}</h2>
                   <div className="cta-row center"><LeadButton stelle="abschluss" className="btn nw-seen">{CTA}</LeadButton></div>
+                  <p className="fine">{N.end.chat}</p>
                   <p className="export-contact">
                     {site.contact.whatsapp && <a href={site.contact.whatsapp} target="_blank" rel="noopener noreferrer">{L.whatsapp}</a>}
                     {site.contact.email && <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>}

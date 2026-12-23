@@ -244,7 +244,7 @@ export const seedConfig: Config = {
     summaryIntro: "Richtwert pro Monat, netto.",
     thanksTitle: "Danke!",
     thanksText: "Wir melden uns per Chat oder Mail. Ohne Videocall.",
-    consent: "Ich bin damit einverstanden, dass ON-Media meine Angaben nutzt, um mir zu antworten. Mehr dazu in der Datenschutzerklärung.",
+    consent: "Ich bin damit einverstanden, dass ON Media meine Angaben nutzt, um mir zu antworten. Mehr dazu in der Datenschutzerklärung.",
     customTitle: "Etwas anderes?",
     customText: "Gebärdensprache, barrierefreie Fassungen oder ein großes Projekt. Schreib uns, was du brauchst.",
   },

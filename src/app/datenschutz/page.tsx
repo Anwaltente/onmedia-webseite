@@ -5,7 +5,7 @@ import { getPublished } from "@/lib/config-store";
 import { publicSite } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Datenschutz | ON-Media", alternates: { canonical: "/datenschutz" } };
+export const metadata = { title: "Datenschutz | ON Media", alternates: { canonical: "/datenschutz" } };
 
 export default async function Page() {
   const site = publicSite(await getPublished());

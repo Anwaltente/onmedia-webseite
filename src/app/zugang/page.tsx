@@ -5,7 +5,7 @@ import { peekResetToken } from "@/lib/tokens";
 import ZugangClient from "./ZugangClient";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Zugang | ON-Media", robots: { index: false, follow: false } };
+export const metadata = { title: "Zugang | ON Media", robots: { index: false, follow: false } };
 
 /** Einladung und Passwort zurücksetzen: Einmal Link vom Admin. */
 export default async function Zugang({ searchParams }: { searchParams: Promise<{ t?: string }> }) {
@@ -15,7 +15,7 @@ export default async function Zugang({ searchParams }: { searchParams: Promise<{
   return (
     <SitePage site={site} wide>
       {valid ? <ZugangClient L={site.labels} token={t} /> : (
-        <div className="nle-panel pt-narrow"><div className="pt-form"><h1>Link abgelaufen</h1><p>Dieser Link ist abgelaufen oder wurde schon benutzt. Bitte frag ON-Media nach einem neuen Link.</p><a className="btn" href="/kunde">Zur Anmeldung</a></div></div>
+        <div className="nle-panel pt-narrow"><div className="pt-form"><h1>Link abgelaufen</h1><p>Dieser Link ist abgelaufen oder wurde schon benutzt. Bitte frag ON Media nach einem neuen Link.</p><a className="btn" href="/kunde">Zur Anmeldung</a></div></div>
       )}
     </SitePage>
   );

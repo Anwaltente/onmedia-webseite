@@ -144,7 +144,7 @@ export default function Configurator({ cfg, initial, preview }: Props) {
       {preview && <div className="preview-banner">{t("previewBanner")}</div>}
       <header className="top">
         <div className="top-inner">
-          <a className="brand logo-link" href="/" aria-label="ON-Media, zur Startseite"><Logo size={32} /><span>ON-Media</span></a>
+          <a className="brand logo-link" href="/" aria-label="ON Media, zur Startseite"><Logo size={32} /><span>ON Media</span></a>
           <nav className="timeline" aria-label="Fortschritt">
             {steps.map((s, i) => (
               <button

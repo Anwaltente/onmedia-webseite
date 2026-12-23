@@ -20,7 +20,7 @@ export default function InstagramGrid({ channels, L }: { channels: InstaChannel[
       <div className="ig-head">
         <span className="ig-avatar"><Logo size={56} /></span>
         <div>
-          <b>ON-Media</b>
+          <b>ON Media</b>
           <p>{L.igIntro}</p>
         </div>
         <span className="ig-count"><b>{channels.length}</b> {L.igChannels}</span>

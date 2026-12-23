@@ -209,7 +209,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ p
     "@context": "https://schema.org",
     "@graph": [
       {
-        "@type": "ProfessionalService", name: "ON-Media", url: SITE_URL, logo: `${SITE_URL}/logo.png`, image: `${SITE_URL}/logo.png`,
+        "@type": "ProfessionalService", name: "ON Media", url: SITE_URL, logo: `${SITE_URL}/logo.png`, image: `${SITE_URL}/logo.png`,
         description: site.seo.home.description, email: site.contact.email, telephone: site.contact.phone, areaServed: "DE", priceRange: "€€",
         address: { "@type": "PostalAddress", streetAddress: "Gödelitzer Weg 1", postalCode: "04720", addressLocality: "Döbeln", addressCountry: "DE" },
       },

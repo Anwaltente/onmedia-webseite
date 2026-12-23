@@ -23,7 +23,7 @@ export type StoredRequest = {
   lead?: { who: string; interest: string; link: string; stelle: string; utm_source: string; utm_medium: string; utm_campaign: string;
     /** Nur mit Zustimmung: Besuche, Tage seit dem ersten Besuch und Erstkontakt. */
     ctx?: { n: number; d: number; gap: number; src: string; med: string; camp: string; ref: string; land: string } };
-  /** Konfigurator V2: Auswahl und interner Aufwand (Minuten und Stufe sieht nur ON-Media). */
+  /** Konfigurator V2: Auswahl und interner Aufwand (Minuten und Stufe sieht nur ON Media). */
   v2?: { sel: SelV3; white: boolean; quelle: string; profil: string; save?: boolean; billing?: "monat" | "bedarf"; perVideo?: number | null; estimate?: number | null; markupPct?: number | null };
   /** Interne Fassung mit Einkauf, Marge, Gewinn. Nur im Admin sichtbar. */
   quote?: InternalQuote;

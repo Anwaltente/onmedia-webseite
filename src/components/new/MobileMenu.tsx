@@ -16,7 +16,7 @@ export default function MobileMenu({ links }: { links: { href: string; label: st
       </button>
       <dialog ref={dlg} className="nw-menu" aria-label="Menü" onClick={(e) => { if (e.target === dlg.current) close(); }}>
         <div className="nw-menu-top">
-          <a className="brand logo-link" href="/" onClick={close} aria-label="ON-Media, nach oben"><Logo /><span>ON-Media</span></a>
+          <a className="brand logo-link" href="/" onClick={close} aria-label="ON Media, nach oben"><Logo /><span>ON Media</span></a>
           <button type="button" className="icon-btn" aria-label="Menü schließen" onClick={close}>
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
           </button>

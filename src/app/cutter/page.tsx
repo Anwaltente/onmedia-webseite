@@ -5,7 +5,7 @@ import { publicSite } from "@/lib/site";
 import { currentCutter } from "@/lib/portal-auth";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Cutter Bereich | ON-Media", robots: { index: false, follow: false } };
+export const metadata = { title: "Cutter Bereich | ON Media", robots: { index: false, follow: false } };
 
 export default async function CutterPage() {
   const site = publicSite(await getPublished());

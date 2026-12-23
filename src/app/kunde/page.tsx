@@ -11,7 +11,7 @@ import { currentCustomer } from "@/lib/portal-auth";
 import type { Selection } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Kundenbereich | ON-Media", robots: { index: false, follow: false } };
+export const metadata = { title: "Kundenbereich | ON Media", robots: { index: false, follow: false } };
 
 export default async function Kundenbereich() {
   const cfg = await getPublished();

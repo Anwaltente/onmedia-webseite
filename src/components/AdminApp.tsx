@@ -61,7 +61,7 @@ function Login({ configured, onDone }: { configured: boolean; onDone: () => void
   return (
     <main className="page admin" style={{ maxWidth: 420 }}>
       <h1>Admin</h1>
-      <p>ON-Media Konfigurator</p>
+      <p>ON Media Konfigurator</p>
       {!configured && <p className="callout warn">Es ist noch kein Passwort eingerichtet. Siehe README, Abschnitt Admin Passwort.</p>}
       <form onSubmit={submit} className="panel">
         <label className="f"><span>Passwort</span><input type="password" autoComplete="current-password" value={pw} onChange={(e) => setPw(e.target.value)} autoFocus /></label>
@@ -125,7 +125,7 @@ function Panel({ onLogout }: { onLogout: () => void }) {
     <main className="admin">
       <div className="bar-top">
         <div>
-          <h1>ON-Media Admin</h1>
+          <h1>ON Media Admin</h1>
           <small>Version live: {version || "Seed (noch nichts veröffentlicht)"}{differs ? ", Entwurf weicht ab" : ""}</small>
         </div>
         <div className="row">
@@ -1000,7 +1000,7 @@ function SiteEditor({ cfg, set }: { cfg: Config; set: SetFn }) {
             {T(["pricing", "note"], "Hinweis unter den Einstiegen", true)}</div>
           <div className="panel"><h2>Über mich</h2><p>Sichtbar schaltest du oben bei den Abschnitten der Startseite.</p>
             <div className="grid">{T(["about", "title"], "Titel")}{T(["about", "name"], "Name")}{T(["about", "role"], "Funktion")}{T(["about", "historyTitle"], "Titel der aufklappbaren Historie")}</div>
-            <Img {...P} path={["site", "about", "logo"]} label="Logo (leer = ON-Media Logo)" />
+            <Img {...P} path={["site", "about", "logo"]} label="Logo (leer = ON Media Logo)" />
             {s.about.blocks.map((x, i) => <div key={i} className="item">{T(["about", "blocks", i, "title"], `Textblock ${i + 1}: Überschrift`)}{T(["about", "blocks", i, "text"], "Text", true)}</div>)}
             {s.about.history.map((x, i) => <div key={i} className="item"><div className="grid">{T(["about", "history", i, "years"], `Historie ${i + 1}: Jahre`)}{T(["about", "history", i, "text"], "Text")}</div></div>)}</div>
           <div className="panel"><h2>Abschluss</h2><div className="grid">{T(["cta", "title"], "Titel")}{T(["cta", "text"], "Text", true)}{T(["cta", "primary"], "Hauptbutton")}{T(["cta", "secondary"], "Nebenbutton")}</div></div>

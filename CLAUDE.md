@@ -15,7 +15,7 @@ Siehe README, Abschnitt "Auf einem anderen Rechner weiterarbeiten". Kurz: `git c
 - Nie Zugangsdaten, `DATABASE_URL` oder Berichte mit Besucherdaten committen (`.env*.local` und `Berichte/` sind ignoriert).
 
 ## Texte und Stil
-- Deutsch, Du-Form, Schreibweise "ON-Media". Keine langen Gedankenstriche. Bindestriche in Zusammensetzungen (zum Beispiel "Creator-Kanal").
+- Deutsch, Du-Form, Schreibweise "ON Media" (ohne Bindestrich). Keine langen Gedankenstriche. Bindestriche in Zusammensetzungen (zum Beispiel "Creator-Kanal").
 - Nichts erfinden: keine Zahlen, Referenzen oder Versprechen, die der Inhaber nicht genannt hat.
 - Preise sind netto, Richtwerte. Einkauf und Marge verlassen nie den Server (`sanitize.ts`).
 

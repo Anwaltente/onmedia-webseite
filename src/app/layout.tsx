@@ -6,11 +6,11 @@ import MetaPixel from "@/components/site/MetaPixel";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: "ON-Media", template: "%s" },
-  description: "ON-Media schneidet Videos für kleine Firmen, Mittelständler und Agenturen. Preis vorab, feste Lieferzeit.",
-  applicationName: "ON-Media",
+  title: { default: "ON Media", template: "%s" },
+  description: "ON Media schneidet Videos für kleine Firmen, Mittelständler und Agenturen. Preis vorab, feste Lieferzeit.",
+  applicationName: "ON Media",
   robots: { index: true, follow: true },
-  openGraph: { type: "website", locale: "de_DE", siteName: "ON-Media", images: ["/logo.png"] },
+  openGraph: { type: "website", locale: "de_DE", siteName: "ON Media", images: ["/logo.png"] },
   twitter: { card: "summary" },
 };
 

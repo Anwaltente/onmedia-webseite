@@ -25,7 +25,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const N = mergeTexts((await getPublished()).site.neu);
   return {
     title: N.seo.title, description: N.seo.description, alternates: { canonical: "/" },
-    openGraph: { type: "website", locale: "de_DE", siteName: "ON-Media", url: "/", title: N.seo.title, description: N.seo.description },
+    openGraph: { type: "website", locale: "de_DE", siteName: "ON Media", url: "/", title: N.seo.title, description: N.seo.description },
     twitter: { card: "summary_large_image", title: N.seo.title, description: N.seo.description },
   };
 }
@@ -49,9 +49,9 @@ export default async function NewHome() {
   const ld = {
     "@context": "https://schema.org",
     "@graph": [
-      { "@type": "WebSite", "@id": `${SITE_URL}/#website`, url: SITE_URL, name: "ON-Media", inLanguage: "de-DE", publisher: { "@id": `${SITE_URL}/#org` } },
+      { "@type": "WebSite", "@id": `${SITE_URL}/#website`, url: SITE_URL, name: "ON Media", inLanguage: "de-DE", publisher: { "@id": `${SITE_URL}/#org` } },
       {
-        "@type": "ProfessionalService", "@id": `${SITE_URL}/#org`, name: "ON-Media", url: SITE_URL, logo: `${SITE_URL}/logo.png`, image: `${SITE_URL}/logo.png`,
+        "@type": "ProfessionalService", "@id": `${SITE_URL}/#org`, name: "ON Media", url: SITE_URL, logo: `${SITE_URL}/logo.png`, image: `${SITE_URL}/logo.png`,
         description: N.seo.description, email: site.contact.email, telephone: site.contact.phone, areaServed: "DE", priceRange: "€€",
         founder: { "@type": "Person", name: site.about.name, jobTitle: site.about.role },
         address: { "@type": "PostalAddress", streetAddress: "Gödelitzer Weg 1", postalCode: "04720", addressLocality: "Döbeln", addressCountry: "DE" },
@@ -73,7 +73,7 @@ export default async function NewHome() {
       <div className="shell studio nw">
         <header className="top">
           <div className="top-inner">
-            <a className="brand logo-link" href="/" aria-label="ON-Media, nach oben"><Logo /><span>ON-Media</span></a>
+            <a className="brand logo-link" href="/" aria-label="ON Media, nach oben"><Logo /><span>ON Media</span></a>
             <nav className="site-nav" aria-label="Hauptnavigation">
               <a href="#pakete">{N.navPackages}</a>
               <a href="#ablauf">{N.navFlow}</a>

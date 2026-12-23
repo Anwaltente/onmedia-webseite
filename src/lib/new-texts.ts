@@ -29,7 +29,7 @@ export const DOCK = [["start", "Start"], ["pakete", "Pakete"], ["ablauf", "Ablau
 
 export const N = {
   seo: {
-    title: "Videoschnitt für Social Media, Reels und YouTube | ON-Media",
+    title: "Videoschnitt für Social Media, Reels und YouTube | ON Media",
     description: "Du filmst, wir schneiden: Videoschnitt für Reels, Shorts und YouTube. Kostenloses Probevideo, Entwurf in 48 Stunden, monatlich kündbar. Pakete ab 299 € netto.",
   },
   cta: CTA,
@@ -120,8 +120,8 @@ export const N = {
     privacy: "Datenschutzerklärung",
     submit: "Probevideo anfordern", sending: "Wird gesendet",
     waOr: "oder schreib mir direkt", wa: "Direkt per WhatsApp anfragen",
-    waGeneral: "Hallo, ich möchte ein kostenloses Probevideo von ON-Media anfragen.",
-    waPaket: "Hallo, ich möchte ein kostenloses Probevideo von ON-Media anfragen und interessiere mich für: {paket}.",
+    waGeneral: "Hallo, ich möchte ein kostenloses Probevideo von ON Media anfragen.",
+    waPaket: "Hallo, ich möchte ein kostenloses Probevideo von ON Media anfragen und interessiere mich für: {paket}.",
     waName: "Mein Name: {name}.",
     close: "Schließen",
     okTitle: "Danke.",

@@ -4,7 +4,7 @@ import { getPublished } from "@/lib/config-store";
 import { publicSite } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Impressum | ON-Media", alternates: { canonical: "/impressum" } };
+export const metadata = { title: "Impressum | ON Media", alternates: { canonical: "/impressum" } };
 
 export default async function Page() {
   const site = publicSite(await getPublished());

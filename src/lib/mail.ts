@@ -90,13 +90,13 @@ export async function sendCustomerMail(r: StoredRequest, o: { lines: string[]; c
     `15 Minuten Gespräch buchen: ${o.cal}`,
     `Mail: ${o.contactEmail}`,
     "",
-    "Dein Team von ON-Media",
+    "Dein Team von ON Media",
   ].join("\n");
   try {
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ from, to: [r.contact.email], reply_to: o.contactEmail, subject: "Deine Konfiguration von ON-Media", text }),
+      body: JSON.stringify({ from, to: [r.contact.email], reply_to: o.contactEmail, subject: "Deine Konfiguration von ON Media", text }),
     });
     if (!res.ok) return { sent: false, reason: `Resend antwortete mit Status ${res.status}` };
     return { sent: true };

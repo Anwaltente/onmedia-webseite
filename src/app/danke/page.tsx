@@ -8,7 +8,7 @@ import { waHref } from "@/lib/v2-texts";
 import { tx } from "@/lib/texts";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Danke | ON-Media", robots: { index: false } };
+export const metadata = { title: "Danke | ON Media", robots: { index: false } };
 
 export default async function Danke({ searchParams }: { searchParams: Promise<{ probe?: string; v?: string; save?: string }> }) {
   const { probe, v, save } = await searchParams;

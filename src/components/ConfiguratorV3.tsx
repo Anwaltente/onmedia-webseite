@@ -123,7 +123,7 @@ export default function ConfiguratorV3({ cat, initial, ui, offer, t: texts }: Pr
     <div className="shell cv2">
       <header className="top">
         <div className="top-inner">
-          <a className="brand logo-link" href="/" aria-label="ON-Media, zur Startseite"><Logo size={32} /><span>ON-Media</span></a>
+          <a className="brand logo-link" href="/" aria-label="ON Media, zur Startseite"><Logo size={32} /><span>ON Media</span></a>
           <span className="progress-txt" aria-live="polite">Schritt {idx + 1} von {STEPS.length}</span>
           <ThemeToggle />
         </div>

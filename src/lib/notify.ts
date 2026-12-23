@@ -1,6 +1,6 @@
 /**
  * E-Mails über Resend (einfacher HTTP Aufruf). Ohne RESEND_API_KEY, MAIL_FROM passiert nichts, die Aktion ist trotzdem gespeichert.
- * Texte: Du-Form, kurz, keine Gedankenstriche, Markenname ON-Media.
+ * Texte: Du-Form, kurz, keine Gedankenstriche, Markenname ON Media.
  */
 
 export type Mail = { to: string; subject: string; text: string; replyTo?: string };
@@ -24,7 +24,7 @@ const de = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString("de-DE",
 export const mails = {
   submittedCustomer: (title: string, estimated: string) => ({
     subject: `Dein Video "${title}" ist eingegangen`,
-    text: `Danke, wir haben dein Video "${title}" bekommen.\n\nVoraussichtlich fertig bis: ${de(estimated)}.\nDen Stand siehst du jederzeit in deinem Kundenbereich: ${base()}/kunde\n\nON-Media`,
+    text: `Danke, wir haben dein Video "${title}" bekommen.\n\nVoraussichtlich fertig bis: ${de(estimated)}.\nDen Stand siehst du jederzeit in deinem Kundenbereich: ${base()}/kunde\n\nON Media`,
   }),
   submittedTeam: (company: string, title: string, rawUrl: string) => ({
     subject: `Neues Video von ${company}: ${title}`,
@@ -32,15 +32,15 @@ export const mails = {
   }),
   done: (title: string) => ({
     subject: `Dein Video "${title}" ist fertig`,
-    text: `Dein Video "${title}" ist fertig. Den Download findest du in deinem Kundenbereich: ${base()}/kunde\n\nON-Media`,
+    text: `Dein Video "${title}" ist fertig. Den Download findest du in deinem Kundenbereich: ${base()}/kunde\n\nON Media`,
   }),
   question: (title: string, text: string) => ({
     subject: `Rückfrage zu deinem Video "${title}"`,
-    text: `Zu deinem Video "${title}" haben wir eine Rückfrage:\n\n${text}\n\nBitte schau in deinen Kundenbereich: ${base()}/kunde\n\nON-Media`,
+    text: `Zu deinem Video "${title}" haben wir eine Rückfrage:\n\n${text}\n\nBitte schau in deinen Kundenbereich: ${base()}/kunde\n\nON Media`,
   }),
   invite: (name: string, link: string) => ({
-    subject: "Dein Zugang zu ON-Media",
-    text: `Hallo ${name},\n\nhier kannst du dein Passwort festlegen. Der Link gilt 72 Stunden und nur einmal:\n${base()}${link}\n\nON-Media`,
+    subject: "Dein Zugang zu ON Media",
+    text: `Hallo ${name},\n\nhier kannst du dein Passwort festlegen. Der Link gilt 72 Stunden und nur einmal:\n${base()}${link}\n\nON Media`,
   }),
   changeRequest: (company: string) => ({
     subject: `Änderungswunsch von ${company}`,

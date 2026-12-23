@@ -7,7 +7,7 @@ import { parseContact, saveRequest } from "@/lib/requests";
 
 export const dynamic = "force-dynamic";
 
-/** Speichert eine Anfrage aus dem Konfigurator und schickt eine Mail an ON-Media. */
+/** Speichert eine Anfrage aus dem Konfigurator und schickt eine Mail an ON Media. */
 export async function POST(req: Request) {
   let body: any;
   try {

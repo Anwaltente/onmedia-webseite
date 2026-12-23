@@ -16,7 +16,7 @@ export function SiteHeader({ site, studio }: { site: SiteConfig; studio?: boolea
       )}
       <header className="top">
         <div className="top-inner">
-          <a className="brand logo-link" href="/" aria-label="ON-Media, zur Startseite"><Logo /><span>ON-Media</span></a>
+          <a className="brand logo-link" href="/" aria-label="ON Media, zur Startseite"><Logo /><span>ON Media</span></a>
           <nav className="site-nav" aria-label="Hauptnavigation">
             <a href="/#so-laeuft-es">{site.labels.navFlow}</a>
             <a href="/#leistungen">{site.labels.navTracks}</a>
@@ -39,7 +39,7 @@ export function SiteFooter({ site, dock, offer }: { site: SiteConfig; dock?: boo
     <footer className="foot" style={dock ? { paddingBottom: 72 } : undefined}>
       <div className="foot-inner">
         <div>
-          <a className="brand logo-link" href="/"><Logo size={32} /><span>ON-Media</span></a>
+          <a className="brand logo-link" href="/"><Logo size={32} /><span>ON Media</span></a>
           <p>{site.labels.footTagline}</p>
         </div>
         <div>
